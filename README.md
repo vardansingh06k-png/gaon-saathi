@@ -35,6 +35,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\update-mandi.ps1
 | फ़ाइल / फ़ोल्डर | काम |
 |---|---|
 | `gaon-saathi.html`, `app.js` | ऐप |
+| `scene.js` | ऊपर का 3D गाँव (WebGL2, बिना लाइब्रेरी; न चले तो सादा चित्र दिखता है) |
 | `data/` | योजनाओं का डेटा |
 | `mandi/` | मंडी भाव (अपने-आप बदलता है) |
 | `lang/` | भाषाएँ, फ़सल और जगह के नाम |

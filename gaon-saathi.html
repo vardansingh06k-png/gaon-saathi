@@ -7,30 +7,51 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317613f'/%3E%3Cpath d='M16 26V12M16 16c-5 0-8-3-8-8 5 0 8 3 8 8zm0 4c5 0 8-3 8-8-5 0-8 3-8 8z' stroke='%23fff' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <title>गाँव साथी</title>
 <style>
-:root{--bg:#f3f6f1;--card:#fff;--ink:#17261d;--soft:#51635a;--line:#cdd8d0;--main:#17613f;--maybe:#8a4b00;--maybebg:#fff0d9;--yesbg:#dff2e6}
+:root{--bg:#f3f6f1;--card:#fff;--ink:#17261d;--soft:#51635a;--line:#cdd8d0;--main:#17613f;--maybe:#8a4b00;--maybebg:#fff0d9;--yesbg:#dff2e6;--fill:#17613f;--edge:#0d4029;--shine:#fff;--tile:linear-gradient(155deg,#fff,#dcebd9);--rim:#b4ccb5}
+/* scroll par raat: scene.js "raat" lagata hai aur --bg, --card ko kaala karta jata hai */
+.raat{color-scheme:dark;--ink:#eef3ee;--soft:#b3c2b9;--line:#46525a;--main:#86d9ae;--maybe:#ffc97a;--maybebg:#3a2a12;--yesbg:#143a29;--fill:#1f7a51;--edge:#0a3522;--shine:#ffffff1f;--tile:linear-gradient(155deg,#3c4a58,#1d2731);--rim:#0b1016}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
+body,main,header::after,.card,select,input,button,.go,.note,.tag,.pic{transition:background-color .55s,border-color .55s,transform .12s,box-shadow .12s}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Nirmala UI","Noto Sans",system-ui,sans-serif}
-header{position:relative;height:250px;overflow:hidden;background:#0f4c3a;color:#fff}
-header svg{position:absolute;left:0;bottom:0;width:100%;height:100%}
-header div{position:relative;max-width:640px;margin:auto;padding:18px 16px;text-shadow:0 2px 8px #0008}
-main{max-width:672px;margin:-20px auto 0;position:relative;background:var(--bg);border-radius:24px 24px 0 0;box-shadow:0 -6px 22px #0b2a1c40}
-header .far{transform:translateY(calc(var(--s,0)*.45px))}
-header .mid{transform:translateY(calc(var(--s,0)*.22px))}
-.bird{animation:fly 9s ease-in-out infinite alternate}
-.sun{animation:glow 5s ease-in-out infinite alternate}
-@keyframes fly{to{transform:translate(34px,-8px)}}
-@keyframes glow{to{opacity:.65}}
-.card,select,input,nav button{box-shadow:0 2px 10px #17613f14}
-@media (prefers-reduced-motion:reduce){.bird,.sun{animation:none}header .far,header .mid{transform:none}}
+/* header: scroll par iski patti upar tiki rehti hai, usi mein 3D gaon chalta hai (scene.js) */
+:root{--head:clamp(270px,34vw,440px);--strip:clamp(108px,17vh,150px)}
+html{scroll-padding-top:calc(var(--strip) + 12px)}
+header{position:sticky;top:calc(var(--strip) - var(--head));z-index:5;height:var(--head);overflow:hidden;background:#0f4c3a;color:#fff}
+header::before{content:"";position:absolute;inset:0 0 auto;height:130px;z-index:1;background:radial-gradient(56% 100% at 28% 0,#0b3c8080,#0b3c8000)}
+header::after{content:"";position:absolute;inset:auto 0 -1px;height:22px;background:var(--bg);border-radius:24px 24px 0 0;box-shadow:0 -4px 18px #0b2a1c59}
+header svg,#scene{position:absolute;left:0;bottom:0;width:100%;height:100%;display:block}
+#scene{visibility:hidden}
+.live #scene{visibility:visible;animation:dawn .9s ease-out}
+.live svg{display:none}
+@keyframes dawn{from{opacity:0}}
+header div{position:relative;z-index:2;max-width:640px;margin:auto;padding:18px 16px;text-shadow:0 1px 3px #000a,0 3px 14px #0009;pointer-events:none}
+main{max-width:672px;margin:auto;position:relative;background:var(--bg);overflow-x:clip}
+@media (max-height:500px){header{position:relative;top:0}html{scroll-padding-top:12px}}
+/* 3D gehrai: card, khaane, button */
+.card{box-shadow:0 1px 0 var(--shine) inset,0 2px 3px #0b2a1c14,0 12px 24px -10px #0b2a1c40}
+select,input{box-shadow:0 2px 5px #0b2a1c1f inset}
+button,.go,.row a{box-shadow:0 5px 0 var(--edge),0 10px 16px -6px #0b2a1c66}
+button:active,.go:active,.row a:active,nav button[aria-pressed=true]{transform:translateY(4px);box-shadow:0 1px 0 var(--edge),0 3px 6px -2px #0b2a1c66}
+#mic[aria-pressed=true]{box-shadow:0 1px 0 #5e1010,0 0 0 6px #9b1c1c33}
+@media (prefers-reduced-motion:no-preference){
+section:not([hidden]){animation:turn .75s cubic-bezier(.2,.8,.2,1);transform-origin:50% 0}
+@supports (animation-timeline:view()){
+.card,.item,form>label,form>select,form>input{animation:rise linear both;animation-timeline:view();animation-range:entry 0px entry 170px;transform-origin:50% 0}
+.item .pic,h3 .pic{animation:spin linear both;animation-timeline:view();animation-range:entry 20px entry 260px}
+}
+}
+@keyframes turn{from{transform:perspective(1100px) rotateY(-24deg) translateX(50px);opacity:0}}
+@keyframes rise{from{transform:perspective(800px) translateY(46px) rotateX(-38deg) scale(.93);opacity:.25}}
+@keyframes spin{from{transform:perspective(260px) rotateY(-150deg) scale(.7)}}
 h1{margin:0;font-size:28px;line-height:1.3}
 header p{margin:2px 0 0}
-main{padding:16px 16px 48px}
+main{padding:6px 16px 110px}
 nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 20px}
 button,.go{font:inherit;font-weight:600;min-height:52px;border-radius:10px;border:2px solid var(--main);background:var(--card);color:var(--main);padding:8px 10px;cursor:pointer}
 nav button{font-size:16px;line-height:1.3;padding:8px 4px;overflow-wrap:anywhere}
 :lang(ml) nav button{font-size:13px}
-nav button[aria-pressed=true],.go{background:var(--main);color:#fff}
+nav button[aria-pressed=true],.go{background:var(--fill);color:#fff}
 .go{display:block;width:100%;text-align:center;text-decoration:none;margin-top:14px}
 .go.alt{background:var(--card);color:var(--main)}
 :focus-visible{outline:3px solid #e08a00;outline-offset:2px}
@@ -57,14 +78,14 @@ details[open] summary::before{content:"–"}
 .item{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
 .item small{display:block;color:var(--soft);font-size:15px}
 .item .amt{text-align:right;flex:none}
-.pic{flex:none;width:38px;font:28px/1.2 "Segoe UI Emoji","Noto Color Emoji",sans-serif;text-align:center}
-.item .pic+span{flex:1;min-width:0}
-h3 .pic{display:inline-block;margin-right:8px;vertical-align:-3px}
+.pic{flex:none;align-self:center;display:grid;place-items:center;width:46px;height:46px;font:27px/1 "Segoe UI Emoji","Noto Color Emoji",sans-serif;border-radius:13px;background:var(--tile);box-shadow:0 2px 0 var(--shine) inset,0 -3px 5px #17613f2e inset,0 4px 0 var(--rim),0 9px 12px -4px #0b2a1c59;text-shadow:0 3px 3px #0004}
+.item .pic+span{flex:1;min-width:0}@media (max-width:480px){.item{gap:10px}.pic{width:40px;height:40px;font-size:24px;border-radius:11px}}
+h3 .pic{display:inline-grid;margin-right:12px;vertical-align:middle}
 .askrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .askrow input{flex:1 1 220px;margin:0;width:auto;min-width:0}
 .askrow button{flex:1 1 110px;display:flex;align-items:center;justify-content:center;gap:8px}
 #mic[aria-pressed=true]{background:#9b1c1c;border-color:#9b1c1c;color:#fff}
-.solid{background:var(--main);color:#fff}
+.solid{background:var(--fill);color:#fff}
 #ans p{margin:6px 0}
 .small{font-size:16px;margin:6px 0 0}
 .price{font-size:28px;color:var(--main)}
@@ -78,12 +99,12 @@ footer,.credit{color:var(--soft);font-size:16px;margin-top:28px}
 <svg viewBox="0 0 640 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
 <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f4c3a"/><stop offset=".45" stop-color="#3b8c72"/><stop offset=".75" stop-color="#f4c46a"/><stop offset="1" stop-color="#ffe2a3"/></linearGradient></defs>
 <rect width="640" height="250" fill="url(#sky)"/>
-<g class="far">
-<g class="sun"><circle cx="438" cy="104" r="44" fill="#ffd66b" opacity=".35"/></g><circle cx="438" cy="104" r="27" fill="#ffc93d"/>
-<g class="bird" fill="none" stroke="#17261d" stroke-width="2" stroke-linecap="round"><path d="M300 98q6-7 12 0q6-7 12 0"/><path d="M336 112q5-5 9 0q5-5 9 0"/><path d="M276 116q4-5 8 0q4-5 8 0"/></g>
+<g>
+<g><circle cx="438" cy="104" r="44" fill="#ffd66b" opacity=".35"/></g><circle cx="438" cy="104" r="27" fill="#ffc93d"/>
+<g fill="none" stroke="#17261d" stroke-width="2" stroke-linecap="round"><path d="M300 98q6-7 12 0q6-7 12 0"/><path d="M336 112q5-5 9 0q5-5 9 0"/><path d="M276 116q4-5 8 0q4-5 8 0"/></g>
 <path d="M0 160q90-52 190-14t190-8t260-4v116H0z" fill="#5f9e6e"/>
 </g>
-<g class="mid">
+<g>
 <path d="M0 172q130-30 270-4t370-12v94H0z" fill="#3f8350"/>
 <g fill="#1f5c38"><circle cx="168" cy="140" r="21"/><circle cx="152" cy="153" r="16"/><circle cx="184" cy="154" r="17"/><circle cx="560" cy="142" r="24"/><circle cx="36" cy="150" r="22"/></g>
 <path d="M166 150h6v32h-6zM557 146h6v30h-6zM33 156h6v26h-6z" fill="#6b4a2b"/>
@@ -106,6 +127,7 @@ footer,.credit{color:var(--soft);font-size:16px;margin-top:28px}
 <path d="M262 172l12 14" stroke="#9c6a45" stroke-width="5" stroke-linecap="round"/>
 <circle cx="260" cy="152" r="9" fill="#9c6a45"/><path d="M249 151q2-14 14-12q10 2 9 11q-11-5-23 1z" fill="#ffb000"/>
 </svg>
+<canvas id="scene" aria-hidden="true"></canvas>
 <div><h1 data-t="app"></h1><p data-t="sub"></p></div>
 </header>
 <main>
@@ -180,10 +202,7 @@ footer,.credit{color:var(--soft);font-size:16px;margin-top:28px}
 
 <footer data-t="foot"></footer>
 </main>
-<script>
-// header ki parton ko scroll par alag raftaar (halka 3D ehsaas)
-addEventListener("scroll",()=>document.querySelector("header").style.setProperty("--s",Math.min(scrollY,250)),{passive:true});
-</script>
 <script src="app.js"></script>
+<script src="scene.js"></script>
 </body>
 </html>

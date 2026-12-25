@@ -311,7 +311,9 @@ function fill(id,items){const v=$(id).value;$(id).replaceChildren(...items.map((
 const WORDS=[[/^(पेंशन|पेन्शन)/,"pension"],[/^(शादी|विवाह|shaadi|shadi|vivah)/,"marriage|vivah|wedding|kanyadan"],[/^(छात्रवृत्ति|वज़ीफ़ा|वजीफा|स्कॉलरशिप)/,"scholarship|stipend"],[/^(पढ़ाई|पढ़ाई|शिक्षा|स्कूल|padhai)/,"educat|scholar|school|student"],[/^(घर|मकान|आवास|ghar|makaan|makan)/,"hous|awas|awaas|home"],[/^(किसान|खेती|फसल|फ़सल|kheti|fasal)/,"farmer|kisan|krishi|agricultur|crop"],[/^(पशु|गाय|भैंस|डेयरी|दूध|pashu|gaay|bhains)/,"animal|cattle|dairy|cow|buffalo|milk|livestock|pashu"],[/^(बकरी|bakri)/,"goat|sheep"],[/^(मछली|मत्स्य|machhli)/,"fish"],[/^(मुर्गी|murgi)/,"poultry"],[/^(इलाज|बीमारी|अस्पताल|दवा|ilaaj|ilaj)/,"medical|health|treatment|hospital|arogya"],[/^(विकलांग|दिव्यांग|viklang)/,"disab|divyang|handicap"],[/^(विधवा|vidhwa|vidhva)/,"widow|vidhva|destitute wom"],[/^(बेटी|कन्या|लड़की|beti|ladki)/,"girl|kanya|daughter|balika|ladli|beti"],[/^(बुज़ुर्ग|बुजुर्ग|वृद्ध|buzurg)/,"old age|senior citizen|elderly|vridh"],[/^(मज़दूर|मजदूर|श्रमिक|mazdoor|majdoor)/,"labour|labor|worker|shramik"],[/^(महिला|औरत|mahila)/,"wom[ae]n|mahila"],[/^(कर्ज़|कर्ज|लोन|ऋण|karz|karj)/,"loan|credit"],[/^(बीमा|bima)/,"insurance|bima"],[/^(बिजली|bijli)/,"electric|solar|power"],[/^(सोलर|पंप|सिंचाई|sinchai)/,"solar|pump|irrigat|tube ?well"],[/^(ट्रैक्टर|मशीन|औज़ार)/,"tractor|machin|equipment|implement"],[/^(मौत|मृत्यु|अंतिम)/,"death|funeral|antyesti|ex-?gratia"],[/^(गर्भ|प्रसव|जच्चा)/,"pregnan|maternity|matru|delivery"],[/^(साइकिल|साईकिल|cycle)/,"cycle"],[/^(रोज़गार|रोजगार|नौकरी|rozgar|rojgar|naukri)/,"employ|rozgar|rojgar|job"],[/^(राशन|अनाज)/,"ration|food|grain"],[/^(शौचालय)/,"toilet|sanita|shauchalaya"],[/^(कारीगर|बुनकर)/,"artisan|weaver|craft|handloom"],[/^(अनाथ)/,"orphan"],[/^(खेल)/,"sport"]];
 function terms(q){return q.trim().toLowerCase().split(/\s+/).filter(Boolean).map(w=>{const m=WORDS.find(x=>x[0].test(w));const own=w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");return new RegExp(m?m[1]+"|"+own:own,"i")})}
 
-function script(src,ready){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=()=>ready()?ok():no();s.onerror=()=>{s.remove();no()};document.head.append(s)})}
+// भाव आने तक हेडर में बैलगाड़ी चलती है (scene.js; न हो तो कुछ नहीं)
+function cart(on){if(window.gsScene)gsScene.load(on)}
+function script(src,ready){const go=/^mandi\/(?!index)/.test(src);if(go)cart(true);return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=()=>ready()?ok():no();s.onerror=()=>{s.remove();no()};document.head.append(s)}).finally(()=>go&&cart(false))}
 const DATA={},wait={};
 window.GS_LOAD=(k,rows)=>{DATA[k]=rows};
 function load(k){
@@ -508,6 +510,7 @@ $("dist").onchange=$("crop").onchange=mandi;
 function show(tab){
  if(window.speechSynthesis)speechSynthesis.cancel();
  $("voice").hidden=true;
+ if(window.gsScene)gsScene.tab(tab);
  document.querySelectorAll("nav button").forEach(x=>{const on=x.dataset.tab===tab;x.setAttribute("aria-pressed",on);$(x.dataset.tab).hidden=!on});
  return tab==="all"?search():tab==="mandi"?mandi():Promise.resolve();
 }
