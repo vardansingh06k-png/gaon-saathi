@@ -2,7 +2,8 @@ name: Roz mandi bhav
 
 on:
   schedule:
-    - cron: '30 15 * * *'   # 15:30 UTC = raat 9:00 IST
+    - cron: '30 18 * * *'   # 18:30 UTC = raat 12:00 IST (roz)
+    - cron: '30 23 25 12 *' # ek baar: 26 December 2026, subah 5:00 IST
   workflow_dispatch:
 
 permissions:
