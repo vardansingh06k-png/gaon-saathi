@@ -201,4 +201,10 @@ Please also tell us
 We did not understand. Say the crop and the place, or the name of a scheme.
 Markets
 kg
-The government data does not say if this price is per kg, per quintal or per piece`);
+The government data does not say if this price is per kg, per quintal or per piece
+Choose a colour
+Green
+Blue
+Orange
+Pink
+Dark`);

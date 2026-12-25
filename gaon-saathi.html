@@ -6,10 +6,21 @@
 <meta name="theme-color" content="#17613f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317613f'/%3E%3Cpath d='M16 26V12M16 16c-5 0-8-3-8-8 5 0 8 3 8 8zm0 4c5 0 8-3 8-8-5 0-8 3-8 8z' stroke='%23fff' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <title>गाँव साथी</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("gs-theme")||"hara"}catch{}</script>
 <style>
-:root{--bg:#f3f6f1;--card:#fff;--ink:#17261d;--soft:#51635a;--line:#cdd8d0;--main:#17613f;--maybe:#8a4b00;--maybebg:#fff0d9;--yesbg:#dff2e6;--fill:#17613f;--edge:#0d4029;--shine:#fff;--tile:linear-gradient(155deg,#fff,#dcebd9);--rim:#b4ccb5}
-/* scroll par raat: scene.js "raat" lagata hai aur --bg, --card ko kaala karta jata hai */
-.raat{color-scheme:dark;--ink:#eef3ee;--soft:#b3c2b9;--line:#46525a;--main:#86d9ae;--maybe:#ffc97a;--maybebg:#3a2a12;--yesbg:#143a29;--fill:#1f7a51;--edge:#0a3522;--shine:#ffffff1f;--tile:linear-gradient(155deg,#3c4a58,#1d2731);--rim:#0b1016}
+/* rang: html par data-theme lagta hai (app.js). Naya rang jodna ho to yahan ek line aur #themes mein ek button */
+:root,[data-theme=hara]{--bg:#f3f6f1;--card:#fff;--ink:#17261d;--soft:#51635a;--line:#cdd8d0;--main:#17613f;--maybe:#8a4b00;--maybebg:#fff0d9;--yesbg:#dff2e6;--fill:#17613f;--edge:#0d4029;--shine:#fff;--tile:linear-gradient(155deg,#fff,#dcebd9);--rim:#b4ccb5}
+[data-theme=neela]{--bg:#eef4fb;--ink:#15212e;--soft:#4b5d70;--line:#c6d5e6;--main:#1b4f8f;--yesbg:#dbe8f8;--fill:#1b4f8f;--edge:#10335e;--tile:linear-gradient(155deg,#fff,#d6e4f4);--rim:#abc1db}
+[data-theme=kesari]{--bg:#fdf4ea;--ink:#2b1c11;--soft:#6b5443;--line:#e7d2bc;--main:#a0430a;--yesbg:#fde6d0;--fill:#b04a08;--edge:#6e2e05;--tile:linear-gradient(155deg,#fff,#fbe2ca);--rim:#dcb996}
+[data-theme=gulabi]{--bg:#fcf1f5;--ink:#2b1720;--soft:#6a4f5b;--line:#e8ccd8;--main:#9c2458;--yesbg:#fadde8;--fill:#a3285e;--edge:#65153a;--tile:linear-gradient(155deg,#fff,#f8dae6);--rim:#dcafc2}
+[data-theme=kaala]{color-scheme:dark;--bg:#0b0e13;--card:#171c24;--ink:#eef3ee;--soft:#b3c2b9;--line:#46525a;--main:#86d9ae;--maybe:#ffc97a;--maybebg:#3a2a12;--yesbg:#143a29;--fill:#1f7a51;--edge:#0a3522;--shine:#ffffff1f;--tile:linear-gradient(155deg,#3c4a58,#1d2731);--rim:#05070a}
+/* rang chunna */
+#paint{position:absolute;top:18px;right:16px;width:50px;height:50px;min-height:0;padding:0;border:3px solid #fff;border-radius:50%;background:conic-gradient(#1f8a57 20%,#2a6fc0 0 40%,#e0731a 0 60%,#cc3f7d 0 80%,#171c24 0);box-shadow:0 3px 0 #0005,0 7px 14px #0006;pointer-events:auto}
+#paint[aria-expanded=true]{transform:rotate(72deg)}
+#themes>div{display:flex;flex-wrap:wrap;gap:4px;margin:8px -8px 0}
+#themes button{flex:1 0 58px;display:grid;justify-items:center;align-content:start;gap:6px;padding:8px 2px;font-size:15px;line-height:1.25;border:2px solid transparent;background:none;color:var(--ink);box-shadow:none;transform:none;overflow-wrap:normal}
+#themes button[aria-pressed=true]{border-color:var(--main);background:var(--yesbg)}
+#themes i{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--bg) 50%,var(--fill) 50%);border:2px solid #8a958f;box-shadow:0 3px 0 var(--edge),0 6px 10px -3px #0006}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body,main,header::after,.card,select,input,button,.go,.note,.tag,.pic{transition:background-color .55s,border-color .55s,transform .12s,box-shadow .12s}
@@ -25,7 +36,7 @@ header svg,#scene{position:absolute;left:0;bottom:0;width:100%;height:100%;displ
 .live #scene{visibility:visible;animation:dawn .9s ease-out}
 .live svg{display:none}
 @keyframes dawn{from{opacity:0}}
-header div{position:relative;z-index:2;max-width:640px;margin:auto;padding:18px 16px;text-shadow:0 1px 3px #000a,0 3px 14px #0009;pointer-events:none}
+header div{position:relative;z-index:2;max-width:640px;margin:auto;padding:18px 80px 18px 16px;text-shadow:0 1px 3px #000a,0 3px 14px #0009;pointer-events:none}
 main{max-width:672px;margin:auto;position:relative;background:var(--bg);overflow-x:clip}
 @media (max-height:500px){header{position:relative;top:0}html{scroll-padding-top:12px}}
 /* 3D gehrai: card, khaane, button */
@@ -78,7 +89,7 @@ details[open] summary::before{content:"–"}
 .item{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
 .item small{display:block;color:var(--soft);font-size:15px}
 .item .amt{text-align:right;flex:none}
-.pic{flex:none;align-self:center;display:grid;place-items:center;width:46px;height:46px;font:27px/1 "Segoe UI Emoji","Noto Color Emoji",sans-serif;border-radius:13px;background:var(--tile);box-shadow:0 2px 0 var(--shine) inset,0 -3px 5px #17613f2e inset,0 4px 0 var(--rim),0 9px 12px -4px #0b2a1c59;text-shadow:0 3px 3px #0004}
+.pic{flex:none;align-self:center;display:grid;place-items:center;width:46px;height:46px;font:27px/1 "Segoe UI Emoji","Noto Color Emoji",sans-serif;border-radius:13px;background:var(--tile);box-shadow:0 2px 0 var(--shine) inset,0 -3px 5px #0b2a1c29 inset,0 4px 0 var(--rim),0 9px 12px -4px #0b2a1c59;text-shadow:0 3px 3px #0004}
 .item .pic+span{flex:1;min-width:0}@media (max-width:480px){.item{gap:10px}.pic{width:40px;height:40px;font-size:24px;border-radius:11px}}
 h3 .pic{display:inline-grid;margin-right:12px;vertical-align:middle}
 .askrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
@@ -128,9 +139,12 @@ footer,.credit{color:var(--soft);font-size:16px;margin-top:28px}
 <circle cx="260" cy="152" r="9" fill="#9c6a45"/><path d="M249 151q2-14 14-12q10 2 9 11q-11-5-23 1z" fill="#ffb000"/>
 </svg>
 <canvas id="scene" aria-hidden="true"></canvas>
-<div><h1 data-t="app"></h1><p data-t="sub"></p></div>
+<div><h1 data-t="app"></h1><p data-t="sub"></p><button type="button" id="paint" aria-expanded="false" aria-controls="themes"></button></div>
 </header>
 <main>
+<div id="themes" class="card" role="group" aria-labelledby="themeh" hidden><strong id="themeh" data-t="theme"></strong>
+<div><button type="button" data-v="hara"><i data-theme="hara"></i><span data-t="th1"></span></button><button type="button" data-v="neela"><i data-theme="neela"></i><span data-t="th2"></span></button><button type="button" data-v="kesari"><i data-theme="kesari"></i><span data-t="th3"></span></button><button type="button" data-v="gulabi"><i data-theme="gulabi"></i><span data-t="th4"></span></button><button type="button" data-v="kaala"><i data-theme="kaala"></i><span data-t="th5"></span></button></div>
+</div>
 <div class="two">
 <div><label for="state" data-t="state"></label><select id="state"></select></div>
 <div><label for="lang"><span data-t="lang"></span> · Language</label><select id="lang"></select></div>

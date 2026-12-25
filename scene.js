@@ -7,23 +7,8 @@
 const head = document.querySelector("header"), cv = document.getElementById("scene");
 const calm = matchMedia("(prefers-reduced-motion:reduce)");
 
-// ---------- स्क्रॉल पर पूरे ऐप की रात ----------
-// शाम तक पन्ना गरम रंग लेता है, सूरज डूबते ही एक झटके में रात का रंग (ताकि बीच में लिखाई फीकी न पड़े), फिर काला होता जाता है
-const root = document.documentElement, bar = document.querySelector("meta[name=theme-color]");
+const root = document.documentElement;
 const goal = () => { const h = root.scrollHeight - innerHeight; return h < 40 ? 0 : Math.min(1, Math.max(0, scrollY / Math.min(h, 2600))); };
-let shown = "", raat = false;
-function page() {
-  const p = goal(); raat = raat ? p > .62 : p > .7;
-  const k = Math.round((raat ? Math.max(0, p - .7) / .24 : Math.max(0, p - .38) / .32) * 12) / 12, key = raat + "" + Math.min(1, k);
-  if (key === shown) return; shown = key;
-  const rgb = (a, b) => "rgb(" + a.map((x, i) => Math.round(x + (b[i] - x) * Math.min(1, k))).join() + ")";
-  root.classList.toggle("raat", raat);
-  root.style.setProperty("--bg", raat ? rgb([24, 27, 38], [3, 4, 6]) : rgb([243, 246, 241], [250, 228, 204]));
-  root.style.setProperty("--card", raat ? rgb([38, 43, 56], [18, 21, 27]) : rgb([255, 255, 255], [255, 246, 234]));
-  if (bar) bar.content = raat ? "#070b16" : "#17613f";
-}
-addEventListener("scroll", page, {passive: true}); addEventListener("resize", page); page();
-
 const gl = cv.getContext("webgl2", {antialias: true, alpha: false, powerPreference: "low-power"});
 if (!gl) return;
 

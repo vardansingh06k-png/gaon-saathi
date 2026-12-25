@@ -7,7 +7,7 @@ function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textCont
 const KEYS=`app sub state lang t1 t2 t3 h1 priv choose yes no age sex f m o income i1 i2 i3 i4 widow dis d0 d1 d2 d3 land l1 l2 preg gas toilet craft house girl work go found nomatch ok may papers listen site seeall novoice enhint search about all forwhom whose both onlyst onlyc more none loading fail center open b e d seesite credit m1 m2 foot
 c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 c13 c14 c15 women old_ dis_ sc lab
 photo aadhaar agep inc bank_ death discert bpl landp leasep jobc sow birth affi mcp ration family mobile
-vay.n vay.g old.n wid.n dis.n up.g wid.w1 dis.w1 old.g wid.g dis.g topup old.w wid.w dis.w kis.n kis.g kis.w awas.n awas.g awas.w kanya.n kanya.g kanya.w job.n job.g job.h kcc.n kcc.g kcc.w fas.n fas.g fas.w mat.n mat.g mat.h mat.w ujj.n ujj.g ujj.h ujj.w rat.n rat.g rat.h rat.w toi.n toi.g toi.w vis.n vis.g vis.w sym.n sym.g sym.w apy.n apy.g apy.w sur.n sur.g jee.n jee.g bank gp csc help mdist alld mcrop allc usual range perq asof msrc nomk nocr map ask askeg speak askgo hear micnote micno micdeny micfail noprice others which tell notgot items perkg unitno`.split(/\s+/);
+vay.n vay.g old.n wid.n dis.n up.g wid.w1 dis.w1 old.g wid.g dis.g topup old.w wid.w dis.w kis.n kis.g kis.w awas.n awas.g awas.w kanya.n kanya.g kanya.w job.n job.g job.h kcc.n kcc.g kcc.w fas.n fas.g fas.w mat.n mat.g mat.h mat.w ujj.n ujj.g ujj.h ujj.w rat.n rat.g rat.h rat.w toi.n toi.g toi.w vis.n vis.g vis.w sym.n sym.g sym.w apy.n apy.g apy.w sur.n sur.g jee.n jee.g bank gp csc help mdist alld mcrop allc usual range perq asof msrc nomk nocr map ask askeg speak askgo hear micnote micno micdeny micfail noprice others which tell notgot items perkg unitno theme th1 th2 th3 th4 th5`.split(/\s+/);
 const LANGS={hi:"हिन्दी",en:"English",as:"অসমীয়া",bn:"বাংলা",gu:"ગુજરાતી",kn:"ಕನ್ನಡ",ml:"മലയാളം",mr:"मराठी",ne:"नेपाली",or:"ଓଡ଼ିଆ",pa:"ਪੰਜਾਬੀ",ta:"தமிழ்",te:"తెలుగు",ur:"اردو"};
 const TEXT={};
 window.GS_LANG=(code,text)=>{const a=text.trim().split("\n");if(a.length!==KEYS.length)throw Error(code+": "+a.length+" lines, expected "+KEYS.length);TEXT[code]=Object.fromEntries(KEYS.map((k,i)=>[k,a[i].trim()]))};
@@ -214,7 +214,13 @@ BPL कार्ड
 समझ नहीं आया। फ़सल और जगह का नाम, या योजना का नाम बताइए।
 मंडियाँ
 किलो
-यह भाव किलो का है, क्विंटल का या एक नग का, यह सरकारी डेटा में नहीं लिखा`);
+यह भाव किलो का है, क्विंटल का या एक नग का, यह सरकारी डेटा में नहीं लिखा
+रंग चुनें
+हरा
+नीला
+केसरिया
+गुलाबी
+काला`);
 let L=TEXT.hi;
 const t=k=>L[k]??TEXT.hi[k];
 
@@ -521,7 +527,7 @@ async function setLang(code){
  if(window.speechSynthesis)speechSynthesis.cancel();
  L=TEXT[code];$("lang").value=code;store.set("lang",code);$("voice").hidden=true;
  document.documentElement.lang=code;document.documentElement.dir=code==="ur"?"rtl":"ltr";document.title=t("app");
- document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));nameOptions();
+ document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));$("paint").title=t("theme");$("paint").setAttribute("aria-label",t("theme"));nameOptions();
  $("ask").placeholder=t("askeg");$("ans").hidden=true;
  fill("cat",[["","all"],...CATS.map((c,i)=>[c,"c"+i])]);
  fill("who",[["","all"],...Object.keys(WHO).map(k=>[k,k])]);
@@ -777,4 +783,15 @@ $("mic").onclick=()=>listen(SPEECH[$("lang").value]);
 
 $("lang").onchange=()=>setLang($("lang").value);
 $("state").onchange=()=>{store.set("state",$("state").value);return setLang(STATES[$("state").value][1])};
+// ---------- रंग ----------
+// रंग gaon-saathi.html की CSS में [data-theme] से आते हैं; यहाँ सिर्फ़ चुनना और याद रखना है
+function setTheme(name){
+ const all=[...document.querySelectorAll("#themes button")],b=all.find(x=>x.dataset.v===name)||all[0];
+ document.documentElement.dataset.theme=b.dataset.v;all.forEach(x=>x.setAttribute("aria-pressed",x===b));
+ document.querySelector("meta[name=theme-color]").content=getComputedStyle(b.firstElementChild).getPropertyValue("--fill").trim();
+}
+document.querySelectorAll("#themes button").forEach(b=>b.onclick=()=>{setTheme(b.dataset.v);store.set("theme",b.dataset.v)});
+$("paint").onclick=()=>{const p=$("themes"),open=p.hidden;p.hidden=!open;$("paint").setAttribute("aria-expanded",open)};
+setTheme(store.get("theme"));
+
 setLang(LANGS[store.get("lang")]?store.get("lang"):STATES[$("state").value][1]);
