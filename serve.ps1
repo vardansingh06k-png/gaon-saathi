@@ -1,4 +1,4 @@
-# Local test server. Serves only the app page and data\*.js and lang\*.js, mandi\*.js, never api-key.txt.
+# Local test server. Serves only the app page, app.js and data\*.js and lang\*.js, mandi\*.js, never api-key.txt.
 param([int]$Port = 8765)
 $l = New-Object Net.HttpListener
 $l.Prefixes.Add("http://localhost:$Port/")
@@ -10,6 +10,7 @@ while ($l.IsListening) {
     $file = $null
     if ($p -in '/', '/gaon-saathi.html') { $file = 'gaon-saathi.html'; $type = 'text/html; charset=utf-8' }
     elseif ($p -eq '/namuna.html') { $file = 'namuna.html'; $type = 'text/html; charset=utf-8' }
+    elseif ($p -eq '/app.js') { $file = 'app.js'; $type = 'text/javascript; charset=utf-8' }
     elseif ($p -match '^/(data|lang|mandi)/([a-z-]+\.js)$') { $file = "$($Matches[1])\$($Matches[2])"; $type = 'text/javascript; charset=utf-8' }
     try {
         $full = if ($file) { Join-Path $PSScriptRoot $file }
