@@ -323,7 +323,7 @@ function load(k){
 // जिन राज्यों की योजनाएँ हिंदी में हैं
 const HINDI={},HINDISTATES=["Uttar Pradesh"];
 window.GS_HINDI=o=>Object.assign(HINDI,o);
-const hindi=s=>isHi()&&HINDI[s.s];
+const hindiScheme=s=>isHi()&&HINDI[s.s];
 let hits=[],shown=0,run=0;
 async function search(){
  const me=++run,st=$("state").value,lvl=$("lvl").value,need=lvl==="state"?[st]:lvl==="central"?["Central"]:[st,"Central"];
@@ -339,7 +339,7 @@ async function search(){
  for(const k of need)for(const s of DATA[k]){
   if(c&&!s.c.includes(c)||w&&!WHO[w](s))continue;
   let score=0;
-  if(q.length){const x=hindi(s)||["","",""],name=s.n+" "+x[0],all=name+" "+s.b+" "+s.e+" "+x[1]+" "+x[2];if(!q.every(r=>r.test(all)))continue;score=q.filter(r=>r.test(name)).length}
+  if(q.length){const x=hindiScheme(s)||["","",""],name=s.n+" "+x[0],all=name+" "+s.b+" "+s.e+" "+x[1]+" "+x[2];if(!q.every(r=>r.test(all)))continue;score=q.filter(r=>r.test(name)).length}
   hits.push({s,central:k==="Central",score});
  }
  hits.sort((a,b)=>b.score-a.score||a.central-b.central);
@@ -351,7 +351,7 @@ const MS=["hi","or","as","bn","gu","kn","ml","mr","pa","ta","te","ur"];
 function more(){
  const code=$("lang").value,base="https://www.myscheme.gov.in/"+(MS.includes(code)?code+"/":"")+"schemes/";
  for(const {s,central} of hits.slice(shown,shown+20)){
-  const hin=hindi(s),[name,ben,eli,doc]=hin||[s.n,s.b,s.e,s.d];
+  const hin=hindiScheme(s),[name,ben,eli,doc]=hin||[s.n,s.b,s.e,s.d];
   const c=el("div","","card"),h=el("h3",name),d=el("details"),r=el("div","","row"),i=CATS.indexOf(s.c[0]);
   const eng=e=>{if(!hin){e.lang="en";e.dir="ltr"}return e},body=hin?"txt":"en";
   c.append(el("span",central?t("center"):stateName($("state").value),"tag"));
@@ -382,9 +382,9 @@ const PLACES={},KINDS={},HINAME={};
 window.GS_PLACES=(p,k)=>[[p,PLACES],[k,KINDS]].forEach(([text,to])=>text.trim().split("\n").forEach(l=>{const i=l.lastIndexOf("=");to[l.slice(0,i)]=l.slice(i+1)}));
 // मंडी का नाम वैसा ही जैसा सरकारी डेटा में है, हिंदी में साथ में हिंदी नाम भी
 const bare=n=>n.replace(/\s*\bAPMC$/i,"");
-function hiName(n){if(!HINAME.agra)for(const k in PLACES)HINAME[k.toLowerCase()]=PLACES[k];return HINAME[n.toLowerCase()]}
-const place=n=>isHi()&&hiName(n)||n;
-const market=n=>{const h=isHi()&&hiName(bare(n));return h?h+(bare(n)===n?"":" एपीएमसी")+" ("+n+")":n};
+function hindiName(n){if(!HINAME.agra)for(const k in PLACES)HINAME[k.toLowerCase()]=PLACES[k];return HINAME[n.toLowerCase()]}
+const place=n=>isHi()&&hindiName(n)||n;
+const market=n=>{const h=isHi()&&hindiName(bare(n));return h?h+(bare(n)===n?"":" एपीएमसी")+" ("+n+")":n};
 const slug=k=>k.toLowerCase().replace(/[^a-z]+/g,"-");
 const day=d=>d.split("/").reverse().join("");
 const newest=rows=>rows.reduce((a,r)=>day(r[7])>day(a)?r[7]:a,"01/01/2000");
@@ -404,7 +404,7 @@ let prices=[],pshown=0,prun=0;
 // want: पूछने वाले डिब्बे से चुना हुआ ज़िला और फ़सल
 let want=null;
 function options(id,first,items){let v=$(id).value;if(want)v=(items.find(([x,l])=>id==="dist"?x===want.dist:want.crops.some(c=>crop(c)===l))||[""])[0];$(id).replaceChildren(new Option(first,""),...items.map(([x,l])=>new Option(l,x)));$(id).value=items.some(i=>i[0]===v)?v:""}
-async function mandi(){
+async function showMandi(){
  const me=++prun,k=slug($("state").value);
  $("mlist").replaceChildren();$("mmore").hidden=true;$("mmsg").textContent=t("loading");
  if(!CROPS.Wheat)await script("lang/crops.js",()=>CROPS.Wheat).catch(()=>{});
@@ -505,14 +505,14 @@ function moreMandi(){
  pshown=Math.min(pshown+20,prices.length);$("mmore").hidden=pshown>=prices.length;
 }
 $("mmore").onclick=moreMandi;
-$("dist").onchange=$("crop").onchange=mandi;
+$("dist").onchange=$("crop").onchange=showMandi;
 
 function show(tab){
  if(window.speechSynthesis)speechSynthesis.cancel();
  $("voice").hidden=true;
  if(window.gsScene)gsScene.tab(tab);
  document.querySelectorAll("nav button").forEach(x=>{const on=x.dataset.tab===tab;x.setAttribute("aria-pressed",on);$(x.dataset.tab).hidden=!on});
- return tab==="all"?search():tab==="mandi"?mandi():Promise.resolve();
+ return tab==="all"?search():tab==="mandi"?showMandi():Promise.resolve();
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.tab));
 
@@ -525,7 +525,7 @@ async function setLang(code){
  $("ask").placeholder=t("askeg");$("ans").hidden=true;
  fill("cat",[["","all"],...CATS.map((c,i)=>[c,"c"+i])]);
  fill("who",[["","all"],...Object.keys(WHO).map(k=>[k,k])]);
- results();if(!$("all").hidden)await search();if(!$("mandi").hidden)await mandi();
+ results();if(!$("all").hidden)await search();if(!$("mandi").hidden)await showMandi();
 }
 // ---------- बोलकर या लिखकर पूछना ----------
 // शब्दों को एक जैसे रोमन रूप में बदलते हैं, ताकि "शामली", "Shamli" और दूसरी लिपियाँ मिल सकें।
@@ -574,8 +574,8 @@ async function names(){
  for(const k in STATES){bySlug[slug(k)]=k;for(const n of [k,STATES[k][0],HISTATE[k]||"",...(STATESAY[k]||"").split(",")])if(n)states.set(fold(n),k)}
  const spot=(k,d,m,text)=>{for(const v of variants(text)){const f=fold(v);if(f.length>1&&!(m&&/^(north|south|east|west|grain|new mandi|f&v|sub yard|main|old)$/i.test(v)))places.push({k,d,m,f,l:loose(f)})}};
  for(const s in INDEX)for(const d in INDEX[s]){
-  for(const n of [d,hiName(d)])if(n)spot(bySlug[s],d,null,n);
-  for(const m of INDEX[s][d])for(const n of [bare(m),hiName(bare(m))])if(n)spot(bySlug[s],d,m,n);
+  for(const n of [d,hindiName(d)])if(n)spot(bySlug[s],d,null,n);
+  for(const m of INDEX[s][d])for(const n of [bare(m),hindiName(bare(m))])if(n)spot(bySlug[s],d,m,n);
  }
  for(const l of ASKED[0]){const i=l.indexOf(":");for(const p of l.slice(i+1).split(";")){const [en,hi]=p.trim().split("="),k=bySlug[l.slice(0,i)];PLACES[en]??=hi;HINAME[en.toLowerCase()]??=hi;for(const n of [en,hi])spot(k,en,null,n)}}
  for(const l of ASKED[1]){const i=l.indexOf("="),j=l.indexOf("/",i),s=l.slice(i+1,j),to=l.slice(j+1),d=INDEX[s]?.[to]?to:Object.keys(INDEX[s]||{}).find(x=>INDEX[s][x].includes(to));if(d)spot(bySlug[s],d,d===to?null:to,l.slice(0,i))}
@@ -713,7 +713,7 @@ async function planAnswer(u,speak,text){
  const known=words.filter(w=>WORDS.some(x=>x[0].test(w)));
  for(const q of [words,known,...known.map(w=>[w])]){$("q").value=q.join(" ");await show("all");if(hits.length)break}
  if(!hits.length){answer("",[t("none")],speak);return}
- answer($("count").textContent,hits.slice(0,4).map(h=>(hindi(h.s)||[h.s.n])[0]),speak);
+ answer($("count").textContent,hits.slice(0,4).map(h=>(hindiScheme(h.s)||[h.s.n])[0]),speak);
 }
 const FIELD={age:"age",sex:"sex",income:"income"};
 async function selfAnswer(o,speak){
