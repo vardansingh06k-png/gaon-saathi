@@ -9,7 +9,6 @@ while ($l.IsListening) {
     $p = $c.Request.Url.AbsolutePath
     $file = $null
     if ($p -in '/', '/gaon-saathi.html') { $file = 'gaon-saathi.html'; $type = 'text/html; charset=utf-8' }
-    elseif ($p -eq '/namuna.html') { $file = 'namuna.html'; $type = 'text/html; charset=utf-8' }
     elseif ($p -eq '/app.js') { $file = 'app.js'; $type = 'text/javascript; charset=utf-8' }
     elseif ($p -match '^/(data|lang|mandi)/([a-z-]+\.js)$') { $file = "$($Matches[1])\$($Matches[2])"; $type = 'text/javascript; charset=utf-8' }
     try {
