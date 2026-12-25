@@ -454,19 +454,46 @@ function oneEach(rows){
  }
  return[...best.values()];
 }
+// हर फ़सल के आगे छोटा चित्र: पहला मेल जीतता है, न मिले तो पौधा
+const PICS=[
+ [/^gur\b|jaggery/i,"gur"],[/^cotton(?! seed)|^kapas/i,"kapas"],
+ [/sugarcane/i,"🎋"],[/^sugar/i,"🍬"],[/\boil\b|ghee/i,"🥫"],
+ [/sweet potato/i,"🍠"],[/potato/i,"🥔"],[/onion/i,"🧅"],[/garlic/i,"🧄"],[/tomato/i,"🍅"],[/brinjal/i,"🍆"],
+ [/chil|capsicum|pepper/i,"🌶️"],[/carrot/i,"🥕"],[/cauliflower|broc/i,"🥦"],[/cabbage|spinach|lea(f|ves)|methi|saag/i,"🥬"],
+ [/pumpkin/i,"🎃"],[/water ?melon/i,"🍉"],[/melon|papaya/i,"🍈"],[/cucum|gourd|kheera|squash|bhindi|tinda|tori/i,"🥒"],
+ [/lemon|^lime/i,"🍋"],[/banana/i,"🍌"],[/pineapple/i,"🍍"],[/apple$|^apple/i,"🍎"],[/mango/i,"🥭"],[/grapes/i,"🍇"],
+ [/orange|mousambi|kinnow/i,"🍊"],[/pear|marasebu|guava/i,"🍐"],[/peach/i,"🍑"],
+ [/coconut/i,"🥥"],[/groundnut/i,"🥜"],[/mushroom/i,"🍄"],[/fish/i,"🐟"],[/^egg$/i,"🥚"],
+ [/^cow$|calf/i,"🐄"],[/^(bull|ox)$/i,"🐂"],[/buffalo/i,"🐃"],[/goat/i,"🐐"],[/sheep|^ram$/i,"🐑"],[/^pigs?$/i,"🐖"],[/^(hen|cock)$/i,"🐔"],[/^duck$/i,"🦆"],
+ [/rose/i,"🌹"],[/flower|marigold|jasmine|chrys|lily|lotus|orchid|mustard|sunflower/i,"🌼"],
+ [/^(fire)?wood|bamboo/i,"🌳"],[/\brice/i,"🍚"],[/wheat|paddy|bajra|jowar|barley|millet|ragi/i,"🌾"],[/maize/i,"🌽"],
+ [/dal\b|gram|arhar|lentil|masur|urd|moong|beans?|soyabean|lobia/i,"🥣"]
+];
+const DRAWN={
+ gur:'<path d="M3 11l9-5 9 5v7l-9 4-9-4z" fill="#8a5317"/><path d="M3 11l9 4 9-4-9-5z" fill="#c9862b"/><path d="M12 15v7" stroke="#6b3f10"/>',
+ kapas:'<path d="M12 22v-8M12 18l-6-4M12 18l6-4" stroke="#6b4a2b" stroke-width="2" fill="none"/><g fill="#fff" stroke="#8a9a90"><circle cx="8" cy="10" r="4.5"/><circle cx="16" cy="10" r="4.5"/><circle cx="12" cy="6.5" r="4.5"/></g>'
+};
+function pic(name){
+ const e=el("span","","pic"),p=(PICS.find(x=>x[0].test(name))||[0,"🌱"])[1];
+ e.setAttribute("aria-hidden","true");
+ if(DRAWN[p])e.innerHTML='<svg viewBox="0 0 24 24" width="1em" height="1em">'+DRAWN[p]+'</svg>';else e.textContent=p;
+ return e;
+}
+
 function item([,,c,v,lo,hi,mid,date,raw]){
  const e=el("div","","item"),a=el("span",crop(c)),k=kind(v,c)||raw;
  const amt=el("span","","amt"),ok=sure(mid,c);amt.append(el("strong",perQ(mid,c)));if(ok)amt.append(el("small",perKg(mid)));
  const info=[k,lo!==hi&&span(lo,hi,mid,c)].filter(Boolean).join(" · ");if(info)a.append(el("small",info));
  a.append(el("small",t("asof")+": "+date));
  if(!ok)a.append(el("small",t("unitno")));
- e.append(a,amt);return e;
+ e.append(pic(c),a,amt);return e;
 }
 function moreMandi(){
  for(const [d,m,c,v,lo,hi,mid,date,raw] of prices.slice(pshown,pshown+20)){
   const e=el("div","","card"),b=el("button",t("listen")),r=el("div","","row"),where=market(m),k=kind(v,c)||raw;
   const p=el("p"),big=el("strong",rs(mid),"price");p.append(big,sure(mid,c)?" / "+t("perq"):"");
-  e.append(el("h3",crop(c)+(k?" · "+k:"")),el("p",where),el("p",place(d)+", "+stateName($("state").value)),el("p",t("usual")),p,el("p",sure(mid,c)?perKg(mid)+" ("+qkg()+")":t("unitno")));
+  const h=el("h3",crop(c)+(k?" · "+k:""));h.prepend(pic(c));
+  e.append(h,el("p",where),el("p",place(d)+", "+stateName($("state").value)),el("p",t("usual")),p,el("p",sure(mid,c)?perKg(mid)+" ("+qkg()+")":t("unitno")));
   p.style.margin="0";
   if(lo!==hi)e.append(el("p",t("range")+": "+span(lo,hi,mid,c)));
   e.append(el("p",t("asof")+": "+date));
