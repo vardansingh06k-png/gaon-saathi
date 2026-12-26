@@ -463,15 +463,18 @@ function paint(vis, full, dpr) {
 }
 
 // ---------- कब और कितना बनाना ----------
+let heavy = 0, off = false;
 let last = 0, wake = 0, used = performance.now(), slow = 0, seen = 0, raf = 0;
 function frame(now) {
   raf = requestAnimationFrame(frame);
   const quick = now < wake || state.fly < 1 || state.intro > .01 || state.load !== null; // खाली समय में कम फ़्रेम, ताकि बैटरी बचे
   if (!quick && (state.lazy || now - used > 60000)) { if (now - used > 60000) stop(); return; } // एक मिनट कोई न छुए तो दृश्य थम जाता है
   if (now - last < (quick ? 12 : 30)) return;
+  heavy = now - last > 180 ? heavy + 1 : 0;
+  if (heavy > 7) { off = true; stop(); head.classList.remove("live"); return; } // बहुत धीमे फ़ोन पर 3D बंद, सादी तस्वीर
   const dt = min(.1, (now - last) / 1000 || .016), r = head.getBoundingClientRect(), full = r.height, vis = min(full, r.bottom); last = now;
   if (vis < 24) return;
-  if (quick) { slow = mix(slow, dt, .06); if (++seen > 50 && slow > .042 && state.q > .5) { state.q *= .75; seen = 0; slow = .02; } else if (seen > 50 && slow > .07) state.lazy = true; } // धीमे फ़ोन पर बारीकी घटाना
+  if (quick) { slow = mix(slow, dt, .06); if (seen > 20 && slow > .06) state.lazy = true; if (++seen > 50 && slow > .042 && state.q > .5) { state.q *= .75; seen = 0; slow = .02; } else if (seen > 50 && slow > .07) state.lazy = true; } // धीमे फ़ोन पर बारीकी घटाना
   const dpr = min(devicePixelRatio || 1, 2) * state.q, w = Math.round(cv.clientWidth * dpr), h = Math.round(full * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   const g = goal(), k = 1 - exp(-dt * 5);
   if (calm.matches) { state.fly = 1; state.intro = 0; state.look = 0; state.load = null; state.scroll = 0; }
@@ -479,7 +482,7 @@ function frame(now) {
   paint(vis, full, dpr);
   if (calm.matches) stop();
 }
-const start = () => { if (!raf && !document.hidden) { last = performance.now() - 16; raf = requestAnimationFrame(frame); } };
+const start = () => { if (!off && !raf && !document.hidden) { last = performance.now() - 16; raf = requestAnimationFrame(frame); } };
 const stop = () => { cancelAnimationFrame(raf); raf = 0; };
 const stir = (ms = 1200) => { used = performance.now(); wake = used + ms; start(); };
 

@@ -31,7 +31,7 @@ function mark(root){
  }
 }
 let asked=false,ready=false;
-const needed=()=>lang()!=="en"&&[...document.querySelectorAll("main,footer")].some(m=>ENG.test(m.innerText)||m.querySelector("#list [lang=en]"));
+const needed=()=>{if(lang()==="en")return false;if(document.querySelector("#list [lang=en]"))return true;for(const m of document.querySelectorAll("main,footer")){const w=document.createTreeWalker(m,NodeFilter.SHOW_TEXT);while(w.nextNode()){const n=w.currentNode,p=n.parentElement;if(ENG.test(n.data)&&!p.closest(SKIP+",[translate=no]")&&(p.offsetParent||p.tagName==="OPTION"))return true}}return false};
 function pick(){
  const c=document.querySelector(".goog-te-combo");
  if(!c||c.value===lang())return;

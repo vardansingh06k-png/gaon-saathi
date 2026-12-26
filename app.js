@@ -7,7 +7,7 @@ function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textCont
 const KEYS=`app sub state lang t1 t2 t3 h1 priv choose yes no age sex f m o income i1 i2 i3 i4 widow dis d0 d1 d2 d3 land l1 l2 preg gas toilet craft house girl work go found nomatch ok may papers listen site seeall novoice enhint search about all forwhom whose both onlyst onlyc more none loading fail center open b e d seesite credit m1 m2 foot
 c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 c13 c14 c15 women old_ dis_ sc lab
 photo aadhaar agep inc bank_ death discert bpl landp leasep jobc sow birth affi mcp ration family mobile
-vay.n vay.g old.n wid.n dis.n up.g wid.w1 dis.w1 old.g wid.g dis.g topup old.w wid.w dis.w kis.n kis.g kis.w awas.n awas.g awas.w kanya.n kanya.g kanya.w job.n job.g job.h kcc.n kcc.g kcc.w fas.n fas.g fas.w mat.n mat.g mat.h mat.w ujj.n ujj.g ujj.h ujj.w rat.n rat.g rat.h rat.w toi.n toi.g toi.w vis.n vis.g vis.w sym.n sym.g sym.w apy.n apy.g apy.w sur.n sur.g jee.n jee.g bank gp csc help mdist alld mcrop allc usual range perq asof msrc nomk nocr map ask askeg speak askgo hear micnote micno micdeny micfail noprice others which tell notgot items perkg unitno theme th1 th2 th3 th4 th5 visits today apply howap offl formpg noap`.split(/\s+/);
+vay.n vay.g old.n wid.n dis.n up.g wid.w1 dis.w1 old.g wid.g dis.g topup old.w wid.w dis.w kis.n kis.g kis.w awas.n awas.g awas.w kanya.n kanya.g kanya.w job.n job.g job.h kcc.n kcc.g kcc.w fas.n fas.g fas.w mat.n mat.g mat.h mat.w ujj.n ujj.g ujj.h ujj.w rat.n rat.g rat.h rat.w toi.n toi.g toi.w vis.n vis.g vis.w sym.n sym.g sym.w apy.n apy.g apy.w sur.n sur.g jee.n jee.g bank gp csc help mdist alld mcrop allc usual range perq asof msrc nomk nocr map ask askeg speak askgo hear micnote micno micdeny micfail noprice others which tell notgot items perkg unitno theme th1 th2 th3 th4 th5 visits today apply howap offl formpg noap aboutapp privnote source`.split(/\s+/);
 const LANGS={hi:"हिन्दी",en:"English",as:"অসমীয়া",bn:"বাংলা",gu:"ગુજરાતી",kn:"ಕನ್ನಡ",ml:"മലയാളം",mr:"मराठी",ne:"नेपाली",or:"ଓଡ଼ିଆ",pa:"ਪੰਜਾਬੀ",ta:"தமிழ்",te:"తెలుగు",ur:"اردو"};
 const TEXT={};
 window.GS_LANG=(code,text)=>{const a=text.trim().split("\n");if(a.length!==KEYS.length)throw Error(code+": "+a.length+" lines, expected "+KEYS.length);TEXT[code]=Object.fromEntries(KEYS.map((k,i)=>[k,a[i].trim()]))};
@@ -227,7 +227,10 @@ GS_LANG("hi",`गाँव साथी
 अप्लाई कैसे करें
 इसका फ़ॉर्म दफ़्तर में जमा होता है, ऑनलाइन नहीं।
 फ़ॉर्म या सरकारी पेज
-आवेदन का तरीका सरकारी साइट पर देखें।`);
+आवेदन का तरीका सरकारी साइट पर देखें।
+ऐप के बारे में
+यह ऐप आपका नाम, नंबर या आधार नहीं माँगती, और आपके जवाब कहीं नहीं भेजती। अनुवाद के लिए पेज का लिखा हुआ गूगल को जाता है। विज़िट गिनने वाली सेवा को आपका इंटरनेट पता दिख सकता है।
+योजनाओं और भाव की जानकारी यहाँ से ली गई है:`);
 let L=TEXT.hi;
 const t=k=>L[k]??TEXT.hi[k];
 
@@ -904,7 +907,7 @@ document.querySelectorAll("#themes button").forEach(b=>b.onclick=()=>{setTheme(b
 $("paint").onclick=()=>{const p=$("themes"),open=p.hidden;p.hidden=!open;$("paint").setAttribute("aria-expanded",open)};
 setTheme(store.get("theme"));
 
-setLang(LANGS[store.get("lang")]?store.get("lang"):STATES[$("state").value][1]);
+Promise.resolve(setLang(LANGS[store.get("lang")]?store.get("lang"):STATES[$("state").value][1])).finally(()=>document.documentElement.classList.remove("wait"));
 
 // ---------- विज़िट की गिनती ----------
 // सिर्फ़ पब्लिक साइट पर, Abacus (abacus.jasoncameron.dev) से। नाम, जगह या जवाब नहीं भेजे जाते; Abacus को IP पता दिख सकता है।
@@ -926,3 +929,16 @@ async function countVisit(){
  }catch{}
 }
 countVisit();
+
+// ---------- बिना इंटरनेट ----------
+// sw.js खोली हुई हर फ़ाइल की कॉपी फ़ोन में रखता है। पहली बार में जो फ़ाइलें उससे पहले आ गईं, वे यहाँ से रखी जाती हैं।
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))addEventListener("load",async()=>{
+ try{
+  const first=!navigator.serviceWorker.controller;
+  await navigator.serviceWorker.register("sw.js");
+  if(!first)return;
+  await navigator.serviceWorker.ready;
+  const box=await caches.open("gaon-saathi"),mine=performance.getEntriesByType("resource").map(r=>r.name).filter(u=>u.startsWith(location.origin)&&!u.endsWith("sw.js"));
+  await Promise.allSettled([location.href.split("#")[0],...new Set(mine)].map(u=>box.add(u)));
+ }catch{/* न चले तो ऐप पहले जैसी ही रहती है */}
+});

@@ -214,4 +214,7 @@ Apply
 How to apply
 You apply for this at an office, not online.
 Form or official page
-See the government site for how to apply.`);
+See the government site for how to apply.
+About this app
+This app does not ask for your name, number or Aadhaar, and does not send your answers anywhere. The text of the page goes to Google for translation. The service that counts visits can see your internet address.
+Scheme and price information comes from:`);
