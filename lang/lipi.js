@@ -71,7 +71,7 @@ function sound(w){
  return out;
 }
 // बड़े अक्षरों वाला छोटा रूप एक-एक अक्षर करके बोला जाता है; स्वर वाला लंबा शब्द ("KISAN") पूरा
-const short=w=>/^[A-Z]+s?$/.test(w)&&(w.length<5||w.replace(/[^AEIOU]/g,"").length/w.length<.3);
+const short=w=>/^(?!dr|mr|st|sh)[^aeiou\W\d_]{2,3}$/i.test(w)||/^[A-Z]+s?$/.test(w)&&(w.length<5||w.replace(/[^AEIOU]/g,"").length/w.length<.3);
 const word=w=>KHAAS[w.toLowerCase()]||(w.length===1||short(w)?[...w.toLowerCase()].map(c=>NAAM[c]).join(""):sound(w.toLowerCase()));
 return (text,code)=>code==="en"?text:text.replace(/\bF ?& ?V\b/gi,lipi("फल-सब्ज़ी",code)).replace(/(?:https?:\/\/|www\.)\S+|\S+@\S+|[\w-]+(?:\.[\w-]+)*\.(?:com|org|net|in)\b\S*|[A-Za-z]+/gi,m=>/^[A-Za-z]+$/.test(m)?lipi(word(m),code):m);
 })();
