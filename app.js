@@ -613,7 +613,12 @@ function show(tab){
  document.querySelectorAll("nav button").forEach(x=>{const on=x.dataset.tab===tab;x.setAttribute("aria-pressed",on);$(x.dataset.tab).hidden=!on});
  return tab==="all"?search():tab==="mandi"?showMandi():Promise.resolve();
 }
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.tab));
+// बटन सबसे ऊपर हैं और उनका पन्ना नीचे, इसलिए दबाने पर पन्ना सामने लाते हैं
+document.querySelectorAll("nav button").forEach(b=>b.onclick=async()=>{
+ const p=$(b.dataset.tab),done=show(b.dataset.tab);
+ p.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+ await done;
+});
 
 // ---------- मदद और सुझाव ----------
 // सवाल यहाँ चुनी हुई भाषा में दिखते हैं और जवाब गूगल फ़ॉर्म में जाता है; नए जवाब की मेल फ़ॉर्म खुद भेजता है।
