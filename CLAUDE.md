@@ -27,6 +27,16 @@ Pull request 7 combined pull requests 5 and 6 and branch `yojana-hindi-voice`.
 - Central schemes in Hindi: `lang/yojana-central.js` has 121 in full, `lang/naam-central.js` has the names of the other 563, and `lang/laabh-central.js` has a one-line benefit for 411 of those. These are our own translations, not official text.
 - Still in English: the details of those 563, the central schemes in the other languages, and the schemes of every state except Uttar Pradesh.
 
+### Asking by voice in any language
+
+- The rule from the user: whatever language is selected, speech in any language must be understood and the answer comes in the selected one.
+- On the public site the mic records (`record` in `app.js`, stops when the speaker does) and posts to `/suno` (`worker.js`, Cloudflare Workers AI). Whisper finds the language, but often writes Marathi, Bengali or Kannada by sound in Devanagari.
+- `best` picks the version in which a crop, place or scheme is found. `suno` turns words heard by sound into Hindi ones (`BOLI` in `lang/khoj.js`).
+- If a word is still unknown (`saaf` is false), the recording goes again with `deep`: Whisper assumes six languages and Gemma returns one Hindi line, or "नहीं" when it is not a question. Its prompt is `KAAM`.
+- Free limit: 10,000 neurons a day for the account. A clear question uses under 1, a deep one about 9. At the limit, offline, on `file://` or old phones the app falls back to the browser mic (`listen`), which hears one language at a time (`ears`).
+- Odia is unknown to Whisper. Nothing is stored. Rate limit: 20 requests a minute per address.
+- Tested with synthetic speech in 11 languages, not with real speakers.
+
 ### Automatic translation (`anuvaad.js`), went live with pull request 7
 
 - Order: our own files first, then place names written in the chosen script (`lang/lipi.js`), then the Google Translate website widget for text that is still English.
