@@ -726,7 +726,7 @@ async function planAnswer(u,speak,text){
  const known=words.filter(w=>WORDS.some(x=>x[0].test(w)));
  for(const q of [words,known,...known.map(w=>[w])]){$("q").value=q.join(" ");await show("all");if(hits.length)break}
  if(!hits.length){answer("",[t("none")],speak);return}
- answer($("count").textContent,hits.slice(0,4).map(h=>(hindiScheme(h.s)||[h.s.n])[0]),speak,[],bolFound(hits.length,hits.slice(0,4).map(h=>(hindiScheme(h.s)||[h.s.n])[0])),false,hits.slice(0,4).some(h=>hindiScheme(h.s)));
+ answer($("count").textContent,hits.slice(0,4).map(h=>(hindiScheme(h.s)||[h.s.n])[0]),speak,[],bolFound(hits.length,hits.slice(0,4).map(h=>(hindiScheme(h.s)||[h.s.n])[0]),false,hits.slice(0,4).some(h=>hindiScheme(h.s))));
 }
 const FIELD={age:"age",sex:"sex",income:"income"};
 async function selfAnswer(o,speak){
