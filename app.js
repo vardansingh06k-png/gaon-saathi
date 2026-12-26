@@ -1028,12 +1028,12 @@ function cue(){// "बोलिए"
  uttered=[u];
  return Promise.race([new Promise(ok=>{u.onend=u.onerror=ok;s.speak(u)}),pause(2500)]);
 }
-async function listen(code){
+async function listen(code,again){
  const note=k=>{$("micmsg").textContent=k==="micno"&&IOS?t(k).replace(CHROME,"Safari"):t(k)};
  if(rec){rec.tap();return}
  if(!SR){note("micno");return}
  hush();
- let said="",bad="",done=false,timer;
+ let said="",bad="",done=false,tapped=false,timer;
  const r=new SR(),me=rec={};
  r.over=new Promise(ok=>r.shut=ok);
  const after=(ms,f)=>{clearTimeout(timer);timer=setTimeout(f,ms)};
@@ -1043,10 +1043,13 @@ async function listen(code){
   if(session===r)setTimeout(()=>{if(session===r)try{r.abort()}catch{}},4000);
   if(said){ask(said);return}
   if(bad==="language-not-supported"&&code!=="hi-IN"){listen("hi-IN");return}
+  // iPhone का माइक कभी-कभी चालू दिखकर भी कुछ नहीं सुनता: एक बार अपने आप नए सिरे से
+  if(IOS&&!again&&!tapped&&!/not-allowed|service|language/.test(bad)){listen(code,true);return}
   note(bad==="not-allowed"?"micdeny":/network|service|audio-capture|language/.test(bad)?"micno":"micfail");
+  if(again&&!bad)$("micmsg").textContent+=" "+t("micno").replace(CHROME,"Safari");// दोबारा भी कुछ नहीं सुना: लिखकर पूछने का रास्ता
  };
  const quiet=()=>{if(IOS)finish();else{r.stop();after(1500,finish)}};
- me.tap=quiet;
+ me.tap=()=>{tapped=true;quiet()};
  r.lang=code;r.interimResults=true;
  r.onresult=e=>{if(done)return;const a=[...e.results];said=joined(a)||said;$("ask").value=said;after(a.every(x=>x.isFinal)?700:IOS?1800:4000,quiet)};
  r.onerror=e=>{bad=e.error;after(500,finish)};
@@ -1054,12 +1057,12 @@ async function listen(code){
  $("ans").hidden=true;$("ask").value="";$("mic").setAttribute("aria-pressed","true");
  if(IOS){
   $("micmsg").textContent=t("loading");
-  if(session){const o=session;await Promise.race([o.over,pause(2500)]);if(session===o)try{o.abort()}catch{}}
+  if(session){const o=session;await Promise.race([o.over,pause(again?0:2500)]);if(session===o)try{o.abort()}catch{}}
   if(started||uttered.length)await cue();
   if(done)return;
  }
  note("hear");
- try{session=r;r.start();started=true;after(12000,quiet)}catch{session=null;bad="service";finish()}
+ try{session=r;r.start();started=true;after(IOS&&!again?7000:12000,quiet)}catch{session=null;bad="service";finish()}
 }
 $("mic").onclick=()=>listen(SPEECH[$("lang").value]);
 
