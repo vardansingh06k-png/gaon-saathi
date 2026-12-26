@@ -1031,12 +1031,43 @@ function cue(){// "बोलिए"
  uttered=[u];
  return Promise.race([new Promise(ok=>{u.onend=u.onerror=ok;s.speak(u)}),pause(2500)]);
 }
+// बोली गई बात के जो शब्द सीधे समझ न आएँ, उन्हें आवाज़ से पहचानकर हिंदी शब्द में बदलता है: "शामलीते गुडेर दाम कौतो" → "शामली गुड़ भाव"
+const hal=w=>loose(fold(w)).replace(/w/g,"v").replace(/(?!^)[aeiouy]/g,"");// सिर्फ़ व्यंजन
+const PRATYAY=/(मध्ये|मधील|तील|च्या|चा|ची|चे|ला|नो|नी|ना|नु|नू|मां|माँ|एर|ेर|तै|ते|त|दा|दी|दे|को|मा|ले|लो|ल|लि|लु|लू|यिल|इल|िल|िले|िन|इन|न|द|दल्लि|दल्ली|ल्लि|ल्ली|की|कि|कू|कु|यरीगे|ियरीगे|रीगे|गे)$/;
+let khojHal,boliCrops;
+function suno(text,b){
+ khojHal??="विधवा पेंशन विकलांग किसान छात्रवृत्ति शौचालय आवास महिला मज़दूर".split(" ").map(h=>[hal(h),h]).concat(KHOJ.filter(([x])=>/[^\x00-\x7f]/.test(x)).map(([x,h])=>[hal(x),h])).filter(([k])=>k.length>2);
+ if(!boliCrops){
+  boliCrops=new Map(b.all);
+  for(const n in CROPS)for(const l of["mr","ne"])for(const v of variants(CROPS[n][CROPLANG.indexOf(l)]||"")){const f=fold(v);if(f.length>2&&!boliCrops.has(f))boliCrops.set(f,[n])}
+ }
+ const w=text.normalize("NFC").toLowerCase().split(/[\s,.?!।;:"“”-]+/).filter(Boolean),place=f=>b.places.some(p=>p.f===f);
+ const say=c=>(CROPS[c[0]]||[])[0]||c[0],price=w.some(x=>BOLI[x]==="भाव"||PRICE.has(x)||PRICE2.test(x));
+ return w.map(x=>{
+  const f=fold(x);
+  if(b.states.has(f)||b.crops.has("="+x)||b.crops.has(f)||f.length>3&&place(f)||STOP.has(x)||khoj(x)!==x)return x;
+  if(x in BOLI)return BOLI[x];
+  const stems=[x];for(let s=x,m;(m=s.match(PRATYAY))&&s.length-m[0].length>1;)stems.push(s=s.slice(0,-m[0].length));
+  for(const s of stems){
+   if(BOLI[s])return BOLI[s];
+   const k=fold(s);
+   if(k.length>3&&place(k))return s;
+   if(k.length>2&&boliCrops.has(k))return say(boliCrops.get(k));
+  }
+  const h=hal(x),t=h.length>2&&khojHal.find(([k])=>h.startsWith(k));
+  if(t&&!price)return t[1];
+  if(price&&h.length>2)for(const s of stems){const c=[...boliCrops].find(([k])=>k[0]!=="="&&hal(s).length>2&&hal(k)===hal(s));if(c)return say(c[1])}
+  // லம்பे दक्षिणी नाम: "உருளக்கிழங்கின்ட" = உருளைக்கிழங்கு
+  if(price&&f.length>8){const c=[...boliCrops].find(([k])=>k.length>6&&loose(f).startsWith(loose(k).slice(0,6)));if(c)return say(c[1])}
+  return x;
+ }).filter(Boolean).join(" ");
+}
 // माइक कई अंदाज़े देता है: जिसमें फ़सल, जगह या योजना का विषय पहचान में आए वह, बराबरी में पहला
 async function best(said,alts){
- if(alts.length<2)return said;
  let b;try{b=await names()}catch{return said}
- const score=q=>{const u=understand(q,b);return(u.crops.length?2:0)+(u.spots.length?2:0)+(u.price?1:0)+(popular(q).length||u.rest.some(topic)?2:0)};
- return [said,...alts].map((q,i)=>[score(q),-i,q]).sort((x,y)=>y[0]-x[0]||y[1]-x[1])[0][2];
+ const score=q=>{const u=understand(q,b);return(u.crops.length?2:0)+(u.spots.length?2:0)+(u.price?1:0)+(popular(q).length||u.rest.some(topic)?2:0)-u.rest.filter(w=>!topic(w)).length*.3};
+ const all=[...new Set([said,...alts])];
+ return all.flatMap(q=>[q,suno(q,b)]).filter(Boolean).map((q,i)=>[score(q),-i,q]).sort((x,y)=>y[0]-x[0]||y[1]-x[1])[0][2];
 }
 async function listen(code,again){
  const note=k=>{$("micmsg").textContent=k==="micno"&&IOS?t(k).replace(CHROME,"Safari"):t(k)};
