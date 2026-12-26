@@ -799,7 +799,7 @@ setTheme(store.get("theme"));
 setLang(LANGS[store.get("lang")]?store.get("lang"):STATES[$("state").value][1]);
 
 // ---------- विज़िट की गिनती ----------
-// सिर्फ़ पब्लिक साइट पर, Abacus (abacus.jasoncameron.dev) से। नाम, जगह या जवाब नहीं भेजे जाते।
+// सिर्फ़ पब्लिक साइट पर, Abacus (abacus.jasoncameron.dev) से। नाम, जगह या जवाब नहीं भेजे जाते; Abacus को IP पता दिख सकता है।
 // एक टैब में एक ही बार गिनते हैं; पेज ताज़ा करने पर सिर्फ़ गिनती पढ़ते हैं। गिनती न आए तो लाइन छिपी रहती है।
 async function countVisit(){
  if(!location.hostname.endsWith(".github.io"))return;
