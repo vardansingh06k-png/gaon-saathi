@@ -5,8 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#17613f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317613f'/%3E%3Cpath d='M16 26V12M16 16c-5 0-8-3-8-8 5 0 8 3 8 8zm0 4c5 0 8-3 8-8-5 0-8 3-8 8z' stroke='%23fff' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
-<title>गाँव साथी</title>
-<script>try{document.documentElement.dataset.theme=localStorage.getItem("gs-theme")||"hara"}catch{}</script>
+<title>गाँव साथी: सरकारी योजनाएँ और मंडी भाव</title>
+<meta name="description" content="अपने राज्य की सरकारी योजनाएँ, कहाँ और कैसे अप्लाई करें, और मंडी के रोज़ के भाव। अपनी भाषा में पढ़िए, बोलकर पूछिए और सुनिए।">
+<meta property="og:title" content="गाँव साथी: सरकारी योजनाएँ और मंडी भाव">
+<meta property="og:description" content="अपनी भाषा में सरकारी योजनाएँ, अप्लाई करने का तरीका और मंडी भाव।">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://vardansingh06k-png.github.io/gaon-saathi/icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("gs-theme")||"hara"}catch{}
+// भाषा के शब्द भरने तक पेज छिपा रहता है, ताकि लिखावट उछले नहीं (app.js हटाता है)
+document.documentElement.classList.add("wait");setTimeout(()=>document.documentElement.classList.remove("wait"),8000)</script>
 <style>
 /* rang: html par data-theme lagta hai (app.js). Naya rang jodna ho to yahan ek line aur #themes mein ek button */
 :root,[data-theme=hara]{--bg:#f3f6f1;--card:#fff;--ink:#17261d;--soft:#51635a;--line:#cdd8d0;--main:#17613f;--maybe:#8a4b00;--maybebg:#fff0d9;--yesbg:#dff2e6;--fill:#17613f;--edge:#0d4029;--shine:#fff;--tile:linear-gradient(155deg,#fff,#dcebd9);--rim:#b4ccb5}
@@ -22,6 +31,9 @@
 #themes button[aria-pressed=true]{border-color:var(--main);background:var(--yesbg)}
 #themes i{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--bg) 50%,var(--fill) 50%);border:2px solid #8a958f;box-shadow:0 3px 0 var(--edge),0 6px 10px -3px #0006}
 *{box-sizing:border-box}
+.wait main{visibility:hidden}
+footer a{color:var(--main)}
+[data-theme=kaala] .goog-te-gadget{color:var(--soft)!important}
 [hidden]{display:none!important}
 body,main,header::after,.card,select,input,button,.go,.note,.tag,.pic{transition:background-color .55s,border-color .55s,transform .12s,box-shadow .12s}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Nirmala UI","Noto Sans",system-ui,sans-serif}
@@ -158,7 +170,7 @@ html:lang(hi) .nothi,html:not(:lang(hi)) .inhi{display:none}
 </div>
 <div class="two">
 <div><label for="state" data-t="state"></label><select id="state"></select></div>
-<div><label for="lang"><span data-t="lang"></span> · Language</label><select id="lang"></select></div>
+<div><label for="lang"><span data-t="lang"></span> · अ/A</label><select id="lang"></select></div>
 </div>
 <form id="askf">
 <label for="ask" data-t="ask"></label>
@@ -227,7 +239,8 @@ html:lang(hi) .nothi,html:not(:lang(hi)) .inhi{display:none}
 <div class="card"><p><span data-t="m2"></span>: <a href="tel:155261">155261</a></p></div>
 </section>
 
-<footer><span data-t="foot"></span><p id="visits" hidden><span data-t="visits"></span>: <strong id="vall"></strong> · <span data-t="today"></span>: <strong id="vday"></strong></p><div id="anuvaad" class="notranslate"></div></footer>
+<noscript>यह ऐप चलाने के लिए ब्राउज़र में JavaScript चालू करें।</noscript>
+<footer><span data-t="foot"></span><details><summary data-t="aboutapp"></summary><p data-t="privnote"></p><p><span data-t="source"></span> <span class="notranslate" translate="no"><a href="https://www.myscheme.gov.in/" target="_blank" rel="noopener">myscheme.gov.in</a>, <a href="https://huggingface.co/datasets/siva0072/indian-government-schemes-2025" target="_blank" rel="noopener">siva0072/indian-government-schemes-2025</a> (CC BY 4.0), <a href="https://www.data.gov.in/" target="_blank" rel="noopener">data.gov.in</a></span></p></details><p id="visits" hidden><span data-t="visits"></span>: <strong id="vall"></strong> · <span data-t="today"></span>: <strong id="vday"></strong></p><div id="anuvaad" class="notranslate"></div></footer>
 </main>
 <script src="lang/bol.js"></script>
 <script src="lang/lipi.js"></script>

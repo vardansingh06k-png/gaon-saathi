@@ -45,11 +45,18 @@ Pull request 7 combined pull requests 5 and 6 and branch `yojana-hindi-voice`.
 - `data/aur.js` holds schemes added or corrected by hand from official pages. It wins over `data/<state>.js` when the slug is the same.
 - The Translate widget notices new text only at the next page change, so `applyTo` adds an empty span after opening the steps.
 
+### Offline, install and slow phones
+
+- `sw.js` keeps every opened file on the phone: network first, saved copy if that fails. No version number to bump. `manifest.webmanifest` and the icons allow installing. A new root file must be added to `build-site.sh` and `serve.ps1`.
+- `scene.js` turns the 3D view off on very slow phones (8 frames in a row over 180 ms).
+- The Google widget loads only if visible text is English (`needed()`), so plain Hindi use does not call Google.
+- The footer "ऐप के बारे में" states what is sent where, and the data sources.
+
 ## Next steps
 
 1. Check "Listen" on a real phone in each language (many phones lack some voices).
 2. Have speakers check place names.
-3. Run the A to Z test: every state, language, tab, theme, phone width, offline, voice.
+3. Open the most used Apply links on a phone. The A to Z test was run in Chromium on 26 December 2026; Safari and Firefox were not tried.
 4. Ask the user before merging to `main`, because that changes the public link.
 
 ## Known issues
