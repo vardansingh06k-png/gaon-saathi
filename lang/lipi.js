@@ -50,3 +50,28 @@ return (text,code)=>{
  return LIPISEEN[code+text]??=text.replace(/[\u0900-\u0963]+/g,w=>lipiWord(w,code));
 }
 })();
+
+// रोमन में बचे छोटे शब्द चुनी हुई लिपि में, उच्चारण के हिसाब से: "DOB" = "डीओबी", "Patran" = "पत्रन"। वेब पते और ईमेल वैसे ही रहते हैं।
+const akshar=(()=>{
+const NAAM={a:"ए",b:"बी",c:"सी",d:"डी",e:"ई",f:"एफ",g:"जी",h:"एच",i:"आई",j:"जे",k:"के",l:"एल",m:"एम",n:"एन",o:"ओ",p:"पी",q:"क्यू",r:"आर",s:"एस",t:"टी",u:"यू",v:"वी",w:"डब्ल्यू",x:"एक्स",y:"वाई",z:"ज़ेड"};
+const KHAAS={medium:"मीडियम",market:"मार्केट",yard:"यार्ड",mandi:"मंडी",subzi:"सब्ज़ी",sabzi:"सब्ज़ी",union:"यूनियन",vegetable:"वेजिटेबल",vegetables:"वेजिटेबल",fruit:"फ्रूट",grain:"ग्रेन",main:"मेन",new:"न्यू",old:"ओल्ड",city:"सिटी",sub:"सब",nrega:"नरेगा",mgnrega:"मनरेगा",google:"गूगल",apmc:"एपीएमसी",pan:"पैन",sim:"सिम",kisan:"किसान",aadhaar:"आधार",aadhar:"आधार",yojana:"योजना",rs:"रु",km:"किमी",kg:"किलो",cm:"सेमी",and:"और",online:"ऑनलाइन",mobile:"मोबाइल",app:"ऐप",portal:"पोर्टल",website:"वेबसाइट",agmarknet:"एगमार्कनेट"};
+const VYANJAN={chh:"छ",ch:"च",sh:"श",th:"थ",dh:"ध",kh:"ख",gh:"घ",ph:"फ",bh:"भ",jh:"झ",ck:"क",b:"ब",c:"क",d:"द",f:"फ",g:"ग",h:"ह",j:"ज",k:"क",l:"ल",m:"म",n:"न",p:"प",q:"क",r:"र",s:"स",t:"त",v:"व",w:"व",x:"क्स",y:"य",z:"ज़"};
+const SWAR={aa:["आ","ा"],ai:["ऐ","ै"],au:["औ","ौ"],ee:["ई","ी"],oo:["ऊ","ू"],a:["अ",""],e:["ए","े"],i:["इ","ि"],o:["ओ","ो"],u:["उ","ु"]};
+function sound(w){
+ let out="",open=false;// open: पिछला व्यंजन है और उस पर अभी मात्रा नहीं लगी
+ for(let i=0;i<w.length;){
+  const c=[3,2,1].map(n=>w.slice(i,i+n)).find(x=>VYANJAN[x]);
+  if(c){out+=(open?"्":"")+VYANJAN[c];open=true;i+=c.length;continue}
+  const v=[2,1].map(n=>w.slice(i,i+n)).find(x=>SWAR[x]);
+  if(!v){i++;continue}
+  i+=v.length;
+  const end=i===w.length;
+  out+=open?(end&&v==="a"?"ा":end&&v==="i"?"ी":SWAR[v][1]):SWAR[v][0];open=false;
+ }
+ return out;
+}
+// बड़े अक्षरों वाला छोटा रूप एक-एक अक्षर करके बोला जाता है; स्वर वाला लंबा शब्द ("KISAN") पूरा
+const short=w=>/^[A-Z]+s?$/.test(w)&&(w.length<5||w.replace(/[^AEIOU]/g,"").length/w.length<.3);
+const word=w=>KHAAS[w.toLowerCase()]||(w.length===1||short(w)?[...w.toLowerCase()].map(c=>NAAM[c]).join(""):sound(w.toLowerCase()));
+return (text,code)=>code==="en"?text:text.replace(/\bF ?& ?V\b/gi,lipi("फल-सब्ज़ी",code)).replace(/(?:https?:\/\/|www\.)\S+|\S+@\S+|[\w-]+(?:\.[\w-]+)*\.(?:com|org|net|in)\b\S*|[A-Za-z]+/gi,m=>/^[A-Za-z]+$/.test(m)?lipi(word(m),code):m);
+})();

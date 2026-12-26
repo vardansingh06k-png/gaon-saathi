@@ -21,19 +21,20 @@ A village help app: government schemes and mandi prices, with voice. Plain HTML 
 
 ## Where the work stands (26 December 2026)
 
-Pull requests 5 and 6 and branch `yojana-hindi-voice` are combined on one branch. Check GitHub for whether it is merged and live.
+Pull request 7 combined pull requests 5 and 6 and branch `yojana-hindi-voice`.
 
 - Spoken Hindi names match English scheme names (`heard`, `POPULAR` and `popular` in `app.js`), and well-known schemes come first. Not checked with a real microphone.
 - Central schemes in Hindi: `lang/yojana-central.js` has 121 in full, `lang/naam-central.js` has the names of the other 563, and `lang/laabh-central.js` has a one-line benefit for 411 of those. These are our own translations, not official text.
 - Still in English: the details of those 563, the central schemes in the other languages, and the schemes of every state except Uttar Pradesh.
 
-### Automatic translation (`anuvaad.js`), in pull request 7, not live
+### Automatic translation (`anuvaad.js`), went live with pull request 7
 
 - Order: our own files first, then place names written in the chosen script (`lang/lipi.js`), then the Google Translate website widget for text that is still English.
 - The widget loads only when English is visible and the phone is online. It sends the visible page text to Google. Offline, that text stays in English.
 - The widget cannot switch back to English, so the page reloads for that. It does not translate `<select>` lists, so `lists()` does it through an invisible layer.
 - `mark()` splits text only when there is more than one piece. Otherwise the MutationObserver loops forever.
 - Spoken and typed search words for all languages are in `lang/khoj.js`. These are for matching and are not shown, except three used in the search box hint.
+- `akshar()` in `lang/lipi.js` spells leftover Latin words ("DOB", names without a Hindi form) in the chosen script. Web addresses stay as they are.
 - "Listen" reads the translated text on the screen where the original is English.
 - No native speaker has checked the place names, search words or machine translation. Not tried on a real phone.
 
@@ -46,8 +47,7 @@ Pull requests 5 and 6 and branch `yojana-hindi-voice` are combined on one branch
 
 ## Known issues
 
-- Pull requests 5 and 6 show a failed Cloudflare build. The cause is only in the Cloudflare log, which has not been read. GitHub Pages is not affected.
+- Pull requests show a failed Cloudflare build. The cause is only in the Cloudflare log, which has not been read. GitHub Pages is not affected.
 - `lang/bol-uttar-pradesh.js`, entry `nfbsup`: Graphify reports an income limit of 56,450 rupees where other entries say 56,460. Check the official figure.
 - The visit counter calls an outside service (Abacus), which can see visitors' IP addresses.
 - The step in `mandi-bhav.yml` that rebuilds Pages after the daily price update has not run yet.
-- In English, mandi addresses show the state name in Hindi.

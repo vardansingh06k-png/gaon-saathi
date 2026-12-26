@@ -420,15 +420,15 @@ const MANDI={},MARKETS={},CROPS={};
 window.GS_MANDI=(k,x)=>{MARKETS[k]=x.m||[];MANDI[k]=(x.r||[]).map(([m,c,v,lo,hi,mid,d])=>[x.m[m][0],x.m[m][1],x.c[c],x.v[v],lo,hi,mid,x.d[d]]).filter(r=>r[6]>0)};
 window.GS_CROPS=text=>text.trim().split("\n").forEach(l=>{const [names,...tr]=l.split("|");names.split(";").forEach(n=>CROPS[n]=tr)});
 const CROPLANG=["hi","as","bn","gu","kn","ml","mr","ne","or","pa","ta","te","ur"];
-const crop=n=>{const x=(CROPS[n]||[])[CROPLANG.indexOf($("lang").value)];return x||($("lang").value==="en"?n:n.replace(/(\S)\(/g,"$1 ("))};
+const crop=n=>{const x=(CROPS[n]||[])[CROPLANG.indexOf($("lang").value)];return x||($("lang").value==="en"?n:(x=>window.gsWord?.(x)||x)(n.replace(/(\S)\(/g,"$1 (")))};
 const PLACES={},KINDS={},HINAME={};
 window.GS_PLACES=(p,k)=>[[p,PLACES],[k,KINDS]].forEach(([text,to])=>text.trim().split("\n").forEach(l=>{const i=l.lastIndexOf("=");to[l.slice(0,i)]=l.slice(i+1)}));
 // मंडी का नाम वैसा ही जैसा सरकारी डेटा में है; हिंदी में सिर्फ़ हिंदी नाम, जहाँ पता है
 const bare=n=>n.replace(/\s*\bAPMC$/i,"");
 function hindiName(n){if(!HINAME.agra)for(const k in PLACES)HINAME[k.toLowerCase()]=PLACES[k];return HINAME[n.toLowerCase()]}
 const local=n=>{const c=$("lang").value,h=c!=="en"&&hindiName(n);return h?lipi(h,c):""};
-const place=n=>local(n)||n;
-const market=n=>{const h=local(bare(n));return h?h+(bare(n)===n?"":" "+lipi("एपीएमसी",$("lang").value)):$("lang").value==="en"?n:n.replace(/\bAPMC$/i,lipi("एपीएमसी",$("lang").value))};
+const place=n=>local(n)||akshar(n,$("lang").value);
+const market=n=>{const h=local(bare(n));return h?h+(bare(n)===n?"":" "+lipi("एपीएमसी",$("lang").value)):akshar(n,$("lang").value)};
 const slug=k=>k.toLowerCase().replace(/[^a-z]+/g,"-");
 const day=d=>d.split("/").reverse().join("");
 const newest=rows=>rows.reduce((a,r)=>day(r[7])>day(a)?r[7]:a,"01/01/2000");

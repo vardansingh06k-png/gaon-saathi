@@ -104,9 +104,12 @@ function bolRs(n){
  const r=Math.floor(n),p=Math.round((n-r)*100);
  return r.toLocaleString("en-IN")+" रुपये"+(p?" "+p+" पैसे":"");
 }
+// इन भाषाओं के महीने कई ब्राउज़र नहीं जानते और "M12" या "December" लिख देते हैं
+const MAHINE={"as":"জানুৱাৰী ফেব্ৰুৱাৰী মাৰ্চ এপ্ৰিল মে’ জুন জুলাই আগষ্ট ছেপ্তেম্বৰ অক্টোবৰ নৱেম্বৰ ডিচেম্বৰ","ne":"जनवरी फेब्रुअरी मार्च अप्रिल मे जुन जुलाई अगस्ट सेप्टेम्बर अक्टोबर नोभेम्बर डिसेम्बर","or":"ଜାନୁଆରୀ ଫେବୃଆରୀ ମାର୍ଚ୍ଚ ଅପ୍ରେଲ ମଇ ଜୁନ ଜୁଲାଇ ଅଗଷ୍ଟ ସେପ୍ଟେମ୍ବର ଅକ୍ଟୋବର ନଭେମ୍ବର ଡିସେମ୍ବର","pa":"ਜਨਵਰੀ ਫ਼ਰਵਰੀ ਮਾਰਚ ਅਪ੍ਰੈਲ ਮਈ ਜੂਨ ਜੁਲਾਈ ਅਗਸਤ ਸਤੰਬਰ ਅਕਤੂਬਰ ਨਵੰਬਰ ਦਸੰਬਰ"};
 function bolDate(d){
  const [a,b,c]=d.split("/").map(Number),x=new Date(c,b-1,a),o={day:"numeric",month:"long"};
  if(c!==new Date().getFullYear())o.year="numeric";
+ const own=MAHINE[$("lang").value];if(own)return a+" "+own.split(" ")[b-1]+(o.year?" "+c:"");
  return x.toLocaleDateString($("lang").value+"-IN-u-nu-latn",o);
 }
 

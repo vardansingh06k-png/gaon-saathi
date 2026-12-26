@@ -3,9 +3,18 @@
 (()=>{
 const TOOL="https://translate.google.com/translate_a/element.js?cb=gsAnuvaad",NO="notranslate";
 const lang=()=>document.getElementById("lang").value;
-// अंग्रेज़ी शब्द: तीन या ज़्यादा अक्षर लगातार
-const ENG=/[A-Za-z]{3}/,OWN=/[\u0600-\u06ff\u0900-\u0d7f]/;
+// अंग्रेज़ी शब्द: दो या ज़्यादा अक्षर लगातार
+const ENG=/[A-Za-z]{2}/,OWN=/[\u0600-\u06ff\u0900-\u0d7f]/;
 const SKIP="script,style,svg,canvas,input,textarea,.skiptranslate,#lang,.goog-te-gadget";
+// हमारी भाषा के लेख में या अनुवाद के बाद बचे छोटे अंग्रेज़ी शब्द: उन्हें उसी लिपि में लिख देते हैं
+const count=(s,r)=>(s.match(r)||[]).length;
+const mostlyOwn=s=>count(s,/[\u0600-\u06ff\u0900-\u0d7f]/g)>count(s,/[A-Za-z]/g);
+const few=s=>s.trim().split(/\s+/).length<4;
+const write=s=>akshar(s,lang());
+function finish(root){
+ if(lang()==="en"||!/translated-/.test(document.documentElement.className))return;
+ for(const f of root.querySelectorAll("font")){if(f.closest(SKIP))continue;for(const n of f.childNodes)if(n.nodeType===3&&/[A-Za-z]/.test(n.data)&&(OWN.test(n.data)||few(n.data)||OWN.test(f.parentElement.closest("p,h3,h4,summary,span")?.textContent||""))){const x=write(n.data);if(x!==n.data)n.data=x}}
+}
 // जिस हिस्से में अंग्रेज़ी नहीं, उस पर टूल हाथ न लगाए: वह पहले से सही भाषा में है
 function mark(root){
  if(root.nodeType!==1||root.closest(SKIP)||root.closest("font"))return;
@@ -14,6 +23,7 @@ function mark(root){
  for(const n of texts){
   const p=n.parentElement;
   if(!n.data.trim()||!p||p.closest(SKIP+",font"))continue;
+  if(lang()!=="en"&&p.tagName!=="OPTION"&&/[A-Za-z]/.test(n.data)&&mostlyOwn(n.data)){const x=write(n.data);if(x!==n.data)n.data=x}
   if(!ENG.test(n.data)){if(p.childElementCount===0)p.classList.add(NO);continue}
   // "गेहूँ · Lokwan": सिर्फ़ अंग्रेज़ी टुकड़ा अलग करते हैं
   const bits=n.data.split(/( · |: |, | (?=[\u0600-\u06ff\u0900-\u0d7f]+$))/).filter(Boolean);
@@ -26,7 +36,7 @@ function pick(){
  const c=document.querySelector(".goog-te-combo");
  if(!c||c.value===lang())return;
  // टूल अंग्रेज़ी पर लौटाना नहीं जानता, इसलिए पेज दोबारा खुलता है; चुना हुआ टैब याद रहता है
- if(lang()==="en"){if(c.value){forget();sessionStorage.setItem("tab",document.querySelector("nav [aria-pressed=true]").dataset.tab);location.reload()}return}
+ if(lang()==="en"){if(c.value){forget();try{sessionStorage.setItem("tab",document.querySelector("nav [aria-pressed=true]").dataset.tab)}catch{}location.reload()}return}
  c.value=lang();c.dispatchEvent(new Event("change"));
 }
 // टूल अपनी पिछली भाषा कुकी में रखता है; भाषा ऐप तय करता है, इसलिए हर बार मिटाते हैं
@@ -42,7 +52,7 @@ function run(){
  asked=true;const s=document.createElement("script");s.src=TOOL;s.onerror=()=>{s.remove();asked=false};document.head.append(s);
 }
 // टूल सूची (select) के नाम नहीं बदलता: वही नाम पारदर्शी परत में रखते हैं और बदलने पर सूची में लिखते हैं
-const known={};let layer=null,look=0;
+const known={};window.gsWord=n=>known[lang()]?.[n];let layer=null,look=0;
 function lists(){
  const c=lang(),done=known[c]??={};
  const left=c==="en"?[]:[...document.querySelectorAll("main option")].filter(o=>{const w=o.textContent;if(done[w]){o.textContent=done[w];return false}return ENG.test(w)});
@@ -55,15 +65,18 @@ function lists(){
  document.body.append(layer);
  let n=0;look=setInterval(()=>{
   const mine=layer;if(!mine||lang()!==c)return clearInterval(look);
-  for(const p of [...mine.children]){const x=p.textContent.trim();if(x!==p.dataset.en&&p.querySelector("font")){done[p.dataset.en]=x;p.remove()}}
+  for(const p of [...mine.children]){const x=p.textContent.trim();if(x!==p.dataset.en&&p.querySelector("font")){done[p.dataset.en]=write(x);p.remove()}}
   for(const o of document.querySelectorAll("main option"))if(done[o.textContent])o.textContent=done[o.textContent];
   if(!mine.children.length||++n>30){clearInterval(look);mine.remove();if(layer===mine)layer=null}
  },500);
 }
+// अनुवाद आते ही बचे शब्द भी
+let soon;
+new MutationObserver(()=>{clearTimeout(soon);soon=setTimeout(()=>finish(document.body),150)}).observe(document.body,{childList:true,subtree:true,characterData:true});
 let timer;
 new MutationObserver(list=>{for(const m of list)for(const n of m.addedNodes)mark(n);clearTimeout(timer);timer=setTimeout(()=>{run();lists()},300)}).observe(document.querySelector("main"),{childList:true,subtree:true});
-document.getElementById("lang").addEventListener("change",()=>setTimeout(()=>{run();lists()},300));
+document.getElementById("lang").addEventListener("change",()=>setTimeout(()=>{mark(document.body);run();lists()},300));
 addEventListener("online",run);
 forget();mark(document.body);run();
-const tab=sessionStorage.getItem("tab");if(tab){sessionStorage.removeItem("tab");show(tab)}
+try{const tab=sessionStorage.getItem("tab");if(tab){sessionStorage.removeItem("tab");show(tab)}}catch{/* कुछ फ़ोन याद रखने नहीं देते */}
 })();
