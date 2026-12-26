@@ -1,6 +1,6 @@
 # Gaon Saathi: context and working rules
 
-A village help app: government schemes and mandi prices, with voice. Plain HTML and JavaScript, no libraries or build step. It must also work from `file://`, offline and on old phones. Live at https://vardansingh06k-png.github.io/gaon-saathi/ (GitHub Pages, `main`, root folder).
+A village help app: government schemes and mandi prices, with voice. Plain HTML and JavaScript, no libraries or build step. It must also work from `file://`, offline and on old phones. Live at https://gaon-saathi.gaonsaathi.workers.dev/ (Cloudflare, built from `main`). GitHub Pages also serves it at the owner's github.io address; do not use that address in the app, because the owner does not want their name in links.
 
 ## How the user wants the work done
 
