@@ -472,6 +472,7 @@ function frame(now) {
   if (now - last < (quick ? 12 : 30)) return;
   heavy = now - last > 180 ? heavy + 1 : 0;
   if (heavy > 7) { off = true; stop(); head.classList.remove("live"); return; } // बहुत धीमे फ़ोन पर 3D बंद, सादी तस्वीर
+  if (state.lazy) head.classList.add("dheema"); // धीमे फ़ोन पर पीछे का दृश्य नहीं
   const dt = min(.1, (now - last) / 1000 || .016), r = head.getBoundingClientRect(), full = r.height, vis = min(full, r.bottom); last = now;
   if (vis < 24) return;
   if (quick) { slow = mix(slow, dt, .06); if (seen > 20 && slow > .06) state.lazy = true; if (++seen > 50 && slow > .042 && state.q > .5) { state.q *= .75; seen = 0; slow = .02; } else if (seen > 50 && slow > .07) state.lazy = true; } // धीमे फ़ोन पर बारीकी घटाना
@@ -482,8 +483,8 @@ function frame(now) {
   paint(vis, full, dpr);
   if (calm.matches) stop();
 }
-const start = () => { if (!off && !raf && !document.hidden) { last = performance.now() - 16; raf = requestAnimationFrame(frame); } };
-const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+const start = () => { if (!off && !raf && !document.hidden) { last = performance.now() - 16; raf = requestAnimationFrame(frame); head.classList.remove("soya"); } };
+const stop = () => { cancelAnimationFrame(raf); raf = 0; head.classList.add("soya"); }; // soya: पीछे का दृश्य (#hawa) भी थम जाता है
 const stir = (ms = 1200) => { used = performance.now(); wake = used + ms; start(); };
 
 api.state = state; api.busy = false;

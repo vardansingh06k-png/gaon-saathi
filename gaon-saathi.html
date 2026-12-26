@@ -60,7 +60,7 @@ button:active,.go:active,.row a:active,nav button[aria-pressed=true]{transform:t
 @media (prefers-reduced-motion:no-preference){
 section:not([hidden]){animation:turn .75s cubic-bezier(.2,.8,.2,1);transform-origin:50% 0}
 @supports (animation-timeline:view()){
-.card,.item,form>label,form>select,form>input{animation:rise linear both;animation-timeline:view();animation-range:entry 0px entry 170px;transform-origin:50% 0}
+.card,.item,#form>label,#form>select,#form>input{animation:rise linear both;animation-timeline:view();animation-range:entry 0px entry 170px;transform-origin:50% 0}
 .item .pic,h3 .pic{animation:spin linear both;animation-timeline:view();animation-range:entry 20px entry 260px}
 }
 }
@@ -69,7 +69,18 @@ section:not([hidden]){animation:turn .75s cubic-bezier(.2,.8,.2,1);transform-ori
 @keyframes spin{from{transform:perspective(260px) rotateY(-150deg) scale(.7)}}
 h1{margin:0;font-size:28px;line-height:1.3}
 header p{margin:2px 0 0}
-main{padding:6px 16px 110px}
+main{padding:6px 16px 110px;isolation:isolate}
+#hawa{display:none;position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;perspective:600px;opacity:.42}
+header.live:not(.dheema)~main #hawa{display:block}
+#hawa i{position:absolute;top:0;width:34px;height:34px;animation:gire linear infinite;will-change:transform}
+#hawa i svg{width:100%;height:100%}
+#hawa .khet{position:absolute;left:-4%;bottom:-6px;width:108%;height:110px;transform-origin:50% 100%;animation:lehar 6s ease-in-out infinite alternate}
+#hawa .aage{bottom:-34px;margin-inline:-20px;animation-duration:4.5s;animation-direction:alternate-reverse}
+header.soya~main #hawa *{animation-play-state:paused}
+@keyframes gire{from{transform:translate3d(0,-60px,var(--z)) rotate3d(1,.4,.2,0deg)}50%{transform:translate3d(38px,52vh,var(--z)) rotate3d(1,.4,.2,400deg)}to{transform:translate3d(-14px,112vh,var(--z)) rotate3d(1,.4,.2,800deg)}}
+@keyframes lehar{from{transform:rotateX(-16deg) skewX(-4deg)}to{transform:rotateX(14deg) skewX(5deg)}}
+@media (prefers-reduced-motion:reduce),print{#hawa{display:none!important}}
+#askf{margin-bottom:24px}
 nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 18px}
 button,.go{font:inherit;font-weight:600;min-height:52px;border-radius:10px;border:2px solid var(--main);background:var(--card);color:var(--main);padding:8px 10px;cursor:pointer}
 nav button{display:flex;flex-direction:column;padding:0;overflow:hidden;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
@@ -86,9 +97,10 @@ h2:focus{outline:none}
 h3{font-size:20px;margin:0;line-height:1.4}
 h4{font-size:17px;margin:14px 0 2px}
 .hint{color:var(--soft);margin:0 0 14px}
-label{display:block;font-weight:600;margin-top:14px}
-select,input,textarea{font:inherit;width:100%;min-height:52px;margin-top:4px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 12px}
+/* खाने का शीर्षक: रंगीन पट्टी, ताकि नाम और खाना अलग दिखें */
+label{display:block;font-weight:700;margin-top:14px;padding:5px 12px;border-radius:8px;border-inline-start:6px solid var(--fill);background:var(--yesbg);color:var(--main);line-height:1.4}
+select,input,textarea{font:inherit;width:100%;min-height:52px;margin-top:6px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end;gap:0 12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px;overflow-wrap:anywhere}
 .card p{margin:8px 0}
 .tag{display:inline-block;border-radius:6px;padding:2px 10px;font-size:16px;font-weight:600;background:var(--yesbg);color:var(--main);margin:0 6px 6px 0}
@@ -168,6 +180,8 @@ html:lang(hi) .nothi,html:not(:lang(hi)) .inhi{display:none}
 <div><h1 data-t="app"></h1><p data-t="sub"></p><button type="button" id="paint" aria-expanded="false" aria-controls="themes"></button></div>
 </header>
 <main>
+<!-- पीछे का हल्का 3D दृश्य: गिरते पत्ते, गेंदा, गेहूँ की बालियाँ और नीचे लहराती फ़सल। सिर्फ़ तब दिखता है जब scene.js चल रहा हो -->
+<div id="hawa" aria-hidden="true"><svg width="0" height="0" style="position:absolute"><defs><symbol id="patta" viewBox="0 0 32 32"><path d="M2 14Q10 0 30 4Q26 22 2 14z" fill="#4c9a4f"/><path d="M2 14Q14 9 28 5" stroke="#2c6b38" stroke-width="1.5" fill="none"/></symbol><symbol id="phool" viewBox="0 0 32 32"><g fill="#f08a12"><circle cx="16" cy="6" r="6"/><circle cx="25" cy="13" r="6"/><circle cx="22" cy="24" r="6"/><circle cx="10" cy="24" r="6"/><circle cx="7" cy="13" r="6"/></g><circle cx="16" cy="16" r="6" fill="#ffc02e"/></symbol><symbol id="bali" viewBox="0 0 32 32"><path d="M4 30L22 8" stroke="#b98a1e" stroke-width="2"/><g fill="#e0ad2c"><ellipse cx="14" cy="14" rx="3" ry="6" transform="rotate(20 14 14)"/><ellipse cx="20" cy="19" rx="3" ry="6" transform="rotate(65 20 19)"/><ellipse cx="19" cy="8" rx="3" ry="6" transform="rotate(20 19 8)"/><ellipse cx="25" cy="13" rx="3" ry="6" transform="rotate(65 25 13)"/><ellipse cx="26" cy="5" rx="3" ry="6" transform="rotate(42 26 5)"/></g></symbol><symbol id="fasal" viewBox="0 0 32 64"><path d="M16 64Q15 40 17 20M16 50Q8 44 6 34M16 46Q24 40 27 31" stroke="#6f9a3a" stroke-width="2" fill="none"/><g fill="#e0ad2c"><ellipse cx="17" cy="6" rx="3" ry="6"/><ellipse cx="13" cy="13" rx="3" ry="6" transform="rotate(-24 13 13)"/><ellipse cx="21" cy="13" rx="3" ry="6" transform="rotate(24 21 13)"/><ellipse cx="13" cy="21" rx="3" ry="6" transform="rotate(-24 13 21)"/><ellipse cx="21" cy="21" rx="3" ry="6" transform="rotate(24 21 21)"/></g></symbol><pattern id="kyari" width="88" height="110" patternUnits="userSpaceOnUse"><use href="#fasal" x="-6" y="6" width="50" height="100"/><use href="#fasal" x="16" y="14" width="50" height="100"/><use href="#fasal" x="38" y="4" width="50" height="100"/><use href="#fasal" x="58" y="12" width="50" height="100"/></pattern></defs></svg><i style="left:4%;--z:0px;animation-duration:18s;animation-delay:-3s"><svg><use href="#patta"/></svg></i><i style="left:13%;--z:90px;animation-duration:26s;animation-delay:-15s"><svg><use href="#phool"/></svg></i><i style="left:24%;--z:-260px;animation-duration:17s;animation-delay:-2s"><svg><use href="#bali"/></svg></i><i style="left:35%;--z:90px;animation-duration:15s;animation-delay:-9s"><svg><use href="#patta"/></svg></i><i style="left:46%;--z:-120px;animation-duration:15s;animation-delay:-11s"><svg><use href="#phool"/></svg></i><i style="left:57%;--z:-120px;animation-duration:19s;animation-delay:-3s"><svg><use href="#bali"/></svg></i><i style="left:68%;--z:-120px;animation-duration:19s;animation-delay:-0s"><svg><use href="#patta"/></svg></i><i style="left:78%;--z:0px;animation-duration:25s;animation-delay:-25s"><svg><use href="#phool"/></svg></i><i style="left:88%;--z:-120px;animation-duration:19s;animation-delay:-5s"><svg><use href="#bali"/></svg></i><i style="left:95%;--z:0px;animation-duration:19s;animation-delay:-11s"><svg><use href="#patta"/></svg></i><svg class="khet"><rect width="100%" height="110" fill="url(#kyari)"/></svg><svg class="khet aage"><rect width="100%" height="110" fill="url(#kyari)"/></svg></div>
 <!-- app ke teen mukhya vikalp: sabse upar -->
 <nav>
 <button type="button" data-tab="yojana" aria-pressed="true"><svg viewBox="0 0 120 72" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 0h120v72H0z" fill="#ffe2a8"/><circle cx="98" cy="17" r="9" fill="#ffb000"/><path d="M0 58q30-9 60-5t60-3v22H0z" fill="#7cb05a"/><path d="M18 72q0-23 20-23t20 23z" fill="#fff"/><path d="M33 49l5 8 5-8z" fill="#e8c39c"/><circle cx="38" cy="38" r="11" fill="#a56a42"/><path d="M25 35q-1-15 13-15t14 14q-13-7-27 1z" fill="#e2572b"/><path d="M27 29q11-6 23-1" stroke="#ffb000" stroke-width="3" fill="none"/><path d="M33 43q5 3 10 0" stroke="#4a2a18" stroke-width="2.4" fill="none" stroke-linecap="round"/><g transform="rotate(5 84 44)"><rect x="67" y="24" width="33" height="41" rx="3" fill="#fff" stroke="#1c5a86" stroke-width="2.5"/><path d="M80 34h14M80 44h14M80 54h14" stroke="#8fa9bb" stroke-width="3"/><path d="M71 34l2 2 4-5M71 44l2 2 4-5M71 54l2 2 4-5" stroke="#1e8a4c" stroke-width="2.4" fill="none"/></g></svg><span data-t="t1"></span></button>
@@ -180,6 +194,11 @@ html:lang(hi) .nothi,html:not(:lang(hi)) .inhi{display:none}
 <div class="two">
 <div><label for="state" data-t="state"></label><select id="state"></select></div>
 <div><label for="lang"><span data-t="lang"></span> · अ/A</label><select id="lang"></select></div>
+</div>
+<!-- ज़िला और फ़सल: सिर्फ़ मंडी भाव वाले पन्ने पर (app.js: show, showMandi) -->
+<div id="mform" class="two" hidden>
+<div><label for="dist" data-t="mdist"></label><select id="dist"></select></div>
+<div><label for="crop" data-t="mcrop"></label><select id="crop"></select></div>
 </div>
 <form id="askf">
 <label for="ask" data-t="ask"></label>
@@ -230,10 +249,6 @@ html:lang(hi) .nothi,html:not(:lang(hi)) .inhi{display:none}
 
 <section id="mandi" hidden>
 <h2 data-t="t3"></h2>
-<div id="mform" class="two" hidden>
-<div><label for="dist" data-t="mdist"></label><select id="dist"></select></div>
-<div><label for="crop" data-t="mcrop"></label><select id="crop"></select></div>
-</div>
 <p id="mmsg" role="status" style="font-weight:600;margin:18px 0 0"></p>
 
 <div id="mlist"></div>

@@ -511,7 +511,7 @@ async function showMandi(){
  if(!MANDI[k])await script("mandi/"+k+".js",()=>MANDI[k]).catch(()=>{});
  if(me!==prun)return;
  const all=MANDI[k]||[],ms=MARKETS[k]||[];
- $("mform").hidden=!all.length;
+ $("mform").hidden=!all.length||$("mandi").hidden;
  if(!all.length){$("mmsg").textContent=t("m1");return}
  const uniq=a=>[...new Set(a)].sort();
  options("dist",t("alld"),uniq(ms.map(r=>r[0])).map(x=>[x,place(x)]).sort((a,b)=>a[1].localeCompare(b[1])));
@@ -604,20 +604,25 @@ function moreMandi(){
  pshown=Math.min(pshown+20,prices.length);$("mmore").hidden=pshown>=prices.length;
 }
 $("mmore").onclick=moreMandi;
-$("dist").onchange=$("crop").onchange=showMandi;
+$("dist").onchange=showMandi;
+// खाने ऊपर हैं और भाव नीचे: फ़सल चुनते ही भाव सामने लाते हैं
+$("crop").onchange=async()=>{await showMandi();if($("crop").value)front($("mmsg"))};
 
 function show(tab){
  if(window.speechSynthesis)speechSynthesis.cancel();
  $("voice").hidden=true;
  if(window.gsScene)gsScene.tab(tab);
  document.querySelectorAll("nav button").forEach(x=>{const on=x.dataset.tab===tab;x.setAttribute("aria-pressed",on);$(x.dataset.tab).hidden=!on});
+ if(tab!=="mandi")$("mform").hidden=true;
  return tab==="all"?search():tab==="mandi"?showMandi():Promise.resolve();
 }
+const front=e=>e.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
 // बटन सबसे ऊपर हैं और उनका पन्ना नीचे, इसलिए दबाने पर पन्ना सामने लाते हैं
 document.querySelectorAll("nav button").forEach(b=>b.onclick=async()=>{
- const p=$(b.dataset.tab),done=show(b.dataset.tab);
- p.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+ const tab=b.dataset.tab,done=show(tab);
+ if(tab!=="mandi"){front($(tab));return}
  await done;
+ if(!$("mandi").hidden)front($($("mform").hidden?"mandi":"mform"));
 });
 
 // ---------- मदद और सुझाव ----------
