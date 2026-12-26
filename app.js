@@ -803,16 +803,17 @@ setLang(LANGS[store.get("lang")]?store.get("lang"):STATES[$("state").value][1]);
 // एक टैब में एक ही बार गिनते हैं; पेज ताज़ा करने पर सिर्फ़ गिनती पढ़ते हैं। गिनती न आए तो लाइन छिपी रहती है।
 async function countVisit(){
  if(!location.hostname.endsWith(".github.io"))return;
- let seen="";const today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});
- try{seen=sessionStorage.getItem("gs-visit")}catch{}
- const num=async(key,how)=>{
+ const today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});
+ // हर गिनती अलग याद रखते हैं, ताकि एक फ़ेल हो तो दूसरी दोबारा न बढ़े
+ const num=async key=>{
+  let how="hit";try{if(sessionStorage.getItem("gs-"+key))how="get"}catch{}
   const r=await fetch("https://abacus.jasoncameron.dev/"+how+"/gaon-saathi/"+key,{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"});
   if(!r.ok)throw Error(r.status);
+  try{sessionStorage.setItem("gs-"+key,"1")}catch{}
   return(await r.json()).value;
  };
  try{
-  const [all,day]=await Promise.all([num("visits",seen?"get":"hit"),num("day-"+today,seen===today?"get":"hit")]);
-  try{sessionStorage.setItem("gs-visit",today)}catch{}
+  const [all,day]=await Promise.all([num("visits"),num("day-"+today)]);
   $("vall").textContent=all.toLocaleString("en-IN");$("vday").textContent=day.toLocaleString("en-IN");$("visits").hidden=false;
  }catch{}
 }
