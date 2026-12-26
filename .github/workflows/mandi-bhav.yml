@@ -9,6 +9,7 @@ on:
 permissions:
   contents: write
   pages: write
+  pages: write
 
 concurrency:
   group: mandi-bhav
@@ -44,6 +45,9 @@ jobs:
           if ($LASTEXITCODE -eq 0) { Write-Output 'Koi naya bhav nahi.'; exit 0 }
           git commit -q -m 'Mandi bhav update'
           git push
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # bot ke commit se Pages apne-aap nahi banta, isliye yahan banwate hain
+          Invoke-RestMethod -Method Post -Uri "https://api.github.com/repos/$env:GITHUB_REPOSITORY/pages/builds" -Headers @{Authorization="Bearer ${{ github.token }}"} | Out-Null
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           # bot ke commit se Pages apne-aap nahi banta, isliye yahan maangte hain
           Invoke-RestMethod -Method Post -Uri "https://api.github.com/repos/$env:GITHUB_REPOSITORY/pages/builds" -Headers @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/vnd.github+json' } | Out-Null
