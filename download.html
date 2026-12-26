@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17613f">
+<title>गाँव साथी डाउनलोड करें</title>
+<meta name="description" content="सरकारी योजनाएँ और मंडी भाव, अपनी भाषा में। Android और iPhone दोनों के लिए।">
+<meta property="og:title" content="गाँव साथी डाउनलोड करें">
+<meta property="og:description" content="सरकारी योजनाएँ और मंडी भाव, अपनी भाषा में। Android और iPhone दोनों के लिए।">
+<meta property="og:image" content="https://gaon-saathi.gaonsaathi.workers.dev/icon-512.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f1;color:#17261d;font:19px/1.6 system-ui,"Noto Sans Devanagari",sans-serif}
+header{background:#17613f;color:#fff;padding:28px 20px 24px;text-align:center}
+header img{width:88px;height:88px;border-radius:20px;border:2px solid #ffffff55}
+h1{margin:10px 0 0;font-size:32px;line-height:1.3}
+header p{margin:4px 0 0}
+main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+section{background:#fff;border:1px solid #cdd8d0;border-radius:16px;padding:18px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:23px;line-height:1.35}
+ol{margin:14px 0 0;padding-left:26px}li{margin:8px 0}
+.b{display:block;width:100%;min-height:58px;padding:13px;border:0;border-radius:14px;background:#17613f;color:#fff;font:700 21px/1.5 inherit;font-family:inherit;text-align:center;text-decoration:none;cursor:pointer}
+.b.do{background:#fff;color:#17613f;border:2px solid #17613f;margin-top:12px}
+.b:focus-visible,a:focus-visible{outline:3px solid #b04a08;outline-offset:3px}
+.n{color:#51635a;font-size:17px;margin:12px 0 0}
+a{color:#17613f}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><img src="icon-192.png" alt=""><h1>गाँव साथी</h1><p>सरकारी योजनाएँ और मंडी भाव, अपनी भाषा में</p></header>
+<main>
+<section id="android">
+<h2>Android फ़ोन</h2>
+<a class="b" href="gaon-saathi.apk" download>ऐप डाउनलोड करें</a>
+<button class="b do" id="seedha" hidden>बिना फ़ाइल के, सीधे लगाएँ</button>
+<ol>
+<li>डाउनलोड हुई फ़ाइल <b>gaon-saathi.apk</b> खोलें।</li>
+<li>फ़ोन पूछे तो <b>इस स्रोत से अनुमति दें</b> (Allow from this source) चालू करें।</li>
+<li><b>इंस्टॉल करें</b> (Install) दबाएँ।</li>
+</ol>
+<p class="n">यह ऐप Play Store से नहीं आता, इसलिए फ़ोन चेतावनी दिखा सकता है। फ़ोन में Chrome होना चाहिए।</p>
+</section>
+<section id="iphone">
+<h2>iPhone</h2>
+<p style="margin:0">iPhone पर फ़ाइल डाउनलोड नहीं होती। ऐप ऐसे लगता है:</p>
+<ol>
+<li>यह पेज <b>Safari</b> में खोलें।</li>
+<li><b>शेयर</b> (Share) का बटन दबाएँ: चौकोर डिब्बा, जिससे तीर ऊपर निकलता है। न दिखे तो पहले <b>तीन बिंदु</b> (•••) दबाएँ।</li>
+<li><b>होम स्क्रीन में जोड़ें</b> (Add to Home Screen) चुनें।</li>
+<li><b>जोड़ें</b> (Add) दबाएँ। गाँव साथी बाकी ऐप के साथ दिखेगा।</li>
+</ol>
+</section>
+<p style="text-align:center"><a href="./">बिना डाउनलोड किए खोलें</a></p>
+</main>
+<script>
+// फ़ोन के हिसाब से सही हिस्सा; कंप्यूटर पर दोनों दिखते हैं
+(function(){
+ var u=navigator.userAgent,$=function(i){return document.getElementById(i)},ask;
+ if(/android/i.test(u))$("iphone").hidden=true;
+ else if(/iphone|ipad|ipod/i.test(u)||/macintosh/i.test(u)&&navigator.maxTouchPoints>1)$("android").hidden=true;
+ // Chrome खुद ऐप लगाने को तैयार हो तभी दूसरा बटन
+ addEventListener("beforeinstallprompt",function(e){e.preventDefault();ask=e;$("seedha").hidden=false});
+ $("seedha").onclick=function(){if(ask){ask.prompt();ask=null;$("seedha").hidden=true}};
+ if("serviceWorker"in navigator&&/^http/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(function(){});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="name">गाँव साथी</string>
+  <string name="statements">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://gaon-saathi.gaonsaathi.workers.dev\"}}]</string>
+  <color name="hara">#17613f</color>
+  <style name="Khulna" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:windowBackground">@drawable/khulna</item>
+    <item name="android:statusBarColor">@color/hara</item>
+    <item name="android:navigationBarColor">@color/hara</item>
+  </style>
+</resources>

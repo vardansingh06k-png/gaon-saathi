@@ -52,6 +52,12 @@ Pull request 7 combined pull requests 5 and 6 and branch `yojana-hindi-voice`.
 - The Google widget loads only if visible text is English (`needed()`), so plain Hindi use does not call Google.
 - The footer "ऐप के बारे में" states what is sent where, and the data sources.
 
+### Download page and Android APK
+
+- `/download` (`download.html`) is the link to share: Android gets `gaon-saathi.apk`, iPhone gets the "Add to Home Screen" steps, because iPhone cannot install a file from a link.
+- The APK (`android/`, built by `android/build-apk.sh`) only opens the live site full screen inside Chrome, so site changes reach it without a new APK. WebView was not used because the mic and "Listen" do not work in it.
+- The address bar disappears only if `.well-known/assetlinks.json` holds the fingerprint of the key that signed the APK. The key is not in the repository: the owner keeps it. A different key means phones cannot update the installed app.
+
 ### Layout and scheme details
 
 - The three main buttons (`nav`) come first in `main`. Tapping one scrolls to its page. District and crop (`#mform`) sit under state and language and show only on the mandi tab.
