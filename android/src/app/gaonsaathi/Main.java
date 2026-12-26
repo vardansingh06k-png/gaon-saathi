@@ -43,14 +43,18 @@ public class Main extends Activity implements ServiceConnection {
     else later.postDelayed(new Runnable() { public void run() { open(false); } }, 4000);
   }
 
-  /** पहले फ़ोन का अपना चुना ब्राउज़र, फिर Chrome, फिर जो मिले। */
+  /** पहले फ़ोन का अपना चुना ब्राउज़र, फिर Chrome, फिर कोई और ब्राउज़र (जो हर https पता खोलता हो)। */
   String browser() {
     PackageManager pm = getPackageManager();
     ResolveInfo d = pm.resolveActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(SITE)).addCategory(Intent.CATEGORY_BROWSABLE), PackageManager.MATCH_DEFAULT_ONLY);
     String[] first = { d == null ? "" : d.activityInfo.packageName, "com.android.chrome" };
     for (String p : first)
       if (!p.isEmpty() && pm.resolveService(new Intent(ACTION).setPackage(p), 0) != null) return p;
-    for (ResolveInfo r : pm.queryIntentServices(new Intent(ACTION), 0)) return r.serviceInfo.packageName;
+    Intent any = new Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com/")).addCategory(Intent.CATEGORY_BROWSABLE);
+    for (ResolveInfo r : pm.queryIntentServices(new Intent(ACTION), 0)) {
+      String p = r.serviceInfo.packageName;
+      if (pm.resolveActivity(any.setPackage(p), 0) != null) return p;
+    }
     return null;
   }
 

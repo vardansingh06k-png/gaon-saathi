@@ -5,9 +5,10 @@
 # Badlaav par AndroidManifest.xml mein versionCode badhayein, aur chaabi WAHI rakhein, warna purane phone par update nahi lagega.
 set -e
 : "${KEY:?}" "${KEYPASS:?}"; export KEYPASS
-cd "$(dirname "$0")"
 JAR=${JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}
-T=$(mktemp -d)
+KEY=$(realpath "$KEY"); JAR=$(realpath "$JAR")
+cd "$(dirname "$0")"
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 aapt2 compile --dir res -o "$T/res.zip"
 aapt2 link -I "$JAR" --manifest AndroidManifest.xml -o "$T/a.apk" "$T/res.zip"
 mkdir "$T/c"
@@ -16,5 +17,5 @@ dalvik-exchange --dex --min-sdk-version=23 --output="$T/classes.dex" "$T/c"
 (cd "$T" && zip -q a.apk classes.dex)
 zipalign -f 4 "$T/a.apk" "$T/b.apk"
 apksigner sign --ks "$KEY" --ks-pass env:KEYPASS --out ../gaon-saathi.apk "$T/b.apk"
-rm -rf "$T" ../gaon-saathi.apk.idsig
+rm -f ../gaon-saathi.apk.idsig
 apksigner verify --print-certs ../gaon-saathi.apk
