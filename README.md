@@ -40,6 +40,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\update-mandi.ps1
 | `data/` | योजनाओं का डेटा |
 | `mandi/` | मंडी भाव (अपने-आप बदलता है) |
 | `lang/` | भाषाएँ, फ़सल और जगह के नाम |
+| `lang/bol.js`, `lang/bol-uttar-pradesh.js` | "सुनें" दबाने पर बोली जाने वाली बात, पूरे वाक्यों में। `lang/yojana-uttar-pradesh.js` में रकम या शर्त बदलें तो यहाँ भी बदलें |
 | `build-data.ps1` | `Schemes.csv` से `data/` बनाना |
 
 ## सीमाएँ

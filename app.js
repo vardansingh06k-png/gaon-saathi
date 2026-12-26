@@ -268,13 +268,17 @@ const SCHEMES=[
  {n:"jee.n",g:"jee.g",h:"bank",d:"aadhaar bank_",when:p=>p.age>=18&&p.age<=50?"yes":null}
 ];
 
+// uttered: बोलते समय वाक्य याद में रहें, नहीं तो कुछ ब्राउज़र बीच में रुक जाते हैं
+let saying="",uttered=[];
 function say(text){
  const s=window.speechSynthesis,code=$("lang").value,v=s&&s.getVoices().find(x=>x.lang.toLowerCase().replace("_","-").split("-")[0]===code);
  $("voice").hidden=!!v;
  if(!v){$("voice").textContent=t("novoice");$("voice").scrollIntoView({block:"center"});return}
  // "/" और "=" बोलने में अटपटे लगते हैं
  text=text.replaceAll(" / ",{hi:" प्रति ",en:" per "}[code]||", ").replaceAll(" = ",", ");
- s.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.rate=.9;s.speak(u);
+ // वही "सुनें" दोबारा दबाने पर आवाज़ रुक जाती है
+ const again=s.speaking&&saying===text;s.cancel();saying=again?"":text;if(again)return;
+ uttered=bolParts(text).map(x=>{const u=new SpeechSynthesisUtterance(x);u.voice=v;u.lang=v.lang;u.rate=.9;s.speak(u);return u});
 }
 if(window.speechSynthesis)speechSynthesis.getVoices();
 function site(url){const a=el("a",t("site"));a.href=url;a.target="_blank";a.rel="noopener";return a}
@@ -291,7 +295,7 @@ function results(){
   const c=el("div","","card"),r=el("div","","row"),b=el("button",t("listen")),gain=join(s.g),docs=t("papers")+": "+s.d.split(" ").map(t).join(", ");
   c.append(el("span",t(s.status==="yes"?"ok":"may"),"tag"+(s.status==="maybe"?" maybe":"")),el("h3",t(s.n)),el("p",gain),el("p",docs));
   const extra=[s.status==="maybe"&&s.w&&t(s.w),s.h&&t(s.h),s.tel&&t("help")+": "+s.tel].filter(Boolean).join(" ");if(extra)c.append(el("p",extra));
-  b.type="button";b.onclick=()=>say([t(s.n),gain,docs,extra].join(". "));r.append(b);
+  b.type="button";b.onclick=()=>say(bolCard(s));r.append(b);
   if(s.url)r.append(site(typeof s.url==="function"?s.url(p):s.url));
   c.append(r);out.append(c);
  }
@@ -337,6 +341,8 @@ async function search(){
  try{await Promise.all(need.map(load))}catch{if(me===run)$("count").textContent=t("fail");return}
  if(isHi()&&HINDISTATES.includes(st)&&!wait["hi "+st]){
   wait["hi "+st]=script("lang/yojana-"+st.toLowerCase().replace(/[^a-z]+/g,"-")+".js",()=>true);
+  // बोलचाल वाला रूप न मिले तो भी सूची चलती है
+  script("lang/bol-"+st.toLowerCase().replace(/[^a-z]+/g,"-")+".js",()=>true).catch(()=>{});
  }
  await (isHi()&&wait["hi "+st]||Promise.resolve()).catch(()=>{delete wait["hi "+st]});
  if(me!==run)return;
@@ -366,7 +372,7 @@ function more(){
   if(ben)c.append(eng(el("p",ben.replace(/\n/g," "),body+" short")));
   d.append(el("summary",t("open")));
   for(const [k,x] of [["b",ben],["e",eli],["d",doc]])d.append(el("h4",t(k)),x?eng(el("p",x,body)):el("p",t("seesite")));
-  if(hin){const b=el("button",t("listen"));b.type="button";b.onclick=()=>say([name,ben,t("e"),eli,t("d"),doc].join(". ").replace(/•/g,""));r.append(b)}
+  if(hin){const b=el("button",t("listen"));b.type="button";b.onclick=()=>say(bolScheme(s.s,hin));r.append(b)}
   r.append(site(base+encodeURIComponent(s.s)));
   c.append(d,r);$("list").append(c);
  }
@@ -446,7 +452,7 @@ function byMarket(here){
    const add=()=>{for(const x of rows.slice(n,n+10))box.append(item(x));n+=10;b.hidden=n>=rows.length};
    b.type="button";b.onclick=add;add();e.append(box,b);
    const s=el("button",t("listen"));s.type="button";
-   s.onclick=()=>say([market(m).replace(/ \(.*$/,""),t("usual"),...rows.slice(0,10).map(x=>crop(x[2]).replace(/ \(.*$/,"")+" "+perQ(x[6],x[2])+", "+t("asof")+" "+x[7])].join(". "));
+   s.onclick=()=>say(bolMarketList(m,rows.slice(0,10),rows.length>10));
    r.append(s);
   }
   r.append(mapLink(m,d));e.append(r);$("mlist").append(e);
@@ -505,7 +511,7 @@ function moreMandi(){
   p.style.margin="0";
   if(lo!==hi)e.append(el("p",t("range")+": "+span(lo,hi,mid,c)));
   e.append(el("p",t("asof")+": "+date));
-  b.type="button";b.onclick=()=>say([crop(c).replace(/ \(.*$/,""),where.replace(/ \(.*$/,""),t("usual")+" "+perQ(mid,c),sure(mid,c)?perKg(mid):t("unitno"),t("asof")+" "+date].join(". "));
+  b.type="button";b.onclick=()=>say(bolPrice([d,m,c,v,lo,hi,mid,date,raw]));
   r.append(b,mapLink(m,d));e.append(r);$("mlist").append(e);
  }
  pshown=Math.min(pshown+20,prices.length);$("mmore").hidden=pshown>=prices.length;
@@ -671,10 +677,11 @@ function about(text){
  return{o,self:has("(^|\\s)(मैं|मेरी|मेरा|मुझे|हूँ|हूं|main|mai|meri|mera|mujhe|hoon|hun|i am|i'm|my)(\\s|$)")};
 }
 
-function answer(head,lines,speak,buttons=[]){
+// spoken: बोलने वाला रूप (lang/bol.js); न हो तो स्क्रीन की लाइनें ही बोली जाती हैं
+function answer(head,lines,speak,buttons=[],spoken=""){
  const a=$("ans"),r=el("div","","row"),b=el("button",t("listen"));
  a.replaceChildren(...head?[el("h3",head)]:[],...lines.filter(Boolean).map(x=>el("p",x)));
- const text=[head,...lines].filter(Boolean).map(x=>x.replace(/ \([A-Za-z][^)]*\)/g,"")).join(". ");
+ const text=spoken||[head,...lines].filter(Boolean).map(x=>x.replace(/ \([A-Za-z][^)]*\)/g,"")).join(". ");
  b.type="button";b.onclick=()=>say(text);
  for(const [n,f] of buttons){const x=el("button",n);x.type="button";x.onclick=f;r.append(x)}
  r.append(b);a.append(r);a.hidden=false;a.scrollIntoView({block:"nearest"});
@@ -702,15 +709,15 @@ async function priceAnswer(u,speak){
  if(!u.crops.length){
   if(!p){answer(head,[$("mmsg").textContent],speak);return}
   const ms=[...new Set(at.map(r=>r[1]))];
-  answer(head,ms.length?ms.slice(0,6).map(m=>market(m)+": "+at.filter(r=>r[1]===m).slice(0,5).map(r=>crop(r[2])+" "+perQ(r[6],r[2])+" ("+r[7]+")").join(", ")).concat(qkg()):[t("nomk")],speak);return;
+  answer(head,ms.length?ms.slice(0,6).map(m=>market(m)+": "+at.filter(r=>r[1]===m).slice(0,5).map(r=>crop(r[2])+" "+perQ(r[6],r[2])+" ("+r[7]+")").join(", ")).concat(qkg()):[t("nomk")],speak,[],ms.slice(0,6).map(m=>bolMarketList(m,at.filter(r=>r[1]===m).slice(0,5))).join(" "));return;
  }
  // हर मंडी का सबसे नया भाव
  const last={};for(const r of all)if(same(r)){const id=r[0]+r[1]+crop(r[2]);if(!(last[id]>=day(r[7])))last[id]=day(r[7])}
  const fresh=r=>same(r)&&last[r[0]+r[1]+crop(r[2])]===day(r[7]);
  const got=high(oneEach(at.filter(fresh)));
- if(got.length){answer(head,[...got.slice(0,6).map(r=>line(r,!p)),got.length>1&&t("range")+": "+span(got.at(-1)[6],got[0][6],got.at(-1)[6],got[0][2]),unsure(got.slice(0,6))],speak);return}
+ if(got.length){answer(head,[...got.slice(0,6).map(r=>line(r,!p)),got.length>1&&t("range")+": "+span(got.at(-1)[6],got[0][6],got.at(-1)[6],got[0][2]),unsure(got.slice(0,6))],speak,[],bolAnswer(got.slice(0,6),!p));return}
  const rest=high(oneEach(all.filter(fresh))).slice(0,5);
- answer(head,[t("noprice"),rest.length&&t("others")+":",...rest.map(r=>line(r,true)),unsure(rest)],speak);
+ answer(head,[t("noprice"),rest.length&&t("others")+":",...rest.map(r=>line(r,true)),unsure(rest)],speak,[],rest.length&&isHi()?t("noprice")+" लेकिन इसी राज्य की दूसरी मंडियों के भाव बता देते हैं। "+bolAnswer(rest,true):"");
 }
 async function planAnswer(u,speak,text){
  if(u.state)toState(u.state);
@@ -719,7 +726,7 @@ async function planAnswer(u,speak,text){
  const known=words.filter(w=>WORDS.some(x=>x[0].test(w)));
  for(const q of [words,known,...known.map(w=>[w])]){$("q").value=q.join(" ");await show("all");if(hits.length)break}
  if(!hits.length){answer("",[t("none")],speak);return}
- answer($("count").textContent,hits.slice(0,4).map(h=>(hindiScheme(h.s)||[h.s.n])[0]),speak);
+ answer($("count").textContent,hits.slice(0,4).map(h=>(hindiScheme(h.s)||[h.s.n])[0]),speak,[],bolFound(hits.length,hits.slice(0,4).map(h=>(hindiScheme(h.s)||[h.s.n])[0])),false,hits.slice(0,4).some(h=>hindiScheme(h.s)));
 }
 const FIELD={age:"age",sex:"sex",income:"income"};
 async function selfAnswer(o,speak){
@@ -727,9 +734,10 @@ async function selfAnswer(o,speak){
  if(o.sex){$("sex").value=o.sex;$("sex").onchange()}
  for(const k in o)$(k).value=o[k];
  const miss=Object.keys(FIELD).filter(k=>!$(k).value);
- if(miss.length){answer("",[t("tell")+": "+miss.map(k=>t(FIELD[k])).join(", ")],speak);return}
+ if(miss.length){answer("",[t("tell")+": "+miss.map(k=>t(FIELD[k])).join(", ")],speak,[],isHi()?"सही योजना बताने के लिए थोड़ी और जानकारी चाहिए। ये भी बता दीजिए: "+bolAnd(miss.map(k=>({age:"आपकी उम्र कितनी है",sex:"आप महिला हैं या पुरुष",income:"परिवार की साल भर की कमाई कितनी है"})[k]))+"।":"");return}
  $("form").requestSubmit();
- answer($("out").querySelector("h2").textContent,[...$("out").querySelectorAll("h3")].slice(0,5).map(x=>x.textContent),speak);
+ const n=[...$("out").querySelectorAll("h3")];
+ answer($("out").querySelector("h2").textContent,[...$("out").querySelectorAll("h3")].slice(0,5).map(x=>x.textContent),speak,[],n.length?bolFound(n.length,n.slice(0,5).map(x=>x.textContent),true):"");
 }
 function langAsked(text){
  const s=text.normalize("NFC").toLowerCase();
