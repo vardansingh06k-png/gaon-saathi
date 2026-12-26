@@ -81,7 +81,6 @@ Pull request 7 combined pull requests 5 and 6 and branch `yojana-hindi-voice`.
 
 ## Known issues
 
-- Pull requests show a failed Cloudflare build. The cause is only in the Cloudflare log, which has not been read.
 - `lang/bol-uttar-pradesh.js`, entry `nfbsup`: Graphify reports an income limit of 56,450 rupees where other entries say 56,460. Check the official figure.
 - The visit counter calls an outside service (Abacus), which can see visitors' IP addresses.
 - Phones that opened an old address keep a saved copy of the app there (`sw.js`), which opens until its site data is cleared in the browser.
