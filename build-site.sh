@@ -1,5 +1,5 @@
 #!/bin/sh
-# Public site ke liye sirf app ki files 'site' folder mein. Hosting (Cloudflare Pages) ise chalati hai.
+# Public site ke liye sirf app ki files 'site' folder mein. Cloudflare ise chalati hai.
 set -e
 rm -rf site
 mkdir site

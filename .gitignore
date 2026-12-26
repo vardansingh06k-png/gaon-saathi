@@ -1,3 +1,4 @@
 api-key.txt
 update-log.txt
 site/
+.wrangler/
