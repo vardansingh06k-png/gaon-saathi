@@ -209,4 +209,9 @@ Orange
 Pink
 Dark
 Total visits
-Today`);
+Today
+Apply
+How to apply
+You apply for this at an office, not online.
+Form or official page
+See the government site for how to apply.`);
