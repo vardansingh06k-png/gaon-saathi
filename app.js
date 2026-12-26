@@ -852,7 +852,7 @@ const onScreen=nodes=>[...nodes].map(x=>x.textContent.trim()).filter(Boolean).jo
 // PART के बीच का शब्द (किस्म का नाम) अलग टुकड़े में जाता है, ताकि anuvaad.js सिर्फ़ उसका अनुवाद करे और बाकी लाइन को न छुए
 const PART="\u2063",part=k=>PART+k+PART;
 const inParts=(tag,x)=>{const a=x.split(PART).filter(Boolean),e=el(tag,a.length>1?"":a[0]);if(a.length>1)e.append(...a.map(y=>el("span",y)));return e};
-function answer(head,lines,speak,buttons=[],spoken=""){
+function answer(head,lines,buttons=[],spoken=""){
  const a=$("ans"),r=el("div","","row"),b=el("button",t("listen"));
  a.replaceChildren(...head?[inParts("h3",head)]:[],...lines.filter(Boolean).map(x=>inParts("p",x)));
  const text=spoken||[head,...lines].filter(Boolean).map(x=>x.replaceAll(PART,"").replace(/ \([A-Za-z][^)]*\)/g,"")).join(". ");
@@ -860,8 +860,6 @@ function answer(head,lines,speak,buttons=[],spoken=""){
  b.type="button";b.onclick=tell;
  for(const [n,f] of buttons){const x=el("button",n);x.type="button";x.onclick=f;r.append(x)}
  r.append(b);a.append(r);a.hidden=false;a.scrollIntoView({block:"nearest"});
- // अनुवाद को आने में थोड़ा समय लगता है
- if(speak)english&&translated()?setTimeout(()=>{if(b.isConnected)tell()},1500):tell();
 }
 function toState(k){$("state").value=k;store.set("state",k);results()}
 
@@ -882,12 +880,12 @@ function askedKind(u,rows){
  }
  return best.n?best:null;
 }
-async function priceAnswer(u,speak){
+async function priceAnswer(u){
  let spots=u.spots;
  if(u.state&&spots.some(p=>p.k===u.state))spots=spots.filter(p=>p.k===u.state);
  let ks=[...new Set(spots.map(p=>p.k))];
  if(ks.length>1&&ks.includes($("state").value))ks=[$("state").value];
- if(ks.length>1){answer("",[t("which")],speak,ks.map(k=>[stateName(k),()=>priceAnswer({...u,state:k},false)]));return}
+ if(ks.length>1){answer("",[t("which")],ks.map(k=>[stateName(k),()=>priceAnswer({...u,state:k})]));return}
  const k=ks[0]||u.state||$("state").value,p=spots.find(x=>x.k===k),s=slug(k),same=r=>u.crops.includes(r[2])&&(!ask||kindName(r[3],r[2])===ask.kind);
  toState(k);
  if(u.rest.length&&!MANDI[s])await script("mandi/"+s+".js",()=>MANDI[s]).catch(()=>{});
@@ -901,19 +899,19 @@ async function priceAnswer(u,speak){
  const line=(r,withDist)=>(new Set(u.crops.map(crop)).size>1?crop(r[2])+", ":"")+market(r[1])+(withDist?", "+place(r[0]):"")+": "+perQ(r[6],r[2])+(sure(r[6],r[2])?" = "+perKg(r[6]):"")+(kind(r[3],r[2])||r[8]?" · "+part(kind(r[3],r[2])||r[8]):"")+" ("+r[7]+")";
  const unsure=rows=>rows.some(r=>!sure(r[6],r[2]))&&t("unitno");
  const high=rows=>[...rows].sort((a,b)=>b[6]-a[6]);
- if(!all.length){answer(head,[t("m1")],speak);return}
+ if(!all.length){answer(head,[t("m1")]);return}
  if(!u.crops.length){
-  if(!p){answer(head,[$("mmsg").textContent],speak);return}
+  if(!p){answer(head,[$("mmsg").textContent]);return}
   const ms=[...new Set(at.map(r=>r[1]))];
-  answer(head,ms.length?ms.slice(0,6).map(m=>market(m)+": "+at.filter(r=>r[1]===m).slice(0,5).map(r=>crop(r[2])+" "+perQ(r[6],r[2])+" ("+r[7]+")").join(", ")).concat(qkg()):[t("nomk")],speak,[],ms.slice(0,6).map(m=>bolMarketList(m,at.filter(r=>r[1]===m).slice(0,5))).join(" "));return;
+  answer(head,ms.length?ms.slice(0,6).map(m=>market(m)+": "+at.filter(r=>r[1]===m).slice(0,5).map(r=>crop(r[2])+" "+perQ(r[6],r[2])+" ("+r[7]+")").join(", ")).concat(qkg()):[t("nomk")],[],ms.slice(0,6).map(m=>bolMarketList(m,at.filter(r=>r[1]===m).slice(0,5))).join(" "));return;
  }
  // हर मंडी का सबसे नया भाव
  const last={};for(const r of all)if(same(r)){const id=r[0]+r[1]+crop(r[2]);if(!(last[id]>=day(r[7])))last[id]=day(r[7])}
  const fresh=r=>same(r)&&last[r[0]+r[1]+crop(r[2])]===day(r[7]);
  const got=high(oneEach(at.filter(fresh)));
- if(got.length){answer(head,[...got.slice(0,6).map(r=>line(r,!p)),got.length>1&&t("range")+": "+span(got.at(-1)[6],got[0][6],got.at(-1)[6],got[0][2]),unsure(got.slice(0,6))],speak,[],bolAnswer(got.slice(0,6),!p));return}
+ if(got.length){answer(head,[...got.slice(0,6).map(r=>line(r,!p)),got.length>1&&t("range")+": "+span(got.at(-1)[6],got[0][6],got.at(-1)[6],got[0][2]),unsure(got.slice(0,6))],[],bolAnswer(got.slice(0,6),!p));return}
  const rest=high(oneEach(all.filter(fresh))).slice(0,5);
- answer(head,[t("noprice"),rest.length&&t("others")+":",...rest.map(r=>line(r,true)),unsure(rest)],speak,[],rest.length&&isHi()?t("noprice")+" लेकिन इसी राज्य की दूसरी मंडियों के भाव बता देते हैं। "+bolAnswer(rest,true):"");
+ answer(head,[t("noprice"),rest.length&&t("others")+":",...rest.map(r=>line(r,true)),unsure(rest)],[],rest.length&&isHi()?t("noprice")+" लेकिन इसी राज्य की दूसरी मंडियों के भाव बता देते हैं। "+bolAnswer(rest,true):"");
 }
 // योजना के सवाल में ये शब्द खोज के काम के नहीं
 const FILLER=set("साल वर्ष उम्र saal umar भाव पैसा पैसे रुपये paisa मैं हूँ हूं लोग लोगों लोगो आदमी व्यक्ति व्यक्तियों इंसान कोई कुछ उनके उनका उनको उसके उसका इनके इसके अपने अपना अपनी वालों जन मदद सहायता फायदा फ़ायदा लाभ जानकारी बोलो बोल सुनाओ समझाओ देखो ढूंढो ढूँढो खोजो सर्च मिले मिलता मिलते सकता सकती सकते सरकारी सरकार नाम पापा पिता मम्मी माता भाई बहन पति पत्नी main mai hun hoon log logon logo aadmi koi kuch unke uske apne madad sahayata fayda labh jankari sarkari sarkar government naam milta milti search");
@@ -923,7 +921,7 @@ function planWords(text){
  for(let n=3;n;n--)for(let i=0;i+n<=w.length;)if(book.states.has(fold(w.slice(i,i+n).join(""))))w.splice(i,n);else i++;
  return w.filter(x=>!STOP.has(x)&&!FILLER.has(x)&&!FILLER.has(khoj(x))&&khoj(x)!=="लिए"&&!/^\d+$/.test(x)&&!PLAN.test(x));
 }
-async function planAnswer(u,speak,text){
+async function planAnswer(u,text){
  const ks=[...new Set(u.spots.map(p=>p.k))],st=u.state||(ks.length===1?ks[0]:"");
  if(st)toState(st);
  for(const id of ["cat","who","lvl"])$(id).value="";
@@ -936,20 +934,20 @@ async function planAnswer(u,speak,text){
  if(best&&$("q").value!==best.join(" ")){$("q").value=best.join(" ");spokenPins=[$("q").value,pins];await search()}
  $("micmsg").textContent=t("micnote");
  const head=[stateName($("state").value),(best||words).join(" ")].filter(Boolean).join(" · ");
- if(!hits.length){answer(head,[$("count").textContent],speak);return}
+ if(!hits.length){answer(head,[$("count").textContent]);return}
  const top=hits.slice(0,4).map(h=>{const x=hindiScheme(h.s);return{name:x?x[0]:h.s.n,ben:x?x[1]:"",slug:h.s.s}});
- answer(head,[$("count").textContent,...top.map(x=>x.name+(x.ben?": "+bolShort(x.ben):""))],speak,[],bolPlans(hits.length,top));
+ answer(head,[$("count").textContent,...top.map(x=>x.name+(x.ben?": "+bolShort(x.ben):""))],[],bolPlans(hits.length,top));
 }
 const FIELD={age:"age",sex:"sex",income:"income"};
-async function selfAnswer(o,speak){
+async function selfAnswer(o){
  await show("yojana");
  if(o.sex){$("sex").value=o.sex;$("sex").onchange()}
  for(const k in o)$(k).value=o[k];
  const miss=Object.keys(FIELD).filter(k=>!$(k).value);
- if(miss.length){answer("",[t("tell")+": "+miss.map(k=>t(FIELD[k])).join(", ")],speak,[],isHi()?"सही योजना बताने के लिए थोड़ी और जानकारी चाहिए। ये भी बता दीजिए: "+bolAnd(miss.map(k=>({age:"आपकी उम्र कितनी है",sex:"आप महिला हैं या पुरुष",income:"परिवार की साल भर की कमाई कितनी है"})[k]))+"।":"");return}
+ if(miss.length){answer("",[t("tell")+": "+miss.map(k=>t(FIELD[k])).join(", ")],[],isHi()?"सही योजना बताने के लिए थोड़ी और जानकारी चाहिए। ये भी बता दीजिए: "+bolAnd(miss.map(k=>({age:"आपकी उम्र कितनी है",sex:"आप महिला हैं या पुरुष",income:"परिवार की साल भर की कमाई कितनी है"})[k]))+"।":"");return}
  $("form").requestSubmit();
  const n=[...$("out").querySelectorAll("h3")];
- answer($("out").querySelector("h2").textContent,[...$("out").querySelectorAll("h3")].slice(0,5).map(x=>x.textContent),speak,[],n.length?bolFound(n.length,n.slice(0,5).map(x=>x.textContent),true):"");
+ answer($("out").querySelector("h2").textContent,[...$("out").querySelectorAll("h3")].slice(0,5).map(x=>x.textContent),[],n.length?bolFound(n.length,n.slice(0,5).map(x=>x.textContent),true):"");
 }
 function langAsked(text){
  const s=text.normalize("NFC").toLowerCase();
@@ -964,8 +962,10 @@ async function named(text){
  await Promise.allSettled([load(st),load("Central")]);
  return[st,"Central"].some(k=>(DATA[k]||[]).some(s=>{const n=s.n+" "+(hindiScheme(s)||[""])[0];return w.every(x=>heard(n,x))}));
 }
-async function ask(text,speak){
+async function ask(text){
  text=text.trim();if(!text)return;
+ // जवाब अपने आप नहीं बोला जाता, सिर्फ़ "सुनें" दबाने पर; नया सवाल पिछली आवाज़ रोकता है
+ if(window.speechSynthesis)speechSynthesis.cancel();
  const me=++arun;$("ask").value=text;$("micmsg").textContent=t("loading");
  let b;try{b=await names()}catch{$("micmsg").textContent=t("fail");return}
  if(me!==arun)return;
@@ -973,21 +973,21 @@ async function ask(text,speak){
  const l=langAsked(text),u=understand(text,b);
  if(l&&!u.price&&!u.crops.length&&!PLAN.test(text)){await setLang(l);$("ask").value="";return}
  const {o,self}=about(text),plan=PLAN.test(text)||HELP.test(text),mine=!$("yojana").hidden;
- if(Object.keys(o).length&&!u.price&&(self||mine&&!plan)&&!(plan&&!(o.age&&o.sex&&o.income)&&u.rest.some(w=>/disab/.test((topic(w)||[])[1]))))return selfAnswer(o,speak);
- if(PLAN.test(text)&&!HELP.test(text)&&!u.rest.length&&!u.crops.length&&/(^|\s)(मेरी|मुझे|meri|mujhe|my)(\s|$)/i.test(text))return selfAnswer({},speak);
+ if(Object.keys(o).length&&!u.price&&(self||mine&&!plan)&&!(plan&&!(o.age&&o.sex&&o.income)&&u.rest.some(w=>/disab/.test((topic(w)||[])[1]))))return selfAnswer(o);
+ if(PLAN.test(text)&&!HELP.test(text)&&!u.rest.length&&!u.crops.length&&/(^|\s)(मेरी|मुझे|meri|mujhe|my)(\s|$)/i.test(text))return selfAnswer({});
  // "शामली में विकलांग के लिए मदद": विषय योजना का है और भाव नहीं पूछा, तो मंडी नहीं, योजनाएँ
  const isTopic=u.rest.some(topic)||popular(text).length>0;
  // "लाडली बहना", "লক্ষ্মীর ভাণ্ডার": सारे शब्द किसी योजना के नाम में हों और भाव न पूछा हो, तो वह योजना है, फ़सल या मंडी नहीं
- if(!plan&&!isTopic&&!u.price&&(u.crops.length||u.spots.length)&&await named(text)&&me===arun)return planAnswer({...u,spots:[],rest:planWords(text)},speak,text);
+ if(!plan&&!isTopic&&!u.price&&(u.crops.length||u.spots.length)&&await named(text)&&me===arun)return planAnswer({...u,spots:[],rest:planWords(text)},text);
  const tag=u.raw.some(w=>/^(भाव|भाउ|रेट|दाम|कीमत|bhav|bhaav|rate|daam|price)$/.test(w));
- if(tag&&!PLAN.test(text)||!plan&&!(isTopic&&!u.price)&&(u.price||u.crops.length||u.spots.length))return priceAnswer(u,speak);
- if(!plan&&u.state&&!u.rest.length){toState(u.state);const tab=document.querySelector("nav [aria-pressed=true]").dataset.tab;await show(tab);answer(stateName(u.state),[tab==="mandi"?$("mmsg").textContent:tab==="all"?$("count").textContent:t("tell")+": "+Object.keys(FIELD).map(k=>t(FIELD[k])).join(", ")],speak);return}
- if(plan||isTopic||!$("all").hidden||u.rest.some(w=>w.length>3))return planAnswer(u,speak,text);
- answer("",[t("notgot")],speak);
+ if(tag&&!PLAN.test(text)||!plan&&!(isTopic&&!u.price)&&(u.price||u.crops.length||u.spots.length))return priceAnswer(u);
+ if(!plan&&u.state&&!u.rest.length){toState(u.state);const tab=document.querySelector("nav [aria-pressed=true]").dataset.tab;await show(tab);answer(stateName(u.state),[tab==="mandi"?$("mmsg").textContent:tab==="all"?$("count").textContent:t("tell")+": "+Object.keys(FIELD).map(k=>t(FIELD[k])).join(", ")]);return}
+ if(plan||isTopic||!$("all").hidden||u.rest.some(w=>w.length>3))return planAnswer(u,text);
+ answer("",[t("notgot")]);
 }
 // "ऐसे पूछिए": उदाहरण दबाने पर वही सवाल पूछा जाता है
-document.querySelectorAll("#egs button").forEach(b=>b.onclick=()=>ask(b.textContent,true));
-$("askf").onsubmit=e=>{e.preventDefault();ask($("ask").value,false)};
+document.querySelectorAll("#egs button").forEach(b=>b.onclick=()=>ask(b.textContent));
+$("askf").onsubmit=e=>{e.preventDefault();ask($("ask").value)};
 
 // माइक: ब्राउज़र की अपनी आवाज़ पहचान (Chrome, Edge)
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -1004,7 +1004,7 @@ function listen(code){
  r.onerror=e=>{bad=e.error};
  r.onend=()=>{
   rec=null;$("mic").setAttribute("aria-pressed","false");
-  if(said){ask(said,true);return}
+  if(said){ask(said);return}
   if(bad==="language-not-supported"&&code!=="hi-IN"){listen("hi-IN");return}
   note(/not-allowed/.test(bad)?"micdeny":/network|service|audio-capture|language/.test(bad)?"micno":"micfail");
  };
