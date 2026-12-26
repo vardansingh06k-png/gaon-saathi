@@ -54,6 +54,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\update-mandi.ps1
 | `anuvaad.js` | जो हिस्सा चुनी हुई भाषा में नहीं है, उसे Google Translate के वेबसाइट टूल से बदलना (इंटरनेट चाहिए; दिख रहा लेख Google को जाता है) |
 | `lang/lipi.js` | जगहों के हिंदी नाम दूसरी लिपियों में लिखना |
 | `lang/khoj.js` | खोज के आम शब्द सभी भाषाओं में |
+| `data/aur.js` | myScheme से अलग जोड़ी या सुधारी गई योजनाएँ |
+| `data/apply/`, `data/kaise/` | हर योजना में कहाँ और कैसे अप्लाई करें |
+| `build-apply.py` | ऊपर के दोनों फ़ोल्डर बनाना |
 | `build-data.ps1` | `Schemes.csv` से `data/` बनाना |
 
 ## सीमाएँ

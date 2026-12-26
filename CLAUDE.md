@@ -38,6 +38,13 @@ Pull request 7 combined pull requests 5 and 6 and branch `yojana-hindi-voice`.
 - "Listen" reads the translated text on the screen where the original is English.
 - No native speaker has checked the place names, search words or machine translation. Not tried on a real phone.
 
+### Apply button and corrected schemes
+
+- Every scheme card has "अप्लाई करें". About 2,340 open the site for applying directly. About 2,350 have no direct link, so the button opens the steps and the form or official page in the card. "Not online" is shown only when the steps mention no website.
+- `build-apply.py` makes `data/apply/` (links, loaded with the state) and `data/kaise/` (steps, loaded only on demand) from the dataset named in the file. The links come from myScheme's data and were not all opened.
+- `data/aur.js` holds schemes added or corrected by hand from official pages. It wins over `data/<state>.js` when the slug is the same.
+- The Translate widget notices new text only at the next page change, so `applyTo` adds an empty span after opening the steps.
+
 ## Next steps
 
 1. Check "Listen" on a real phone in each language (many phones lack some voices).

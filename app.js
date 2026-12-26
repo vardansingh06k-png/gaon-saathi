@@ -7,7 +7,7 @@ function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textCont
 const KEYS=`app sub state lang t1 t2 t3 h1 priv choose yes no age sex f m o income i1 i2 i3 i4 widow dis d0 d1 d2 d3 land l1 l2 preg gas toilet craft house girl work go found nomatch ok may papers listen site seeall novoice enhint search about all forwhom whose both onlyst onlyc more none loading fail center open b e d seesite credit m1 m2 foot
 c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 c13 c14 c15 women old_ dis_ sc lab
 photo aadhaar agep inc bank_ death discert bpl landp leasep jobc sow birth affi mcp ration family mobile
-vay.n vay.g old.n wid.n dis.n up.g wid.w1 dis.w1 old.g wid.g dis.g topup old.w wid.w dis.w kis.n kis.g kis.w awas.n awas.g awas.w kanya.n kanya.g kanya.w job.n job.g job.h kcc.n kcc.g kcc.w fas.n fas.g fas.w mat.n mat.g mat.h mat.w ujj.n ujj.g ujj.h ujj.w rat.n rat.g rat.h rat.w toi.n toi.g toi.w vis.n vis.g vis.w sym.n sym.g sym.w apy.n apy.g apy.w sur.n sur.g jee.n jee.g bank gp csc help mdist alld mcrop allc usual range perq asof msrc nomk nocr map ask askeg speak askgo hear micnote micno micdeny micfail noprice others which tell notgot items perkg unitno theme th1 th2 th3 th4 th5 visits today`.split(/\s+/);
+vay.n vay.g old.n wid.n dis.n up.g wid.w1 dis.w1 old.g wid.g dis.g topup old.w wid.w dis.w kis.n kis.g kis.w awas.n awas.g awas.w kanya.n kanya.g kanya.w job.n job.g job.h kcc.n kcc.g kcc.w fas.n fas.g fas.w mat.n mat.g mat.h mat.w ujj.n ujj.g ujj.h ujj.w rat.n rat.g rat.h rat.w toi.n toi.g toi.w vis.n vis.g vis.w sym.n sym.g sym.w apy.n apy.g apy.w sur.n sur.g jee.n jee.g bank gp csc help mdist alld mcrop allc usual range perq asof msrc nomk nocr map ask askeg speak askgo hear micnote micno micdeny micfail noprice others which tell notgot items perkg unitno theme th1 th2 th3 th4 th5 visits today apply howap offl formpg noap`.split(/\s+/);
 const LANGS={hi:"हिन्दी",en:"English",as:"অসমীয়া",bn:"বাংলা",gu:"ગુજરાતી",kn:"ಕನ್ನಡ",ml:"മലയാളം",mr:"मराठी",ne:"नेपाली",or:"ଓଡ଼ିଆ",pa:"ਪੰਜਾਬੀ",ta:"தமிழ்",te:"తెలుగు",ur:"اردو"};
 const TEXT={};
 window.GS_LANG=(code,text)=>{const a=text.trim().split("\n");if(a.length!==KEYS.length)throw Error(code+": "+a.length+" lines, expected "+KEYS.length);TEXT[code]=Object.fromEntries(KEYS.map((k,i)=>[k,a[i].trim()]))};
@@ -222,7 +222,12 @@ GS_LANG("hi",`गाँव साथी
 गुलाबी
 काला
 कुल विज़िट
-आज`);
+आज
+अप्लाई करें
+अप्लाई कैसे करें
+इसका फ़ॉर्म दफ़्तर में जमा होता है, ऑनलाइन नहीं।
+फ़ॉर्म या सरकारी पेज
+आवेदन का तरीका सरकारी साइट पर देखें।`);
 let L=TEXT.hi;
 const t=k=>L[k]??TEXT.hi[k];
 
@@ -300,7 +305,7 @@ function results(){
   c.append(el("span",t(s.status==="yes"?"ok":"may"),"tag"+(s.status==="maybe"?" maybe":"")),el("h3",t(s.n)),el("p",gain),el("p",docs));
   const extra=[s.status==="maybe"&&s.w&&t(s.w),s.h&&t(s.h),s.tel&&t("help")+": "+s.tel].filter(Boolean).join(" ");if(extra)c.append(el("p",extra));
   b.type="button";b.onclick=()=>say(bolCard(s));r.append(b);
-  if(s.url)r.append(site(typeof s.url==="function"?s.url(p):s.url));
+  if(s.url){const a=site(typeof s.url==="function"?s.url(p):s.url);a.textContent=t("apply");a.className="apply";r.prepend(a)}
   c.append(r);out.append(c);
  }
  const m=el("button",t("seeall"),"go alt");m.type="button";m.onclick=()=>{show("all");scrollTo(0,0)};out.append(m);
@@ -330,7 +335,7 @@ const lipiWord=(h,c)=>{const l=c==="en"?0:RANGE[c],x=l&&KHOJ.filter(([w,k])=>k==
 const topic=w=>WORDS.find(x=>x[0].test(soft(khoj(w))));
 const WORDS=[[/^(पेंशन|पेन्शन)/,"pension"],[/^(शादी|विवाह|ब्याह|निकाह|shaadi|shadi|vivah)/,"marriage|vivah|wedding|kanyadan"],[/^(छात्रवृत्ति|वज़ीफ़ा|वजीफा|स्कॉलरशिप)/,"scholarship|stipend"],[/^(पढ़ाई|पढ़ाई|शिक्षा|स्कूल|padhai)/,"educat|scholar|school|student"],[/^(घर|मकान|आवास|ghar|makaan|makan)/,"hous|awas|awaas|home"],[/^(किसान|खेती|फसल|फ़सल|kheti|fasal)/,"farmer|kisan|krishi|agricultur|crop"],[/^(पशु|गाय|भैंस|डेयरी|दूध|pashu|gaay|bhains)/,"animal|cattle|dairy|cow|buffalo|milk|livestock|pashu"],[/^(बकरी|bakri)/,"goat|sheep"],[/^(मछली|मत्स्य|machhli)/,"fish"],[/^(मुर्गी|murgi)/,"poultry"],[/^(इलाज|बीमारी|अस्पताल|दवा|ilaaj|ilaj)/,"medical|health|treatment|hospital|arogya"],[/^(विकलांग|बिकलांग|विक्लांग|दिव्यांग|दिव्यंग|अपंग|अपाहिज|लंगड़|लूला|लाचार|अंधा$|अंधे|अंधी|अंधो|नेत्रहीन|दृष्टिहीन|बहर[ाे]|बहरी|बहरों|गूंग|मूक|बधिर|हैंडी?कै?प|viklang|viklaang|divyang|apang|apahij|handica|disab|andh[ae]$|behr[ae]|langd|goong)/,"disab|divyang|handicap|विकलांग|दिव्यांग"],[/^(विधवा|बेवा|vidhwa|vidhva)/,"widow|vidhva|destitute wom"],[/^(बेटी|बेटिय|बिटिया|बच्ची|कन्या|लड़की|लड़किय|beti|ladki)/,"girl|kanya|daughter|balika|ladli|beti"],[/^(बुज़ुर्ग|वृद्ध|बूढ़|बुढ़|बुड्ढ|सीनियर|buzurg|bujurg|budh[ae]$|budhape|boodh)/,"old age|senior citizen|elderly|vridh"],[/^(मज़दूर|मजदूर|श्रमिक|mazdoor|majdoor)/,"labour|labor|worker|shramik"],[/^(महिला|औरत|स्त्री|mahila|aurat)/,"wom[ae]n|mahila"],[/^(कर्ज़|कर्ज|लोन|ऋण|karz|karj)/,"loan|credit"],[/^(बीमा|bima)/,"insurance|bima"],[/^(बिजली|bijli)/,"electric|solar|power"],[/^(सोलर|पंप|सिंचाई|sinchai)/,"solar|pump|irrigat|tube ?well"],[/^(ट्रैक्टर|मशीन|औज़ार)/,"tractor|machin|equipment|implement"],[/^(मौत|मृत्यु|अंतिम)/,"death|funeral|antyesti|ex-?gratia"],[/^(गर्भ|प्रसव|जच्चा)/,"pregnan|maternity|matru|delivery"],[/^(साइकिल|साईकिल|cycle)/,"cycle"],[/^(बेरोज़गार|berozgar|berojgar)/,"unemploy|berojgar|berozgar|rozgar|बेरोज"],[/^(गरीब|बीपीएल|garib|gareeb|bpl)/,"\\bpoor|\\bbpl\\b|below poverty|गरीब"],[/^(छात्र|विद्यार्थी|student|chhatr)/,"student|scholar|छात्र"],[/^(दुकान|धंधा|कारोबार|व्यापार|बिज़नेस|dukan|dukaan|business)/,"shop|business|entrepreneur|enterprise|दुकान"],[/^(दलित|एससी|dalit)/,"scheduled caste|अनुसूचित जाति"],[/^(रोज़गार|रोजगार|नौकरी|rozgar|rojgar|naukri)/,"employ|rozgar|rojgar|job"],[/^(राशन|अनाज)/,"ration|food|grain"],[/^(शौचालय)/,"toilet|sanita|shauchalaya"],[/^(कारीगर|बुनकर)/,"artisan|weaver|craft|handloom"],[/^(अनाथ)/,"orphan"],[/^(खेल)/,"sport"]].map(([a,b])=>[RegExp(soft(a.source)),b]);
 // बोलचाल में पूछी जाने वाली बड़ी योजनाएँ: ये सबसे ऊपर आती हैं, चाहे असली नाम कुछ और हो
-const POPULAR=[["आयुष्मान|आरोग्य|गोल्डन कार्ड|इलाज|ayushman|golden card","ab-pmjay"],["उज्ज्वला|उज्जवला|गैस|सिलेंडर|सिलिंडर|ujjwala|ujjawala|gas |cylinder|silindar","pmuy2 pmuy"],["किसान सम्मान|पीएम किसान|प्रधानमंत्री किसान|^किसान|सम्मान निधि|kisan samman|pm kisan|^kisan","pm-kisan kcc pmfby"],["किसान क्रेडिट|केसीसी|kisan credit|kcc","kcc"],["फसल बीमा|fasal bima","pmfby"],["आवास|घर बन|मकान|पक्का घर|^घर|awas yoj|awaas|ghar ban|makan","pmay-g pmay-u"],["विश्वकर्मा|सिलाई|vishwakarma|vishvakarma|silai","pmv"],["मुद्रा|mudra","pmmy"],["जन ?धन|jan ?dhan","pmjdy"],["सूर्य ?घर|सोलर|मुफ्त बिजली|बिजली|surya ?ghar|solar|bijli|bijlee","pmsgmb"],["अटल पेंशन|atal pension","apy"],["मातृ वंदना|मातृत्व|गर्भवती|matru vandana|garbhvati","pmmvy jsy1 jssk"],["जननी|janani","jsy1 jssk"],["जीवन ज्योति|jeevan jyoti","pmjjby"],["सुरक्षा बीमा|suraksha bima","pmsby"],["स्वनिधि|रेहड़ी|ठेला|ठेले|svanidhi|swanidhi","pm-svanidhi"],["मनरेगा|नरेगा|जॉब कार्ड|nrega|job card","mgnrega"],["राशन|अनाज|अन्न|ration|rashan","pm-gkay"],["शौचालय|स्वच्छ भारत|shauchalay|sauchalay|toilet","sbm-g-ii sbm-g-i"],["श्रम योगी|मानधन|shram yogi|maandhan","pm-sym pmkmdy"],["वृद्धावस्था|बुढ़ापा|वृद्ध पेंशन|बुजुर्ग|vridha","nsap-ignoaps"],["टीबी|क्षय|निक्षय|nikshay","nikshay"]].map(([a,b])=>[RegExp(soft(a),"i"),b.split(" ")]);
+const POPULAR=[["सीएम कमल|कमल योजना|cm kamal|kamal yoj","cm-kamal"],["सीएम युवा|युवा उद्यमी|cm yuva|yuva udyami","cm-yuva"],["सुकन्या|sukanya","ssy"],["नंदिनी|नन्दिनी|nandini","nandini-up mini-nandini-up"],["श्रम सम्मान|shram samman","vssy-up"],["आयुष्मान|आरोग्य|गोल्डन कार्ड|इलाज|ayushman|golden card","ab-pmjay"],["उज्ज्वला|उज्जवला|गैस|सिलेंडर|सिलिंडर|ujjwala|ujjawala|gas |cylinder|silindar","pmuy2 pmuy"],["किसान सम्मान|पीएम किसान|प्रधानमंत्री किसान|^किसान|सम्मान निधि|kisan samman|pm kisan|^kisan","pm-kisan kcc pmfby"],["किसान क्रेडिट|केसीसी|kisan credit|kcc","kcc"],["फसल बीमा|fasal bima","pmfby"],["आवास|घर बन|मकान|पक्का घर|^घर|awas yoj|awaas|ghar ban|makan","pmay-g pmay-u"],["विश्वकर्मा|सिलाई|vishwakarma|vishvakarma|silai","pmv"],["मुद्रा|mudra","pmmy"],["जन ?धन|jan ?dhan","pmjdy"],["सूर्य ?घर|सोलर|मुफ्त बिजली|बिजली|surya ?ghar|solar|bijli|bijlee","pmsgmb"],["अटल पेंशन|atal pension","apy"],["मातृ वंदना|मातृत्व|गर्भवती|matru vandana|garbhvati","pmmvy jsy1 jssk"],["जननी|janani","jsy1 jssk"],["जीवन ज्योति|jeevan jyoti","pmjjby"],["सुरक्षा बीमा|suraksha bima","pmsby"],["स्वनिधि|रेहड़ी|ठेला|ठेले|svanidhi|swanidhi","pm-svanidhi"],["मनरेगा|नरेगा|जॉब कार्ड|nrega|job card","mgnrega"],["राशन|अनाज|अन्न|ration|rashan","pm-gkay"],["शौचालय|स्वच्छ भारत|shauchalay|sauchalay|toilet","sbm-g-ii sbm-g-i"],["श्रम योगी|मानधन|shram yogi|maandhan","pm-sym pmkmdy"],["वृद्धावस्था|बुढ़ापा|वृद्ध पेंशन|बुजुर्ग|vridha","nsap-ignoaps"],["टीबी|क्षय|निक्षय|nikshay","nikshay"]].map(([a,b])=>[RegExp(soft(a),"i"),b.split(" ")]);
 const popular=q=>[...new Set(POPULAR.flatMap(([r,s])=>r.test(soft(q.trim()))||r.test(soft(q.trim().split(/\s+/).map(khoj).join(" ")))?s:[]))];
 // हिंदी में बोला नाम अंग्रेज़ी में लिखे नाम से मिलाना: "आयुष्मान" और "Ayushman"
 const nameFold={};
@@ -342,7 +347,13 @@ function terms(q){return q.trim().toLowerCase().split(/\s+/).filter(Boolean).map
 function cart(on){if(window.gsScene)gsScene.load(on)}
 function script(src,ready){const go=/^mandi\/(?!index)/.test(src);if(go)cart(true);return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=()=>ready()?ok():no();s.onerror=()=>{s.remove();no()};document.head.append(s)}).finally(()=>go&&cart(false))}
 const DATA={},wait={};
-window.GS_LOAD=(k,rows)=>{DATA[k]=rows};
+// data/aur.js की योजनाएँ जुड़ती हैं; एक ही slug हो तो वहाँ वाली सही मानी जाती है
+window.GS_LOAD=(k,rows)=>{const more=AUR[k]||[];DATA[k]=[...rows.filter(r=>!more.some(x=>x.s===r.s)),...more]};
+// आवेदन: data/apply/<राज्य>.js में {slug:[ऑनलाइन आवेदन की साइट, फ़ॉर्म या सरकारी पेज]}, data/kaise/<राज्य>.js में तरीका (सिर्फ़ माँगने पर खुलता है)
+const APPLY={},KAISE={};
+window.GS_APPLY=o=>Object.assign(APPLY,o);
+window.GS_KAISE=o=>Object.assign(KAISE,o);
+function side(dir,k){const f="data/"+dir+"/"+slug(k)+".js";return wait[f]||(wait[f]=script(f,()=>true).catch(()=>{delete wait[f]}))}
 function load(k){return Promise.all([loadData(k),k==="Central"&&isHi()&&centralHindi()])}
 // केंद्र की योजनाओं के हिंदी नाम और अनुवाद; न खुलें तो सूची अंग्रेज़ी में चलती है
 function centralHindi(){return wait.hiCentral||(wait.hiCentral=Promise.all(["naam","laabh","yojana"].map(f=>script("lang/"+f+"-central.js",()=>true))).catch(()=>{delete wait.hiCentral}))}
@@ -362,7 +373,7 @@ async function search(){
  const me=++run,st=$("state").value,lvl=$("lvl").value,need=lvl==="state"?[st]:lvl==="central"?["Central"]:[st,"Central"];
  if(need.some(k=>!DATA[k])){$("count").textContent=t("loading");$("list").replaceChildren();$("more").hidden=true}
  // एक फ़ाइल न खुले तो भी दूसरी की योजनाएँ दिखती हैं
- await Promise.allSettled(need.map(load));
+ await Promise.allSettled(need.flatMap(k=>[load(k),side("apply",k)]));
  if(!need.some(k=>DATA[k])){if(me===run){hits=[];$("count").textContent=t("fail")}return}
  if(isHi()&&HINDISTATES.includes(st)&&!wait["hi "+st]){
   const f=st.toLowerCase().replace(/[^a-z]+/g,"-")+".js";
@@ -385,6 +396,33 @@ async function search(){
  $("count").textContent=hits.length?t("found")+" "+hits.length.toLocaleString("en-IN"):t("none");
  $("list").replaceChildren();shown=0;more();
 }
+// अंग्रेज़ी पाठ की हर लाइन अलग, क्योंकि अनुवाद वाला विजेट लाइनें जोड़ देता है
+function lines(text){const x=el("div","","en");x.lang="en";x.dir="ltr";text.split("\n").filter(l=>l.trim()).forEach(l=>x.append(el("p",l)));return x}
+// "अप्लाई करें": ऑनलाइन वाली योजना में सीधे आवेदन की साइट, बाकी में इसी कार्ड पर तरीका
+function applyTo(c,r,s,k){
+ const [go,form]=s.a||s.h?[s.a]:APPLY[s.s]||[],box=el("div","","how");
+ box.hidden=true;
+ const open=async()=>{
+  await side("kaise",k);
+  const steps=!s.a&&!s.h&&KAISE[s.s];
+  box.hidden=!!go&&!steps&&!form;
+  if(box.firstChild&&box.firstChild.done)return;
+  const top=el("h4",t("howap"));top.done=!!steps||!!s.h;box.replaceChildren(top);
+  // तरीके में वेबसाइट या ऑनलाइन की बात हो तो "ऑनलाइन नहीं" नहीं कहते
+  if(!go&&!s.h&&!steps)box.append(el("p",t("noap")));
+  if(!go&&steps&&!/online|portal|website|e-?mail|https?:|www\./i.test(steps))box.append(el("p",t("offl")));
+  if(s.h)box.append(el("p",t(s.h==="post"?"bank":"gp")));
+  if(steps)box.append(lines(steps))
+  if(form){const a=site(form);a.textContent=t("formpg");const q=el("div","","row");q.append(a);box.append(q)}
+  // अनुवाद वाला विजेट नया पाठ अगले बदलाव पर ही देखता है
+  setTimeout(()=>box.append(el("span")),700);
+ };
+ const b=go?site(go):el("button",t("apply"));
+ b.textContent=t("apply");b.className="apply";
+ if(!go){b.type="button";b.onclick=async()=>{if(box.hidden)await open();else box.hidden=true;b.setAttribute("aria-expanded",!box.hidden)};b.setAttribute("aria-expanded","false")}
+ r.prepend(b);
+ return {box,open};
+}
 // myScheme इन भाषाओं में साइट देता है
 const MS=["hi","or","as","bn","gu","kn","ml","mr","pa","ta","te","ur"];
 function more(){
@@ -401,11 +439,14 @@ function more(){
   if(ben&&!(noHindi&&hin&&hin[1]))c.append(eng(el("p",ben.replace(/\n/g," "),body+" short"+(noHindi?" iftr":""))));
   const sm=el("summary");d.append(sm);
   if(noHindi)sm.append(el("span","अंग्रेज़ी में पढ़ें","ifraw"),el("span",t("open"),"iftr"));else sm.textContent=t("open");
-  for(const [k,x] of [["b",ben],["e",eli],["d",doc]])d.append(el("h4",t(k)),x?eng(el("p",x,body)):el("p",t("seesite")));
+  for(const [k,x] of [["b",ben],["e",eli],["d",doc]])d.append(el("h4",t(k)),!x?el("p",t("seesite")):full?el("p",x,body):lines(x));
   if(full||hin&&hin[1]){const b=el("button",t("listen"));b.type="button";b.onclick=()=>say(bolScheme(s.s,hin));r.append(b)}
   else{const b=el("button",t("listen"),$("lang").value==="en"?"":"iftr");b.type="button";b.onclick=()=>say(onScreen(c.querySelectorAll("h3,p.short:not(.ifraw)"+(d.open?",details h4,details p":""))));r.append(b)}
-  r.append(site(base+encodeURIComponent(s.s)));
-  c.append(d,r);$("list").append(c);
+  r.append(site(s.w||base+encodeURIComponent(s.s)));
+  const how=applyTo(c,r,s,central?"Central":$("state").value);
+  // ऑनलाइन वाली योजना का तरीका "फ़ायदा, शर्तें और कागज़" खोलने पर दिखता है
+  d.addEventListener("toggle",()=>{if(d.open)how.open()});
+  c.append(d,r,how.box);$("list").append(c);
  }
  shown=Math.min(shown+20,hits.length);$("more").hidden=shown>=hits.length;
 }
