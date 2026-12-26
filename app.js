@@ -324,6 +324,13 @@ function fill(id,items){const v=$(id).value;$(id).replaceChildren(...items.map((
 const soft=w=>w.normalize("NFD").replace(/\u093c/g,"").replace(/\u0901/g,"\u0902").normalize("NFC");
 const topic=w=>WORDS.find(x=>x[0].test(soft(w)));
 const WORDS=[[/^(पेंशन|पेन्शन)/,"pension"],[/^(शादी|विवाह|ब्याह|निकाह|shaadi|shadi|vivah)/,"marriage|vivah|wedding|kanyadan"],[/^(छात्रवृत्ति|वज़ीफ़ा|वजीफा|स्कॉलरशिप)/,"scholarship|stipend"],[/^(पढ़ाई|पढ़ाई|शिक्षा|स्कूल|padhai)/,"educat|scholar|school|student"],[/^(घर|मकान|आवास|ghar|makaan|makan)/,"hous|awas|awaas|home"],[/^(किसान|खेती|फसल|फ़सल|kheti|fasal)/,"farmer|kisan|krishi|agricultur|crop"],[/^(पशु|गाय|भैंस|डेयरी|दूध|pashu|gaay|bhains)/,"animal|cattle|dairy|cow|buffalo|milk|livestock|pashu"],[/^(बकरी|bakri)/,"goat|sheep"],[/^(मछली|मत्स्य|machhli)/,"fish"],[/^(मुर्गी|murgi)/,"poultry"],[/^(इलाज|बीमारी|अस्पताल|दवा|ilaaj|ilaj)/,"medical|health|treatment|hospital|arogya"],[/^(विकलांग|बिकलांग|विक्लांग|दिव्यांग|दिव्यंग|अपंग|अपाहिज|लंगड़|लूला|लाचार|अंधा$|अंधे|अंधी|अंधो|नेत्रहीन|दृष्टिहीन|बहर[ाे]|बहरी|बहरों|गूंग|मूक|बधिर|हैंडी?कै?प|viklang|viklaang|divyang|apang|apahij|handica|disab|andh[ae]$|behr[ae]|langd|goong)/,"disab|divyang|handicap|विकलांग|दिव्यांग"],[/^(विधवा|बेवा|vidhwa|vidhva)/,"widow|vidhva|destitute wom"],[/^(बेटी|बेटिय|बिटिया|बच्ची|कन्या|लड़की|लड़किय|beti|ladki)/,"girl|kanya|daughter|balika|ladli|beti"],[/^(बुज़ुर्ग|वृद्ध|बूढ़|बुढ़|बुड्ढ|सीनियर|buzurg|bujurg|budh[ae]$|budhape|boodh)/,"old age|senior citizen|elderly|vridh"],[/^(मज़दूर|मजदूर|श्रमिक|mazdoor|majdoor)/,"labour|labor|worker|shramik"],[/^(महिला|औरत|स्त्री|mahila|aurat)/,"wom[ae]n|mahila"],[/^(कर्ज़|कर्ज|लोन|ऋण|karz|karj)/,"loan|credit"],[/^(बीमा|bima)/,"insurance|bima"],[/^(बिजली|bijli)/,"electric|solar|power"],[/^(सोलर|पंप|सिंचाई|sinchai)/,"solar|pump|irrigat|tube ?well"],[/^(ट्रैक्टर|मशीन|औज़ार)/,"tractor|machin|equipment|implement"],[/^(मौत|मृत्यु|अंतिम)/,"death|funeral|antyesti|ex-?gratia"],[/^(गर्भ|प्रसव|जच्चा)/,"pregnan|maternity|matru|delivery"],[/^(साइकिल|साईकिल|cycle)/,"cycle"],[/^(बेरोज़गार|berozgar|berojgar)/,"unemploy|berojgar|berozgar|rozgar|बेरोज"],[/^(गरीब|बीपीएल|garib|gareeb|bpl)/,"\\bpoor|\\bbpl\\b|below poverty|गरीब"],[/^(छात्र|विद्यार्थी|student|chhatr)/,"student|scholar|छात्र"],[/^(दुकान|धंधा|कारोबार|व्यापार|बिज़नेस|dukan|dukaan|business)/,"shop|business|entrepreneur|enterprise|दुकान"],[/^(दलित|एससी|dalit)/,"scheduled caste|अनुसूचित जाति"],[/^(रोज़गार|रोजगार|नौकरी|rozgar|rojgar|naukri)/,"employ|rozgar|rojgar|job"],[/^(राशन|अनाज)/,"ration|food|grain"],[/^(शौचालय)/,"toilet|sanita|shauchalaya"],[/^(कारीगर|बुनकर)/,"artisan|weaver|craft|handloom"],[/^(अनाथ)/,"orphan"],[/^(खेल)/,"sport"]].map(([a,b])=>[RegExp(soft(a.source)),b]);
+// बोलचाल में पूछी जाने वाली बड़ी योजनाएँ: ये सबसे ऊपर आती हैं, चाहे असली नाम कुछ और हो
+const POPULAR=[["आयुष्मान|आरोग्य|गोल्डन कार्ड|इलाज|ayushman|golden card","ab-pmjay"],["उज्ज्वला|उज्जवला|गैस|सिलेंडर|सिलिंडर|ujjwala|ujjawala|gas |cylinder|silindar","pmuy2 pmuy"],["किसान सम्मान|पीएम किसान|प्रधानमंत्री किसान|^किसान|सम्मान निधि|kisan samman|pm kisan|^kisan","pm-kisan kcc pmfby"],["किसान क्रेडिट|केसीसी|kisan credit|kcc","kcc"],["फसल बीमा|fasal bima","pmfby"],["आवास|घर बन|मकान|पक्का घर|^घर|awas yoj|awaas|ghar ban|makan","pmay-g pmay-u"],["विश्वकर्मा|सिलाई|vishwakarma|vishvakarma|silai","pmv"],["मुद्रा|mudra","pmmy"],["जन ?धन|jan ?dhan","pmjdy"],["सूर्य ?घर|सोलर|मुफ्त बिजली|बिजली|surya ?ghar|solar|bijli|bijlee","pmsgmb"],["अटल पेंशन|atal pension","apy"],["मातृ वंदना|मातृत्व|गर्भवती|matru vandana|garbhvati","pmmvy jsy1 jssk"],["जननी|janani","jsy1 jssk"],["जीवन ज्योति|jeevan jyoti","pmjjby"],["सुरक्षा बीमा|suraksha bima","pmsby"],["स्वनिधि|रेहड़ी|ठेला|ठेले|svanidhi|swanidhi","pm-svanidhi"],["मनरेगा|नरेगा|जॉब कार्ड|nrega|job card","mgnrega"],["राशन|अनाज|अन्न|ration|rashan","pm-gkay"],["शौचालय|स्वच्छ भारत|shauchalay|sauchalay|toilet","sbm-g-ii sbm-g-i"],["श्रम योगी|मानधन|shram yogi|maandhan","pm-sym pmkmdy"],["वृद्धावस्था|बुढ़ापा|वृद्ध पेंशन|बुजुर्ग|vridha","nsap-ignoaps"],["टीबी|क्षय|निक्षय|nikshay","nikshay"]].map(([a,b])=>[RegExp(soft(a),"i"),b.split(" ")]);
+const popular=q=>[...new Set(POPULAR.flatMap(([r,s])=>r.test(soft(q.trim()))?s:[]))];
+// हिंदी में बोला नाम अंग्रेज़ी में लिखे नाम से मिलाना: "आयुष्मान" और "Ayushman"
+const nameFold={};
+const heard=(name,w)=>{const f=fold(w);return f.length>3&&(nameFold[name]??=name.split(/[^\p{L}\p{M}\p{N}]+/u).map(fold).filter(x=>x.length>3)).some(n=>n===f||f.length>4&&loose(n)===loose(f)&&loose(f).length>2||f.length>5&&n.length>5&&near1(n,f))};
+let spokenPins=["",[]];
 function terms(q){return q.trim().toLowerCase().split(/\s+/).filter(Boolean).map(w=>{const m=topic(w);const own=w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");return new RegExp(m?m[1]+"|"+own:own,"i")})}
 
 // भाव आने तक हेडर में बैलगाड़ी चलती है (scene.js; न हो तो कुछ नहीं)
@@ -346,6 +353,7 @@ async function search(){
  // एक फ़ाइल न खुले तो भी दूसरी की योजनाएँ दिखती हैं
  await Promise.allSettled(need.map(load));
  if(!need.some(k=>DATA[k])){if(me===run){hits=[];$("count").textContent=t("fail")}return}
+ if(isHi()&&need.includes("Central"))await(wait["hi Central"]??=script("lang/yojana-central.js",()=>true)).catch(()=>{delete wait["hi Central"]});
  if(isHi()&&HINDISTATES.includes(st)&&!wait["hi "+st]){
   const f=st.toLowerCase().replace(/[^a-z]+/g,"-")+".js";
   // बोलचाल वाला रूप (bol-) न मिले तो भी सूची चलती है
@@ -353,12 +361,12 @@ async function search(){
  }
  await (isHi()&&wait["hi "+st]||Promise.resolve()).catch(()=>{delete wait["hi "+st]});
  if(me!==run)return;
- const q=terms($("q").value),c=$("cat").value,w=$("who").value;
+ const typed=$("q").value,said=typed.trim().split(/\s+/),q=terms(typed),c=$("cat").value,w=$("who").value,pins=[...popular(typed),...(spokenPins[0]===typed?spokenPins[1]:[])];
  hits=[];
  for(const k of need)for(const s of DATA[k]||[]){
   if(c&&!s.c.includes(c)||w&&!WHO[w](s))continue;
   let score=0;
-  if(q.length){const x=hindiScheme(s)||["","",""],name=s.n+" "+x[0],all=name+" "+s.b+" "+s.e+" "+x[1]+" "+x[2];if(!q.every(r=>r.test(all)))continue;score=q.filter(r=>r.test(name)).length}
+  if(q.length){const x=hindiScheme(s)||["","",""],name=s.n+" "+x[0],all=name+" "+s.b+" "+s.e+" "+x[1]+" "+(x[2]||""),pin=k==="Central"?pins.indexOf(s.s):-1,inName=q.map((r,i)=>r.test(name)||heard(name,said[i]));if(pin<0&&!q.every((r,i)=>inName[i]||r.test(all)))continue;score=inName.filter(Boolean).length+(pin<0?0:100-pin)}
   hits.push({s,central:k==="Central",score});
  }
  hits.sort((a,b)=>b.score-a.score||a.central-b.central);
@@ -369,8 +377,9 @@ async function search(){
 const MS=["hi","or","as","bn","gu","kn","ml","mr","pa","ta","te","ur"];
 function more(){
  const code=$("lang").value,base="https://www.myscheme.gov.in/"+(MS.includes(code)?code+"/":"")+"schemes/";
+ const engText=x=>{const e=el("p",x,"en");e.lang="en";e.dir="ltr";return e};
  for(const {s,central} of hits.slice(shown,shown+20)){
-  const hin=hindiScheme(s),[name,ben,eli,doc]=hin||[s.n,s.b,s.e,s.d];
+  const hin=hindiScheme(s),brief=hin&&hin.length<3,[name,ben,eli,doc]=hin?brief?[...hin,s.e,s.d]:hin:[s.n,s.b,s.e,s.d];
   const c=el("div","","card"),h=el("h3",name),d=el("details"),r=el("div","","row"),i=CATS.indexOf(s.c[0]);
   const eng=e=>{if(!hin){e.lang="en";e.dir="ltr"}return e},body=hin?"txt":"en";
   c.append(el("span",central?t("center"):stateName($("state").value),"tag"));
@@ -378,7 +387,7 @@ function more(){
   c.append(eng(h));
   if(ben)c.append(eng(el("p",ben.replace(/\n/g," "),body+" short")));
   d.append(el("summary",t("open")));
-  for(const [k,x] of [["b",ben],["e",eli],["d",doc]])d.append(el("h4",t(k)),x?eng(el("p",x,body)):el("p",t("seesite")));
+  for(const [k,x] of [["b",ben],["e",eli],["d",doc]])d.append(el("h4",t(k)),x?brief&&k!=="b"?engText(x):eng(el("p",x,body)):el("p",t("seesite")));if(brief&&s.b)d.append(el("h4","English"),engText(s.b));
   if(hin){const b=el("button",t("listen"));b.type="button";b.onclick=()=>say(bolScheme(s.s,hin));r.append(b)}
   r.append(site(base+encodeURIComponent(s.s)));
   c.append(d,r);$("list").append(c);
@@ -742,9 +751,9 @@ async function planAnswer(u,speak,text){
  // जगह का नाम (जैसे "शामली") understand() पहचान चुका है, उसे योजनाओं में नहीं खोजते
  const rest=new Set(u.rest),words=planWords(text).filter(w=>!u.spots.length||rest.has(w)||topic(w)),known=words.filter(topic);
  // पहले सारे शब्द साथ, फिर पहचाने हुए विषय; नाम में मिलने वाली योजना को पहले मानते हैं
- const tries=[words,known,...known.map(w=>[w])].filter((q,i)=>q.length||!i);let best=null;
- for(const q of tries){$("q").value=q.join(" ");await show("all");if(hits.length&&(!q.length||hits[0].score)){best=q;break}if(hits.length&&!best)best=q}
- if(best&&$("q").value!==best.join(" ")){$("q").value=best.join(" ");await search()}
+ const pins=popular(text),tries=[words,known,...known.map(w=>[w]),...words.filter(w=>!topic(w)&&w.length>2).map(w=>[w])].filter((q,i)=>q.length||!i);let best=null;
+ for(const q of tries){$("q").value=q.join(" ");spokenPins=[$("q").value,pins];await show("all");if(hits.length&&(!q.length||hits[0].score)){best=q;break}if(hits.length&&!best)best=q}
+ if(best&&$("q").value!==best.join(" ")){$("q").value=best.join(" ");spokenPins=[$("q").value,pins];await search()}
  $("micmsg").textContent=t("micnote");
  const head=[stateName($("state").value),(best||words).join(" ")].filter(Boolean).join(" · ");
  if(!hits.length){answer(head,[$("count").textContent],speak);return}
@@ -781,11 +790,11 @@ async function ask(text,speak){
  if(Object.keys(o).length&&!u.price&&(self||mine&&!plan)&&!(plan&&!(o.age&&o.sex&&o.income)&&u.rest.some(w=>/disab/.test((topic(w)||[])[1]))))return selfAnswer(o,speak);
  if(PLAN.test(text)&&!HELP.test(text)&&!u.rest.length&&!u.crops.length&&/(^|\s)(मेरी|मुझे|meri|mujhe|my)(\s|$)/i.test(text))return selfAnswer({},speak);
  // "शामली में विकलांग के लिए मदद": विषय योजना का है और भाव नहीं पूछा, तो मंडी नहीं, योजनाएँ
- const isTopic=u.rest.some(topic);
+ const isTopic=u.rest.some(topic)||popular(text).length>0;
  const tag=u.raw.some(w=>/^(भाव|भाउ|रेट|दाम|कीमत|bhav|bhaav|rate|daam|price)$/.test(w));
  if(tag&&!PLAN.test(text)||!plan&&!(isTopic&&!u.price)&&(u.price||u.crops.length||u.spots.length))return priceAnswer(u,speak);
  if(!plan&&u.state&&!u.rest.length){toState(u.state);const tab=document.querySelector("nav [aria-pressed=true]").dataset.tab;await show(tab);answer(stateName(u.state),[tab==="mandi"?$("mmsg").textContent:tab==="all"?$("count").textContent:t("tell")+": "+Object.keys(FIELD).map(k=>t(FIELD[k])).join(", ")],speak);return}
- if(plan||isTopic||!$("all").hidden)return planAnswer(u,speak,text);
+ if(plan||isTopic||!$("all").hidden||u.rest.some(w=>w.length>3))return planAnswer(u,speak,text);
  answer("",[t("notgot")],speak);
 }
 // "ऐसे पूछिए": उदाहरण दबाने पर वही सवाल पूछा जाता है
