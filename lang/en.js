@@ -228,4 +228,7 @@ Your district (optional)
 Phone or email if you want a reply (optional)
 Send
 Sent. Thank you!
-Could not send. Check the internet and try again.`);
+Could not send. Check the internet and try again.
+Choose variety
+All varieties
+Other variety`);

@@ -60,6 +60,13 @@ Pull request 7 combined pull requests 5 and 6 and branch `yojana-hindi-voice`.
 - "Listen" first translates the part of the card below the screen (`gsPoora` in `anuvaad.js`).
 - A similar-sounding crop counts only if a price was asked or it is the only word. If all words are in a scheme's name (`named` in `app.js`), the answer is the scheme.
 
+### Crop varieties in mandi prices
+
+- Choosing a crop lists its varieties under each mandi with low, high, usual price and date (`kindItem`, `byMarket`). "किस्म चुनें" (`#vari`) appears above the prices only when the crop has more than one variety there. A spoken or typed variety ("शरबती गेहूँ") selects it (`askedKind`).
+- Variety names come from `kind` and `kindName`: whole names, then single words, both at the end of `lang/places.js`. A new unknown word is spelled by sound. In other languages, names like Lokwan only change script; words like "Red" are translated by the Google widget and stay English offline.
+- In `answer()`, text between `PART` marks becomes its own element, so the widget translates only that and leaves mandi names alone.
+- The "किस्म चुनें", "सभी किस्में" and "अन्य किस्म" labels in 13 languages and the Hindi variety names were not checked by native speakers.
+
 ### Help and feedback
 
 - The "मदद और सुझाव" card asks its questions in the chosen language and posts to the owner's Google Form (`MADAD`, `PARTS` in `app.js`). The form mails the owner about new answers. The owner's address is not in the app and must stay out.

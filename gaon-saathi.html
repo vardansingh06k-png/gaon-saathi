@@ -130,7 +130,7 @@ html:not(.translated-ltr):not(.translated-rtl) .iftr,html.translated-ltr .ifraw,
 .item .amt{text-align:right;flex:none}
 .pic{flex:none;align-self:center;display:grid;place-items:center;width:46px;height:46px;font:27px/1 "Segoe UI Emoji","Noto Color Emoji",sans-serif;border-radius:13px;background:var(--tile);box-shadow:0 2px 0 var(--shine) inset,0 -3px 5px #0b2a1c29 inset,0 4px 0 var(--rim),0 9px 12px -4px #0b2a1c59;text-shadow:0 3px 3px #0004}
 .item .pic+span{flex:1;min-width:0}@media (max-width:480px){.item{gap:10px}.pic{width:40px;height:40px;font-size:24px;border-radius:11px}}
-h3 .pic{display:inline-grid;margin-right:12px;vertical-align:middle}
+h3 .pic,h4 .pic{display:inline-grid;margin-right:12px;vertical-align:middle}
 .askrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .askrow input{flex:1 1 220px;margin:0;width:auto;min-width:0}
 .askrow button{flex:1 1 110px;display:flex;align-items:center;justify-content:center;gap:8px}
@@ -251,6 +251,8 @@ html:lang(hi) .nothi,html:not(:lang(hi)) .inhi{display:none}
 
 <section id="mandi" hidden>
 <h2 data-t="t3"></h2>
+<!-- किस्म: फ़सल चुनने पर, भाव के ठीक ऊपर (app.js: showMandi) -->
+<div id="varibox" hidden><label for="vari" data-t="vari"></label><select id="vari"></select></div>
 <p id="mmsg" role="status" style="font-weight:600;margin:18px 0 0"></p>
 
 <div id="mlist"></div>
