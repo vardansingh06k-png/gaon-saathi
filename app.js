@@ -777,7 +777,7 @@ async function names(){
 
 const set=s=>new Set(s.normalize("NFC").split(/\s+/));
 const STOP=set("किस्म किस्में किस्मों वैरायटी variety varieties kism का की के को में से पर है हैं हो था क्या कितना कितने कितनी बता बताओ बताइए बताएं बतादो दो दे दीजिए दिखाओ दिखाइए दिखा निकालो निकाल मुझे मुझको मेरा मेरे मेरी हम हमारे हमें आज कल अभी जो तो भी और या ये यह वो वह कौन कौनसी सी सा कहाँ कहां चाहिए लिए बारे वाला वाली वाले सब सबसे सारी सारे सभी चल रहा रही करो कर मिलेगी मिलेगा मिलती कृपया ज़रा जरा जिला ज़िला जिले ज़िले राज्य ka ki ke ko mein me mai se par hai hain ho kya kitna kitne kitni bata batao bataiye do de dijiye dikhao dikha nikalo mujhe mera mere meri aaj kal abhi jo toh to bhi aur ya ye yeh wo woh kaun kaunsi konsi si chahiye liye bare wala wali wale sab sabse sari sare sabhi chal raha rahi karo kar milegi milega zila jila district state rajya the of in for is what tell show please today a an and my i ஆகும் என்ன எவ்வளவு ఎంత ఏమిటి ఎలా ಎಷ್ಟು ಏನು എത്ര എന്ത് কত কি আজকের কতো કેટલો કેટલા શું છે ਕੀ ਕਿੰਨਾ ਦਾ ਦੀ ਦੇ ਵਿੱਚ ਹੈ काय किती आहे चा ची चे कति हो छ کا کی کے میں ہے کیا کتنا");
-const PRICE=set("भाव भावों भाउ रेट दाम कीमत क़ीमत मूल्य दर मंडी मण्डी मंडियों मंडियाँ बाज़ार बाजार बाजारभाव किंमत bhav bhaav bhao bhaw bhau rate rates daam dam price prices kimat keemat qeemat mandi mandiyon market markets bazar bazaar दर");
+const PRICE=set("प्राइस प्राइज प्राइज़ prize prise भाव भावों भाउ रेट दाम कीमत क़ीमत मूल्य दर मंडी मण्डी मंडियों मंडियाँ बाज़ार बाजार बाजारभाव किंमत bhav bhaav bhao bhaw bhau rate rates daam dam price prices kimat keemat qeemat mandi mandiyon market markets bazar bazaar दर");
 const PRICE2=/^(দাম|দর|মূল্য|বাজার|বজাৰ|ভাব|ભાવ|બજાર|ਭਾਅ|ਭਾਵ|ਮੰਡੀ|ਰੇਟ|விலை|சந்தை|ధర|మార్కెట్|ಬೆಲೆ|ದರ|ಮಾರುಕಟ್ಟೆ|വില|ചന്ത|ଦର|ଦାମ|ବଜାର|بھاؤ|بھاو|دام|قیمت|منڈی|ریٹ)/;
 const PLAN=RegExp("योजना|yojana|yojna|yojnaa|scheme|स्कीम|পরিকল্পনা|প্রকল্প|আঁচনি|યોજના|ಯೋಜನೆ|പദ്ധതി|ଯୋଜନା|ਯੋਜਨਾ|ਸਕੀਮ|திட்ட|పథక|اسکیم|یوجنا".normalize("NFC"),"i");
 const HELP=RegExp("पालन|(^|\\s)palan|पेंशन|पेन्शन|pension|छात्रवृत्ति|वज़ीफ़ा|वजीफा|scholarship|लोन|loan|कर्ज|karz|karj|ऋण|सब्सिडी|subsidy|अनुदान|बीमा|bima|insurance|राशन|ration|आवास|awas|शौचालय|toilet|शादी|shaadi|shadi|विवाह|इलाज|ilaj|पेंशन|সাহায্য|পেনশন|পেন্সন|પેન્શન|ಪಿಂಚಣಿ|പെൻഷൻ|ପେନସନ|ਪੈਨਸ਼ਨ|ஓய்வூதிய|పెన్షన్|پنشن".normalize("NFC"),"i");
@@ -788,7 +788,7 @@ const digits=s=>s.replace(/[०-९০-৯੦-੯૦-૯୦-୯௦-௯౦-౯೦
 
 // वाक्य से राज्य, जगह और फ़सल निकालना
 // मराठी और नेपाली में "का" शब्द से जुड़ा रहता है: "कांद्याचा", "गहुँको"
-const bareWord=(w,b)=>{const x=/^(mr|ne)$/.test($("lang").value)&&!b.crops.has(fold(w))&&w.match(/^(.{2,}?)(चा|ची|चे|च्या|को)$/);return x?x[1]:w};
+const bareWord=(w,b)=>{const x=/^(mr|ne)$/.test($("lang").value)&&!b.crops.has(fold(w))&&w.match(/^(.{2,}?)(चा|ची|चे|च्या|को)$/);if(x)return x[1];const y=!b.crops.has(fold(w))&&w.match(/^(.{2,}?)(का|की|के)$/);return y&&b.crops.has(fold(y[1]))?y[1]:w};
 function understand(text,b){
  const raw=digits(text.normalize("NFC")).toLowerCase().split(/[\s,.?!।;:"“”]+/).filter(Boolean);
  const isPrice=w=>PRICE.has(w)||PRICE2.test(w),price=raw.some(isPrice);
@@ -826,6 +826,9 @@ function understand(text,b){
  if(!crops.length)crop1(f=>f.length>3&&[...C].find(([k])=>k.length>3&&stem(k)===stem(f))?.[1]);
  // दक्षिण की भाषाओं में नाम के आगे प्रत्यय जुड़ जाते हैं
  if(!crops.length&&tail)crop1(f=>f.length>4&&[...C].filter(([k])=>k.length>3&&f.startsWith(stem(k))).sort((x,y)=>y[0].length-x[0].length)[0]?.[1]);
+ // भाव पूछा हो तो पहले चुने हुए राज्य का मिलता-जुलता नाम: "श्यामली" या "चामली" यहाँ शामली है, गुजरात की कोई मंडी नहीं
+ const alike=(p,f)=>p.k===(state||$("state").value)&&f.length>4&&p.f.length>4&&near1(p.f.replace(/^c/,"s"),f.replace(/^c/,"s"));
+ if(!spots.length&&price)for(let n=2;n&&!spots.length;n--)pick(n,alike);
  if(!spots.length)for(let n=4;n&&!spots.length;n--)pick(n,close);
  if(!spots.length&&tail)pick(1,(p,f)=>p.l.length>4&&loose(f).startsWith(p.l));
  // मिलता-जुलता नाम तभी फ़सल है जब भाव पूछा हो या बस वही शब्द बोला हो ("लाडली बहना" केला नहीं, "मौसम" मौसमी नहीं)
@@ -891,7 +894,7 @@ function askedKind(u,rows){
  return best.n?best:null;
 }
 async function priceAnswer(u){
- let spots=u.spots;
+ let spots=u.spots;const onMandi=!$("mandi").hidden;
  if(u.state&&spots.some(p=>p.k===u.state))spots=spots.filter(p=>p.k===u.state);
  let ks=[...new Set(spots.map(p=>p.k))];
  if(ks.length>1&&ks.includes($("state").value))ks=[$("state").value];
@@ -901,6 +904,12 @@ async function priceAnswer(u){
  if(u.rest.length&&!MANDI[s])await script("mandi/"+s+".js",()=>MANDI[s]).catch(()=>{});
  const ask=askedKind(u,MANDI[s]||[]);
  if(ask&&!u.crops.length)u={...u,crops:ask.crops};
+ // माइक "गुड़" को "Gudu", "guru" या "गुण" भी सुनता है: उस जगह बिकने वाली एक ही चीज़ का नाम एक अक्षर तक मिले तो वही
+ if((u.price||onMandi)&&p&&!u.crops.length){
+  const here=new Set((MANDI[s]||[]).filter(r=>r[0]===p.d).map(r=>r[2]));
+  for(const w of u.rest){const f=fold(w),c=f.length>2?[...new Set([...book.crops].filter(([x])=>x[0]!=="="&&x.length>2&&near1(x,f)).flatMap(x=>x[1]).filter(x=>here.has(x)))]:[];if(c.length&&new Set(c.map(crop)).size===1){u={...u,crops:c,rest:u.rest.filter(x=>x!==w)};break}}
+ }
+ const lost=(u.price||onMandi)&&!u.crops.length?u.rest.filter(w=>w.length>2&&!/^(the|what|what's|for|per|please|tell|today|today's|show|give|much|how|are|and)$/.test(w)).join(" "):"";
  want={dist:p?p.d:"",crops:u.crops,kind:ask?.kind};
  await show("mandi");
  const all=MANDI[s]||[],where=p?[p.m?market(p.m):place(p.d),stateName(k)].join(", "):stateName(k),names=[...new Set(u.crops.map(crop))].slice(0,3).join(", ")+(ask?" · "+part(ask.kind):"");
@@ -913,7 +922,7 @@ async function priceAnswer(u){
  if(!u.crops.length){
   if(!p){answer(head,[$("mmsg").textContent]);return}
   const ms=[...new Set(at.map(r=>r[1]))];
-  answer(head,ms.length?ms.slice(0,6).map(m=>market(m)+": "+at.filter(r=>r[1]===m).slice(0,5).map(r=>crop(r[2])+" "+perQ(r[6],r[2])+" ("+r[7]+")").join(", ")).concat(qkg()):[t("nomk")],[],ms.slice(0,6).map(m=>bolMarketList(m,at.filter(r=>r[1]===m).slice(0,5))).join(" "));return;
+  answer(head,[lost&&'"'+lost+'": '+t("notgot")].concat(ms.length?ms.slice(0,6).map(m=>market(m)+": "+at.filter(r=>r[1]===m).slice(0,5).map(r=>crop(r[2])+" "+perQ(r[6],r[2])+" ("+r[7]+")").join(", ")).concat(qkg()):[t("nomk")]),[],ms.slice(0,6).map(m=>bolMarketList(m,at.filter(r=>r[1]===m).slice(0,5))).join(" "));return;
  }
  // हर मंडी का सबसे नया भाव
  const last={};for(const r of all)if(same(r)){const id=r[0]+r[1]+crop(r[2]);if(!(last[id]>=day(r[7])))last[id]=day(r[7])}
@@ -993,7 +1002,7 @@ async function ask(text){
  if(tag&&!PLAN.test(text)||!plan&&!(isTopic&&!u.price)&&(u.price||u.crops.length||u.spots.length))return priceAnswer(u);
  if(!plan&&u.state&&!u.rest.length){toState(u.state);const tab=document.querySelector("nav [aria-pressed=true]").dataset.tab;await show(tab);answer(stateName(u.state),[tab==="mandi"?$("mmsg").textContent:tab==="all"?$("count").textContent:t("tell")+": "+Object.keys(FIELD).map(k=>t(FIELD[k])).join(", ")]);return}
  if(plan||isTopic||!$("all").hidden||u.rest.some(w=>w.length>3))return planAnswer(u,text);
- answer("",[t("notgot")]);
+ answer('"'+text+'"',[t("notgot")]);
 }
 // "ऐसे पूछिए": उदाहरण दबाने पर वही सवाल पूछा जाता है
 document.querySelectorAll("#egs button").forEach(b=>b.onclick=()=>ask(b.textContent));
@@ -1002,24 +1011,55 @@ $("askf").onsubmit=e=>{e.preventDefault();ask($("ask").value)};
 // माइक: ब्राउज़र की अपनी आवाज़ पहचान (Chrome, Edge)
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const SPEECH={hi:"hi-IN",en:"en-IN",as:"as-IN",bn:"bn-IN",gu:"gu-IN",kn:"kn-IN",ml:"ml-IN",mr:"mr-IN",ne:"ne-NP",or:"or-IN",pa:"pa-Guru-IN",ta:"ta-IN",te:"te-IN",ur:"ur-IN"};
-let rec=null;
-function listen(code){
- const note=k=>{$("micmsg").textContent=t(k)};
- if(rec){rec.stop();return}
+// iPhone (Safari और वहाँ के Chrome, दोनों WebKit) की तीन दिक्कतें:
+// 1) नतीजा कभी "पक्का" (isFinal) नहीं होता, इसलिए जो सुना गया वही रखते हैं और चुप्पी होते ही पूछ लेते हैं
+// 2) पहली बार के बाद माइक बहरा हो जाता है; माइक से ठीक पहले एक छोटा शब्द बोलने से चलता है (bugs.webkit.org 321436)
+// 3) बीच में stop() या abort() करने से भी बहरा हो जाता है, इसलिए उसे अपने आप ख़त्म होने देते हैं
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1;
+const CHROME=/Chrome|क्रोम/;
+let rec=null,session=null,started=false;
+// कुछ फ़ोन हर नतीजे में पिछला पाठ दोहराते हैं: "शामली", "शामली में गुड़"
+const joined=a=>a.map(x=>x[0].transcript.trim()).filter(Boolean).reduce((o,x)=>x.startsWith(o)?x:o.endsWith(x)?o:o+" "+x,"");
+const pause=ms=>new Promise(ok=>setTimeout(ok,ms));
+function cue(){// "बोलिए"
+ const s=window.speechSynthesis;if(!s||!window.SpeechSynthesisUtterance)return Promise.resolve();
+ const v=s.getVoices().find(x=>x.lang.slice(0,2).toLowerCase()===$("lang").value),u=new SpeechSynthesisUtterance(v?t("hear").split(/[,،]/)[0]:"OK");
+ if(v){u.voice=v;u.lang=v.lang}else u.lang="en-US";
+ uttered=[u];
+ return Promise.race([new Promise(ok=>{u.onend=u.onerror=ok;s.speak(u)}),pause(2500)]);
+}
+async function listen(code){
+ const note=k=>{$("micmsg").textContent=k==="micno"&&IOS?t(k).replace(CHROME,"Safari"):t(k)};
+ if(rec){rec.tap();return}
  if(!SR){note("micno");return}
  hush();
- const r=rec=new SR();let said="",bad="";
- r.lang=code;r.interimResults=true;
- r.onresult=e=>{const a=[...e.results];$("ask").value=a.map(x=>x[0].transcript).join(" ");if(a.every(x=>x.isFinal))said=$("ask").value};
- r.onerror=e=>{bad=e.error};
- r.onend=()=>{
-  rec=null;$("mic").setAttribute("aria-pressed","false");
+ let said="",bad="",done=false,timer;
+ const r=new SR(),me=rec={};
+ r.over=new Promise(ok=>r.shut=ok);
+ const after=(ms,f)=>{clearTimeout(timer);timer=setTimeout(f,ms)};
+ const finish=()=>{
+  if(done)return;done=true;clearTimeout(timer);rec=null;$("mic").setAttribute("aria-pressed","false");
+  // अपने आप ख़त्म न हो तो थोड़ी देर बाद माइक बंद
+  if(session===r)setTimeout(()=>{if(session===r)try{r.abort()}catch{}},4000);
   if(said){ask(said);return}
   if(bad==="language-not-supported"&&code!=="hi-IN"){listen("hi-IN");return}
-  note(/not-allowed/.test(bad)?"micdeny":/network|service|audio-capture|language/.test(bad)?"micno":"micfail");
+  note(bad==="not-allowed"?"micdeny":/network|service|audio-capture|language/.test(bad)?"micno":"micfail");
  };
- $("ans").hidden=true;$("ask").value="";note("hear");$("mic").setAttribute("aria-pressed","true");
- try{r.start()}catch{rec=null;$("mic").setAttribute("aria-pressed","false");note("micno")}
+ const quiet=()=>{if(IOS)finish();else{r.stop();after(1500,finish)}};
+ me.tap=quiet;
+ r.lang=code;r.interimResults=true;
+ r.onresult=e=>{if(done)return;const a=[...e.results];said=joined(a)||said;$("ask").value=said;after(a.every(x=>x.isFinal)?700:IOS?1800:4000,quiet)};
+ r.onerror=e=>{bad=e.error;after(500,finish)};
+ r.onend=()=>{if(session===r)session=null;r.shut();finish()};
+ $("ans").hidden=true;$("ask").value="";$("mic").setAttribute("aria-pressed","true");
+ if(IOS){
+  $("micmsg").textContent=t("loading");
+  if(session){const o=session;await Promise.race([o.over,pause(2500)]);if(session===o)try{o.abort()}catch{}}
+  if(started||uttered.length)await cue();
+  if(done)return;
+ }
+ note("hear");
+ try{session=r;r.start();started=true;after(12000,quiet)}catch{session=null;bad="service";finish()}
 }
 $("mic").onclick=()=>listen(SPEECH[$("lang").value]);
 
