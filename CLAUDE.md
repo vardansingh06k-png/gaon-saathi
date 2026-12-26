@@ -57,6 +57,8 @@ Pull request 7 combined pull requests 5 and 6 and branch `yojana-hindi-voice`.
 - The three main buttons (`nav`) come first in `main`. Tapping one scrolls to its page. District and crop (`#mform`) sit under state and language and show only on the mandi tab.
 - The 3D backdrop (`#hawa`) is CSS only. `scene.js` pauses it (class `soya` on the header) and turns it off on slow phones (`dheema`).
 - Chrome hides closed `<details>` with `content-visibility` and then keeps telling the Translate widget that the opened text is not visible, so it stayed English. The CSS hides it with `display` instead: keep that rule.
+- The app title has its own coloured row (`#naam`) above the picture.
+- The app never speaks by itself: only "Listen" starts speech, and a new question stops it (the user asked for this). Do not bring back automatic reading after a mic question.
 - "Listen" first translates the part of the card below the screen (`gsPoora` in `anuvaad.js`).
 - A similar-sounding crop counts only if a price was asked or it is the only word. If all words are in a scheme's name (`named` in `app.js`), the answer is the scheme.
 
@@ -81,7 +83,6 @@ Pull request 7 combined pull requests 5 and 6 and branch `yojana-hindi-voice`.
 
 ## Known issues
 
-- Pull requests show a failed Cloudflare build. The cause is only in the Cloudflare log, which has not been read.
 - `lang/bol-uttar-pradesh.js`, entry `nfbsup`: Graphify reports an income limit of 56,450 rupees where other entries say 56,460. Check the official figure.
 - The visit counter calls an outside service (Abacus), which can see visitors' IP addresses.
 - Phones that opened an old address keep a saved copy of the app there (`sw.js`), which opens until its site data is cleared in the browser.
