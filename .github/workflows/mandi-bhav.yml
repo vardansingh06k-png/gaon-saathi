@@ -8,7 +8,6 @@ on:
 
 permissions:
   contents: write
-  pages: write
 
 concurrency:
   group: mandi-bhav
@@ -33,8 +32,6 @@ jobs:
           exit $code
 
       - name: Naye bhav save karna
-        env:
-          GH_TOKEN: ${{ github.token }}
         shell: powershell
         run: |
           git config user.name 'github-actions[bot]'
@@ -45,6 +42,4 @@ jobs:
           git commit -q -m 'Mandi bhav update'
           git push
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          # bot ke commit se Pages apne-aap nahi banta, isliye yahan maangte hain
-          Invoke-RestMethod -Method Post -Uri "https://api.github.com/repos/$env:GITHUB_REPOSITORY/pages/builds" -Headers @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/vnd.github+json' } | Out-Null
           exit $LASTEXITCODE

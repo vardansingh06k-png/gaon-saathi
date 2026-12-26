@@ -1,6 +1,6 @@
 # Gaon Saathi: context and working rules
 
-A village help app: government schemes and mandi prices, with voice. Plain HTML and JavaScript, no libraries or build step. It must also work from `file://`, offline and on old phones. Live at https://vardansingh06k-png.github.io/gaon-saathi/ (GitHub Pages, `main`, root folder).
+A village help app: government schemes and mandi prices, with voice. Plain HTML and JavaScript, no libraries or build step. It must also work from `file://`, offline and on old phones. Live at https://gaon-saathi.gaonsaathi.workers.dev/ (Cloudflare, built from `main`). The owner does not want their name in links and asked for the old github.io address (GitHub Pages) to be turned off: never put it back in the app.
 
 ## How the user wants the work done
 
@@ -74,7 +74,7 @@ Pull request 7 combined pull requests 5 and 6 and branch `yojana-hindi-voice`.
 
 ## Known issues
 
-- Pull requests show a failed Cloudflare build. The cause is only in the Cloudflare log, which has not been read. GitHub Pages is not affected.
+- Pull requests show a failed Cloudflare build. The cause is only in the Cloudflare log, which has not been read.
 - `lang/bol-uttar-pradesh.js`, entry `nfbsup`: Graphify reports an income limit of 56,450 rupees where other entries say 56,460. Check the official figure.
 - The visit counter calls an outside service (Abacus), which can see visitors' IP addresses.
-- The step in `mandi-bhav.yml` that rebuilds Pages after the daily price update has not run yet.
+- Phones that opened an old address keep a saved copy of the app there (`sw.js`), which opens until its site data is cleared in the browser.

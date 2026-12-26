@@ -2,7 +2,7 @@
 
 गाँव के लोगों के लिए एक सादा वेब ऐप: सरकारी योजनाएँ और मंडी भाव, हिंदी और आवाज़ के साथ।
 
-**ऐप खोलें:** https://vardansingh06k-png.github.io/gaon-saathi/
+**ऐप खोलें:** https://gaon-saathi.gaonsaathi.workers.dev/
 
 ## क्या-क्या है
 
