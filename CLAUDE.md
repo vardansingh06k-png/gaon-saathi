@@ -52,6 +52,11 @@ Pull request 7 combined pull requests 5 and 6 and branch `yojana-hindi-voice`.
 - The Google widget loads only if visible text is English (`needed()`), so plain Hindi use does not call Google.
 - The footer "ऐप के बारे में" states what is sent where, and the data sources.
 
+### Help and feedback
+
+- The "मदद और सुझाव" card asks its questions in the chosen language and posts to the owner's Google Form (`MADAD`, `PARTS` in `app.js`). The form mails the owner about new answers. The owner's address is not in the app and must stay out.
+- The post cannot tell whether Google accepted the answer. If the form's questions or options change, change the entry numbers and `PARTS` too, or answers are lost silently.
+
 ## Next steps
 
 1. Check "Listen" on a real phone in each language (many phones lack some voices).
