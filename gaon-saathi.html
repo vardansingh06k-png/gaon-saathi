@@ -212,6 +212,17 @@ html:lang(hi) .nothi,html:not(:lang(hi)) .inhi{display:none}
 <div id="egs" lang="hi" hidden><p class="small"><strong>ऐसे पूछिए:</strong> राज्य का नाम, किसके लिए, और "योजना" बोलिए। भाव के लिए जगह और फ़सल का नाम बोलिए।</p>
 <div class="row"><button type="button">उत्तर प्रदेश में विकलांग के लिए योजना</button><button type="button">बेटी की शादी के लिए योजना</button><button type="button">विधवा पेंशन</button><button type="button">शामली में गुड़ का भाव</button></div></div>
 </form>
+<!-- खोजने के खाने सवाल के ठीक नीचे, जवाब और नतीजे इनके बाद (app.js: show) -->
+<div id="sform" hidden>
+<label for="q" data-t="search"></label><input id="q" type="search" placeholder="पेंशन, pension, shaadi" autocomplete="off">
+<div class="two">
+<div><label for="cat" data-t="about"></label><select id="cat"></select></div>
+<div><label for="who" data-t="forwhom"></label><select id="who"></select></div>
+</div>
+<label for="lvl" data-t="whose"></label><select id="lvl"><option value="" data-t="both"></option><option value="state" data-t="onlyst"></option><option value="central" data-t="onlyc"></option></select>
+</div>
+<!-- किस्म: फ़सल चुनने पर (app.js: showMandi) -->
+<div id="varibox" hidden><label for="vari" data-t="vari"></label><select id="vari"></select></div>
 <div id="ans" class="card" aria-live="polite" tabindex="-1" hidden></div>
 <p id="voice" class="note" role="status" hidden></p>
 
@@ -240,12 +251,6 @@ html:lang(hi) .nothi,html:not(:lang(hi)) .inhi{display:none}
 <section id="all" hidden>
 <h2 data-t="t2"></h2>
 <p class="hint" data-t="enhint"></p>
-<label for="q" data-t="search"></label><input id="q" type="search" placeholder="पेंशन, pension, shaadi" autocomplete="off">
-<div class="two">
-<div><label for="cat" data-t="about"></label><select id="cat"></select></div>
-<div><label for="who" data-t="forwhom"></label><select id="who"></select></div>
-</div>
-<label for="lvl" data-t="whose"></label><select id="lvl"><option value="" data-t="both"></option><option value="state" data-t="onlyst"></option><option value="central" data-t="onlyc"></option></select>
 <p id="count" role="status" style="font-weight:600;margin:18px 0 0"></p>
 <div id="list"></div>
 <button type="button" class="go alt" id="more" hidden data-t="more"></button>
@@ -254,8 +259,6 @@ html:lang(hi) .nothi,html:not(:lang(hi)) .inhi{display:none}
 
 <section id="mandi" hidden>
 <h2 data-t="t3"></h2>
-<!-- किस्म: फ़सल चुनने पर, भाव के ठीक ऊपर (app.js: showMandi) -->
-<div id="varibox" hidden><label for="vari" data-t="vari"></label><select id="vari"></select></div>
 <p id="mmsg" role="status" style="font-weight:600;margin:18px 0 0"></p>
 
 <div id="mlist"></div>

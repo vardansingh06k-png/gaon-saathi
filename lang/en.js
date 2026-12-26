@@ -231,4 +231,5 @@ Sent. Thank you!
 Could not send. Check the internet and try again.
 Choose variety
 All varieties
-Other variety`);
+Other variety
+Stop listening`);
