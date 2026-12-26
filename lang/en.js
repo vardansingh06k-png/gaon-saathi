@@ -207,4 +207,6 @@ Green
 Blue
 Orange
 Pink
-Dark`);
+Dark
+Total visits
+Today`);

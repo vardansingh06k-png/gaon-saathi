@@ -21,6 +21,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\serve.ps1
 
 फिर `http://localhost:8765` खोलें।
 
+## पब्लिक लिंक
+
+https://vardansingh06k-png.github.io/gaon-saathi/
+
+`.github/workflows/pages.yml` main में हर बदलाव पर और रोज़ भाव आने के बाद साइट अपने-आप अपडेट करता है। साइट पर सिर्फ़ ऐप की फ़ाइलें जाती हैं।
+
+सबसे नीचे कुल और आज की विज़िट दिखती हैं। गिनती [Abacus](https://v2.jasoncameron.dev/abacus) नाम की मुफ़्त सेवा रखती है; ऐप उसे नाम, जगह या जवाब नहीं भेजता। गिनती अंदाज़े के लिए है, कोई चाहे तो इसे बढ़ा सकता है।
+
 ## भाव कैसे अपडेट होते हैं
 
 GitHub Actions (`.github/workflows/mandi-bhav.yml`) रोज़ रात 12 बजे (भारत समय) `update-mandi.ps1` चलाता है। भाव data.gov.in से आते हैं। इसके लिए repo के Secrets में `DATA_GOV_API_KEY` चाहिए।
