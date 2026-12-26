@@ -7,7 +7,7 @@ function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textCont
 const KEYS=`app sub state lang t1 t2 t3 h1 priv choose yes no age sex f m o income i1 i2 i3 i4 widow dis d0 d1 d2 d3 land l1 l2 preg gas toilet craft house girl work go found nomatch ok may papers listen site seeall novoice enhint search about all forwhom whose both onlyst onlyc more none loading fail center open b e d seesite credit m1 m2 foot
 c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 c13 c14 c15 women old_ dis_ sc lab
 photo aadhaar agep inc bank_ death discert bpl landp leasep jobc sow birth affi mcp ration family mobile
-vay.n vay.g old.n wid.n dis.n up.g wid.w1 dis.w1 old.g wid.g dis.g topup old.w wid.w dis.w kis.n kis.g kis.w awas.n awas.g awas.w kanya.n kanya.g kanya.w job.n job.g job.h kcc.n kcc.g kcc.w fas.n fas.g fas.w mat.n mat.g mat.h mat.w ujj.n ujj.g ujj.h ujj.w rat.n rat.g rat.h rat.w toi.n toi.g toi.w vis.n vis.g vis.w sym.n sym.g sym.w apy.n apy.g apy.w sur.n sur.g jee.n jee.g bank gp csc help mdist alld mcrop allc usual range perq asof msrc nomk nocr map ask askeg speak askgo hear micnote micno micdeny micfail noprice others which tell notgot items perkg unitno theme th1 th2 th3 th4 th5 visits today apply howap offl formpg noap aboutapp privnote source madad madadt madadb fbq fbpart fbother fbdist fbphone fbsend fbok fbfail`.split(/\s+/);
+vay.n vay.g old.n wid.n dis.n up.g wid.w1 dis.w1 old.g wid.g dis.g topup old.w wid.w dis.w kis.n kis.g kis.w awas.n awas.g awas.w kanya.n kanya.g kanya.w job.n job.g job.h kcc.n kcc.g kcc.w fas.n fas.g fas.w mat.n mat.g mat.h mat.w ujj.n ujj.g ujj.h ujj.w rat.n rat.g rat.h rat.w toi.n toi.g toi.w vis.n vis.g vis.w sym.n sym.g sym.w apy.n apy.g apy.w sur.n sur.g jee.n jee.g bank gp csc help mdist alld mcrop allc usual range perq asof msrc nomk nocr map ask askeg speak askgo hear micnote micno micdeny micfail noprice others which tell notgot items perkg unitno theme th1 th2 th3 th4 th5 visits today apply howap offl formpg noap aboutapp privnote source madad madadt madadb fbq fbpart fbother fbdist fbphone fbsend fbok fbfail vari allv kother`.split(/\s+/);
 const LANGS={hi:"हिन्दी",en:"English",as:"অসমীয়া",bn:"বাংলা",gu:"ગુજરાતી",kn:"ಕನ್ನಡ",ml:"മലയാളം",mr:"मराठी",ne:"नेपाली",or:"ଓଡ଼ିଆ",pa:"ਪੰਜਾਬੀ",ta:"தமிழ்",te:"తెలుగు",ur:"اردو"};
 const TEXT={};
 window.GS_LANG=(code,text)=>{const a=text.trim().split("\n");if(a.length!==KEYS.length)throw Error(code+": "+a.length+" lines, expected "+KEYS.length);TEXT[code]=Object.fromEntries(KEYS.map((k,i)=>[k,a[i].trim()]))};
@@ -241,7 +241,10 @@ GS_LANG("hi",`गाँव साथी
 जवाब चाहिए तो फ़ोन या ईमेल (चाहें तो)
 भेजें
 भेज दिया। धन्यवाद!
-नहीं भेज पाए। इंटरनेट देखकर दोबारा भेजें।`);
+नहीं भेज पाए। इंटरनेट देखकर दोबारा भेजें।
+किस्म चुनें
+सभी किस्में
+अन्य किस्म`);
 let L=TEXT.hi;
 const t=k=>L[k]??TEXT.hi[k];
 
@@ -478,8 +481,8 @@ window.GS_MANDI=(k,x)=>{MARKETS[k]=x.m||[];MANDI[k]=(x.r||[]).map(([m,c,v,lo,hi,
 window.GS_CROPS=text=>text.trim().split("\n").forEach(l=>{const [names,...tr]=l.split("|");names.split(";").forEach(n=>CROPS[n]=tr)});
 const CROPLANG=["hi","as","bn","gu","kn","ml","mr","ne","or","pa","ta","te","ur"];
 const crop=n=>{const x=(CROPS[n]||[])[CROPLANG.indexOf($("lang").value)];return x||($("lang").value==="en"?n:(x=>window.gsWord?.(x)||x)(n.replace(/(\S)\(/g,"$1 (")))};
-const PLACES={},KINDS={},HINAME={};
-window.GS_PLACES=(p,k)=>[[p,PLACES],[k,KINDS]].forEach(([text,to])=>text.trim().split("\n").forEach(l=>{const i=l.lastIndexOf("=");to[l.slice(0,i)]=l.slice(i+1)}));
+const PLACES={},KINDS={},KINDWORDS={},HINAME={};
+window.GS_PLACES=(p,k,w)=>[[p,PLACES],[k,KINDS],[w,KINDWORDS]].forEach(([text,to])=>text.trim().split("\n").forEach(l=>{const i=l.lastIndexOf("=");to[l.slice(0,i)]=l.slice(i+1)}));
 // मंडी का नाम वैसा ही जैसा सरकारी डेटा में है; हिंदी में सिर्फ़ हिंदी नाम, जहाँ पता है
 const bare=n=>n.replace(/\s*\bAPMC$/i,"");
 function hindiName(n){if(!HINAME.agra)for(const k in PLACES)HINAME[k.toLowerCase()]=PLACES[k];return HINAME[n.toLowerCase()]}
@@ -490,8 +493,24 @@ const slug=k=>k.toLowerCase().replace(/[^a-z]+/g,"-");
 const day=d=>d.split("/").reverse().join("");
 const newest=rows=>rows.reduce((a,r)=>day(r[7])>day(a)?r[7]:a,"01/01/2000");
 function mapLink(m,d){const a=el("a",t("map"));a.target="_blank";a.rel="noopener";a.href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([bare(m)+" Mandi",d,$("state").value].join(", "));return a}
-// हिंदी में वही किस्म दिखती है जिसका हिंदी नाम पता है
-const kind=(v,c)=>{if(!v||v===c||/^(other|local)$/i.test(v))return"";if(!isHi())return v;const x=KINDS[v]||(CROPS[v]||[])[0]||"";return x===crop(c)?"":x};
+// किस्म का हिंदी नाम: पूरा नाम पता हो तो वही, नहीं तो एक-एक शब्द (lang/places.js), बचा हुआ शब्द उच्चारण से
+const hiKind=v=>KINDS[v]||(CROPS[v]||[])[0]||v.replace(/[A-Za-z]+/g,w=>KINDWORDS[w.toLowerCase()]||akshar(w,"hi")).replace("नंबर.","नंबर");
+const letters=s=>s.toLowerCase().replace(/[^a-z]/g,"");
+const noBracket=s=>s.replace(/\s*\(.*$/,"");
+// किस्म का नाम चुनी हुई भाषा में; जहाँ किस्म की जगह फ़सल का ही नाम लिखा हो वहाँ खाली
+const kind=(v,c)=>{
+ if(/^other$/i.test(v)&&/basmati/i.test(c))v="Basmati";
+ if(!v||v===c||/^(other|local)$/i.test(v))return"";
+ const lang=$("lang").value,h=hiKind(v),own=CROPS[v]&&crop(v);
+ if(noBracket(h)===noBracket((CROPS[c]||[])[0]||"")||!KINDS[v]&&letters(v).length>2&&letters(c).includes(letters(v)))return"";
+ if(lang==="hi")return h;
+ if(lang==="en")return v;
+ if(own)return own===crop(c)?"":own;
+ // "लोकवान" जैसा नाम अनुवाद नहीं माँगता, बस लिपि बदलती है; "Red" जैसे शब्द का अनुवाद anuvaad.js करता है
+ return !/[a-z]{2}/.test(v)||loose(fold(h))===loose(fold(v))?lipi(h,lang):window.gsWord?.(v)||v;
+};
+// सूची में दिखने वाला नाम: यह कभी खाली नहीं होता
+const kindName=(v,c)=>kind(v,c)||(!v||/^other$/i.test(v)?t("kother"):/^local$/i.test(v)?isHi()?"देसी":"Local":crop(c));
 const rs=n=>"₹"+n.toLocaleString("en-IN");
 // सरकारी डेटा में इकाई का खाना नहीं है। तौल वाली चीज़ों का भाव क्विंटल का होता है; जानवर, अंडे, नारियल, पान, फूल और
 // ₹100 से कम वाले भाव की इकाई पक्की नहीं, इसलिए वहाँ इकाई नहीं लिखते।
@@ -504,7 +523,7 @@ const span=(lo,hi,mid,c)=>rs(lo)+" – "+perQ(hi,mid<100?"egg":c);
 let prices=[],pshown=0,prun=0;
 // want: पूछने वाले डिब्बे से चुना हुआ ज़िला और फ़सल
 let want=null;
-function options(id,first,items){let v=$(id).value;if(want)v=(items.find(([x,l])=>id==="dist"?x===want.dist:want.crops.some(c=>crop(c)===l))||[""])[0];$(id).replaceChildren(new Option(first,""),...items.map(([x,l])=>new Option(l,x)));$(id).value=items.some(i=>i[0]===v)?v:""}
+function options(id,first,items){let v=$(id).value;if(want)v=(items.find(([x,l])=>id==="dist"?x===want.dist:id==="vari"?l===want.kind:want.crops.some(c=>crop(c)===l))||[""])[0];$(id).replaceChildren(new Option(first,""),...items.map(([x,l])=>new Option(l,x)));$(id).value=items.some(i=>i[0]===v)?v:""}
 async function showMandi(){
  const me=++prun,k=slug($("state").value);
  $("mlist").replaceChildren();$("mmore").hidden=true;$("mmsg").textContent=t("loading");
@@ -520,39 +539,55 @@ async function showMandi(){
  const near=all.filter(r=>!$("dist").value||r[0]===$("dist").value);
  // एक ही हिंदी नाम वाली फ़सलें सूची में एक बार आती हैं
  options("crop",t("allc"),[...new Map(uniq(near.map(r=>r[2])).map(x=>[crop(x),x]))].map(([l,x])=>[x,l]).sort((a,b)=>a[1].localeCompare(b[1])));
+ const one=$("crop").value,rows=near.filter(r=>!one||crop(r[2])===crop(one)),label=r=>kindName(r[3],r[2]);
+ // किस्म की सूची तभी, जब फ़सल चुनी हो और उसकी एक से ज़्यादा किस्में हों। दो सरकारी नामों का एक ही नाम बने तो एक बार
+ const kinds=one?[...new Map(rows.map(r=>[label(r),r[3]+"|"+r[2]]).sort((a,b)=>a[1]<b[1]?1:-1))].map(([l,x])=>[x,l]).sort((a,b)=>a[1].localeCompare(b[1])):[];
+ options("vari",t("allv"),kinds.length>1?kinds:[]);$("varibox").hidden=kinds.length<2;
  want=null;
- prices=oneEach(near.filter(r=>!$("crop").value||crop(r[2])===crop($("crop").value))).sort((a,b)=>crop(a[2]).localeCompare(crop(b[2]))||b[6]-a[6]);
+ const only=(kinds.find(x=>x[0]===$("vari").value)||[])[1];
+ prices=oneEach(rows).filter(r=>!only||label(r)===only).sort((a,b)=>crop(a[2]).localeCompare(crop(b[2]))||b[6]-a[6]);
  const here=ms.filter(m=>m[0]===$("dist").value);
  $("mmsg").textContent=(here.length?t("items")+": "+here.length+" · ":"")+(prices.length?t("asof")+": "+newest(prices):"");
- if(here.length){pshown=prices.length;byMarket(here);return}
- pshown=0;moreMandi();
+ queue=[];pshown=prices.length;
+ if(here.length)byMarket(here);
+ else if(one)byMarket([...new Map(prices.map(r=>[r[0]+"|"+r[1],[r[0],r[1]]])).values()]);
+ else{pshown=0;moreMandi()}
 }
-// ज़िला चुनने पर: हर मंडी का अलग कार्ड, उसके अपने भाव के साथ
+// ज़िला या फ़सल चुनने पर: हर मंडी का अलग कार्ड, उसके अपने भाव के साथ। फ़सल चुनी हो तो कार्ड में उसकी सारी किस्में
+let queue=[];
 function byMarket(here){
- const one=$("crop").value,list=here.map(([d,m])=>({d,m,rows:prices.filter(r=>r[1]===m)}));
- list.sort((a,b)=>!a.rows.length-!b.rows.length||(one&&a.rows.length?b.rows[0][6]-a.rows[0][6]:b.rows.length-a.rows.length)||a.m.localeCompare(b.m));
- for(const {d,m,rows} of list){
+ const one=$("crop").value,rowsOf={};for(const r of prices)(rowsOf[r[0]+"|"+r[1]]??=[]).push(r);
+ queue=here.map(([d,m])=>({d,m,rows:rowsOf[d+"|"+m]||[]}));
+ queue.sort((a,b)=>!a.rows.length-!b.rows.length||(one&&a.rows.length?b.rows[0][6]-a.rows[0][6]:b.rows.length-a.rows.length)||a.m.localeCompare(b.m));
+ // ज़िले की सारी मंडियाँ एक साथ, पूरे राज्य की बीस-बीस
+ moreMarkets($("dist").value?queue.length:20);
+}
+function moreMarkets(count){
+ const one=$("crop").value;
+ for(const {d,m,rows} of queue.splice(0,count)){
   const e=el("div","","card"),r=el("div","","row");
   e.append(el("h3",market(m)),el("p",place(d)+", "+stateName($("state").value)));
   if(!rows.length)e.append(el("p",t(one?"nocr":"nomk"),"note"));
   else{
-   e.append(el("h4",t("usual")+" ("+qkg()+")"));
+   if(one){const h=el("h4");h.append(pic(one),el("span",crop(one)));e.append(h)}
+   e.append(el(one?"p":"h4",t("usual")+(rows.some(x=>sure(x[6],x[2]))?" ("+qkg()+")":"")));
    const box=el("div"),b=el("button",t("more"),"go alt");let n=0;
-   const add=()=>{for(const x of rows.slice(n,n+10))box.append(item(x));n+=10;b.hidden=n>=rows.length};
+   const add=()=>{for(const x of rows.slice(n,n+10))box.append(one?kindItem(x):item(x));n+=10;b.hidden=n>=rows.length};
    b.type="button";b.onclick=add;add();e.append(box,b);
    const s=el("button",t("listen"));s.type="button";
-   s.onclick=()=>say(bolMarketList(m,rows.slice(0,10),rows.length>10));
+   s.onclick=()=>say(rows.length>1?bolMarketList(m,rows.slice(0,10),rows.length>10):bolPrice(rows[0]));
    r.append(s);
   }
   r.append(mapLink(m,d));e.append(r);$("mlist").append(e);
  }
+ $("mmore").hidden=!queue.length;
 }
-// एक मंडी में एक ही चीज़ कई बार आए: जिस किस्म का हिंदी नाम नहीं पता वह हिंदी में "अन्य किस्म" दिखती है; फिर भी एक जैसी हों तो सबसे नया भाव
+// एक मंडी में एक ही चीज़ कई बार आए तो हर किस्म का नाम साथ आता है; नाम भी एक जैसे हों तो सबसे नया भाव
 function oneEach(rows){
- const count={},best=new Map(),name=r=>r[0]+"|"+r[1]+"|"+crop(r[2]),plain=v=>/^other$/i.test(v)?isHi()?"अन्य किस्म":"Other":isHi()&&/^local$/i.test(v)?"देसी":v;
+ const count={},best=new Map(),name=r=>r[0]+"|"+r[1]+"|"+crop(r[2]);
  for(const r of rows)count[name(r)]=(count[name(r)]||0)+1;
  for(const r of rows){
-  const known=kind(r[3],r[2]),raw=count[name(r)]>1&&!known&&r[3]!==r[2]?plain(r[3]):"",id=name(r)+"|"+(known||raw),x=[...r.slice(0,8),isHi()&&/[a-z]/i.test(raw)?"अन्य किस्म":raw],old=best.get(id);
+  const known=kind(r[3],r[2]),full=kindName(r[3],r[2]),raw=count[name(r)]>1&&!known&&full!==crop(r[2])?full:"",id=name(r)+"|"+(known||raw),x=[...r.slice(0,8),raw],old=best.get(id);
   if(!old||day(r[7])>day(old[7]))best.set(id,x);
  }
  return[...best.values()];
@@ -586,16 +621,25 @@ function pic(name){
 function item([,,c,v,lo,hi,mid,date,raw]){
  const e=el("div","","item"),a=el("span",crop(c)),k=kind(v,c)||raw;
  const amt=el("span","","amt"),ok=sure(mid,c);amt.append(el("strong",perQ(mid,c)));if(ok)amt.append(el("small",perKg(mid)));
- const info=[k,lo!==hi&&span(lo,hi,mid,c)].filter(Boolean).join(" · ");if(info)a.append(el("small",info));
+ if(k)a.append(el("small",k));
+ if(lo!==hi)a.append(el("small",span(lo,hi,mid,c)));
  a.append(el("small",t("asof")+": "+date));
  if(!ok)a.append(el("small",t("unitno")));
  e.append(pic(c),a,amt);return e;
 }
+// एक किस्म की लाइन: कम, ज़्यादा और आम भाव, अपनी तारीख के साथ
+function kindItem([,,c,v,lo,hi,mid,date]){
+ const e=el("div","","item"),a=el("span",""),amt=el("span","","amt"),ok=sure(mid,c);
+ a.append(el("strong",kindName(v,c)),el("small",t("range")+": "+rs(lo)+" – "+rs(hi)),el("small",t("asof")+": "+date));
+ amt.append(el("strong",perQ(mid,c)));if(ok)amt.append(el("small",perKg(mid)));else a.append(el("small",t("unitno")));
+ e.append(a,amt);return e;
+}
 function moreMandi(){
+ if(queue.length)return moreMarkets(20);
  for(const [d,m,c,v,lo,hi,mid,date,raw] of prices.slice(pshown,pshown+20)){
   const e=el("div","","card"),b=el("button",t("listen")),r=el("div","","row"),where=market(m),k=kind(v,c)||raw;
   const p=el("p"),big=el("strong",rs(mid),"price");p.append(big,sure(mid,c)?" / "+t("perq"):"");
-  const h=el("h3",crop(c)+(k?" · "+k:""));h.prepend(pic(c));
+  const h=el("h3");h.append(pic(c),el("span",crop(c)+(k?" · ":"")));if(k)h.append(el("span",k));
   e.append(h,el("p",where),el("p",place(d)+", "+stateName($("state").value)),el("p",t("usual")),p,el("p",sure(mid,c)?perKg(mid)+" ("+qkg()+")":t("unitno")));
   p.style.margin="0";
   if(lo!==hi)e.append(el("p",t("range")+": "+span(lo,hi,mid,c)));
@@ -607,8 +651,9 @@ function moreMandi(){
 }
 $("mmore").onclick=moreMandi;
 $("dist").onchange=showMandi;
-// खाने ऊपर हैं और भाव नीचे: फ़सल चुनते ही भाव सामने लाते हैं
-$("crop").onchange=async()=>{await showMandi();if($("crop").value)front($("mmsg"))};
+// खाने ऊपर हैं और भाव नीचे: फ़सल या किस्म चुनते ही भाव सामने लाते हैं। एक से ज़्यादा किस्में हों तो "किस्म चुनें" भी सामने रहता है
+$("crop").onchange=async()=>{await showMandi();if($("crop").value)front($($("varibox").hidden?"mmsg":"varibox"))};
+$("vari").onchange=async()=>{await showMandi();front($("mmsg"))};
 
 function show(tab){
  if(window.speechSynthesis)speechSynthesis.cancel();
@@ -721,7 +766,7 @@ async function names(){
 }
 
 const set=s=>new Set(s.normalize("NFC").split(/\s+/));
-const STOP=set("का की के को में से पर है हैं हो था क्या कितना कितने कितनी बता बताओ बताइए बताएं बतादो दो दे दीजिए दिखाओ दिखाइए दिखा निकालो निकाल मुझे मुझको मेरा मेरे मेरी हम हमारे हमें आज कल अभी जो तो भी और या ये यह वो वह कौन कौनसी सी सा कहाँ कहां चाहिए लिए बारे वाला वाली वाले सब सबसे सारी सारे सभी चल रहा रही करो कर मिलेगी मिलेगा मिलती कृपया ज़रा जरा जिला ज़िला जिले ज़िले राज्य ka ki ke ko mein me mai se par hai hain ho kya kitna kitne kitni bata batao bataiye do de dijiye dikhao dikha nikalo mujhe mera mere meri aaj kal abhi jo toh to bhi aur ya ye yeh wo woh kaun kaunsi konsi si chahiye liye bare wala wali wale sab sabse sari sare sabhi chal raha rahi karo kar milegi milega zila jila district state rajya the of in for is what tell show please today a an and my i ஆகும் என்ன எவ்வளவு ఎంత ఏమిటి ఎలా ಎಷ್ಟು ಏನು എത്ര എന്ത് কত কি আজকের কতো કેટલો કેટલા શું છે ਕੀ ਕਿੰਨਾ ਦਾ ਦੀ ਦੇ ਵਿੱਚ ਹੈ काय किती आहे चा ची चे कति हो छ کا کی کے میں ہے کیا کتنا");
+const STOP=set("किस्म किस्में किस्मों वैरायटी variety varieties kism का की के को में से पर है हैं हो था क्या कितना कितने कितनी बता बताओ बताइए बताएं बतादो दो दे दीजिए दिखाओ दिखाइए दिखा निकालो निकाल मुझे मुझको मेरा मेरे मेरी हम हमारे हमें आज कल अभी जो तो भी और या ये यह वो वह कौन कौनसी सी सा कहाँ कहां चाहिए लिए बारे वाला वाली वाले सब सबसे सारी सारे सभी चल रहा रही करो कर मिलेगी मिलेगा मिलती कृपया ज़रा जरा जिला ज़िला जिले ज़िले राज्य ka ki ke ko mein me mai se par hai hain ho kya kitna kitne kitni bata batao bataiye do de dijiye dikhao dikha nikalo mujhe mera mere meri aaj kal abhi jo toh to bhi aur ya ye yeh wo woh kaun kaunsi konsi si chahiye liye bare wala wali wale sab sabse sari sare sabhi chal raha rahi karo kar milegi milega zila jila district state rajya the of in for is what tell show please today a an and my i ஆகும் என்ன எவ்வளவு ఎంత ఏమిటి ఎలా ಎಷ್ಟು ಏನು എത്ര എന്ത് কত কি আজকের কতো કેટલો કેટલા શું છે ਕੀ ਕਿੰਨਾ ਦਾ ਦੀ ਦੇ ਵਿੱਚ ਹੈ काय किती आहे चा ची चे कति हो छ کا کی کے میں ہے کیا کتنا");
 const PRICE=set("भाव भावों भाउ रेट दाम कीमत क़ीमत मूल्य दर मंडी मण्डी मंडियों मंडियाँ बाज़ार बाजार बाजारभाव किंमत bhav bhaav bhao bhaw bhau rate rates daam dam price prices kimat keemat qeemat mandi mandiyon market markets bazar bazaar दर");
 const PRICE2=/^(দাম|দর|মূল্য|বাজার|বজাৰ|ভাব|ભાવ|બજાર|ਭਾਅ|ਭਾਵ|ਮੰਡੀ|ਰੇਟ|விலை|சந்தை|ధర|మార్కెట్|ಬೆಲೆ|ದರ|ಮಾರುಕಟ್ಟೆ|വില|ചന്ത|ଦର|ଦାମ|ବଜାର|بھاؤ|بھاو|دام|قیمت|منڈی|ریٹ)/;
 const PLAN=RegExp("योजना|yojana|yojna|yojnaa|scheme|स्कीम|পরিকল্পনা|প্রকল্প|আঁচনি|યોજના|ಯೋಜನೆ|പദ്ധതി|ଯୋଜନା|ਯੋਜਨਾ|ਸਕੀਮ|திட்ட|పథక|اسکیم|یوجنا".normalize("NFC"),"i");
@@ -804,10 +849,13 @@ function about(text){
 const translated=()=>/translated-(ltr|rtl)/.test(document.documentElement.className);
 const onScreen=nodes=>[...nodes].map(x=>x.textContent.trim()).filter(Boolean).join(". ");
 // spoken: बोलने वाला रूप (lang/bol.js); न हो तो स्क्रीन की लाइनें ही बोली जाती हैं
+// PART के बीच का शब्द (किस्म का नाम) अलग टुकड़े में जाता है, ताकि anuvaad.js सिर्फ़ उसका अनुवाद करे और बाकी लाइन को न छुए
+const PART="\u2063",part=k=>PART+k+PART;
+const inParts=(tag,x)=>{const a=x.split(PART).filter(Boolean),e=el(tag,a.length>1?"":a[0]);if(a.length>1)e.append(...a.map(y=>el("span",y)));return e};
 function answer(head,lines,speak,buttons=[],spoken=""){
  const a=$("ans"),r=el("div","","row"),b=el("button",t("listen"));
- a.replaceChildren(...head?[el("h3",head)]:[],...lines.filter(Boolean).map(x=>el("p",x)));
- const text=spoken||[head,...lines].filter(Boolean).map(x=>x.replace(/ \([A-Za-z][^)]*\)/g,"")).join(". ");
+ a.replaceChildren(...head?[inParts("h3",head)]:[],...lines.filter(Boolean).map(x=>inParts("p",x)));
+ const text=spoken||[head,...lines].filter(Boolean).map(x=>x.replaceAll(PART,"").replace(/ \([A-Za-z][^)]*\)/g,"")).join(". ");
  const english=/[A-Za-z]{3}/.test(text),tell=()=>say(english&&translated()?onScreen(a.querySelectorAll("h3,p")):text);
  b.type="button";b.onclick=tell;
  for(const [n,f] of buttons){const x=el("button",n);x.type="button";x.onclick=f;r.append(x)}
@@ -817,20 +865,40 @@ function answer(head,lines,speak,buttons=[],spoken=""){
 }
 function toState(k){$("state").value=k;store.set("state",k);results()}
 
+// "शरबती गेहूँ": बोली गई किस्म। फ़सल न बोली हो तो किस्म से फ़सल भी मिलती है
+function askedKind(u,rows){
+ const said=u.rest.map(w=>fold(w)).filter(f=>f.length>2),best={n:0,size:99,kind:"",crops:[]},seen=new Set();
+ if(!said.length)return null;
+ for(const r of rows){
+  if(u.crops.length&&!u.crops.includes(r[2])||seen.has(r[3]+"|"+r[2]))continue;seen.add(r[3]+"|"+r[2]);
+  if(!kind(r[3],r[2])&&!/^local$/i.test(r[3]))continue;
+  const label=kindName(r[3],r[2]);
+  for(const name of new Set([label,hiKind(r[3]),r[3]])){
+   const own=name.split(/[^\p{L}\p{M}\p{N}]+/u).map(w=>fold(w)).filter(Boolean),n=said.filter(f=>own.some(o=>o===f||f.length>4&&o.length>4&&(loose(o)===loose(f)||near1(o,f)))).length;
+   if(!n||!u.crops.length&&n<said.length)continue;
+   if(n>best.n||n===best.n&&own.length<best.size)Object.assign(best,{n,size:own.length,kind:label,crops:[r[2]]});
+   else if(label===best.kind&&!best.crops.includes(r[2]))best.crops.push(r[2]);
+  }
+ }
+ return best.n?best:null;
+}
 async function priceAnswer(u,speak){
  let spots=u.spots;
  if(u.state&&spots.some(p=>p.k===u.state))spots=spots.filter(p=>p.k===u.state);
  let ks=[...new Set(spots.map(p=>p.k))];
  if(ks.length>1&&ks.includes($("state").value))ks=[$("state").value];
  if(ks.length>1){answer("",[t("which")],speak,ks.map(k=>[stateName(k),()=>priceAnswer({...u,state:k},false)]));return}
- const k=ks[0]||u.state||$("state").value,p=spots.find(x=>x.k===k),s=slug(k),same=r=>u.crops.includes(r[2]);
+ const k=ks[0]||u.state||$("state").value,p=spots.find(x=>x.k===k),s=slug(k),same=r=>u.crops.includes(r[2])&&(!ask||kindName(r[3],r[2])===ask.kind);
  toState(k);
- want={dist:p?p.d:"",crops:u.crops};
+ if(u.rest.length&&!MANDI[s])await script("mandi/"+s+".js",()=>MANDI[s]).catch(()=>{});
+ const ask=askedKind(u,MANDI[s]||[]);
+ if(ask&&!u.crops.length)u={...u,crops:ask.crops};
+ want={dist:p?p.d:"",crops:u.crops,kind:ask?.kind};
  await show("mandi");
- const all=MANDI[s]||[],where=p?[p.m?market(p.m):place(p.d),stateName(k)].join(", "):stateName(k),names=[...new Set(u.crops.map(crop))].slice(0,3).join(", ");
+ const all=MANDI[s]||[],where=p?[p.m?market(p.m):place(p.d),stateName(k)].join(", "):stateName(k),names=[...new Set(u.crops.map(crop))].slice(0,3).join(", ")+(ask?" · "+part(ask.kind):"");
  const head=[names,where].filter(Boolean).join(" · ");
  const at=p?all.filter(r=>p.m?r[1]===p.m&&r[0]===p.d:r[0]===p.d):all;
- const line=(r,withDist)=>(new Set(u.crops.map(crop)).size>1?crop(r[2])+", ":"")+market(r[1])+(withDist?", "+place(r[0]):"")+": "+perQ(r[6],r[2])+(sure(r[6],r[2])?" = "+perKg(r[6]):"")+(kind(r[3],r[2])||r[8]?" · "+(kind(r[3],r[2])||r[8]):"")+" ("+r[7]+")";
+ const line=(r,withDist)=>(new Set(u.crops.map(crop)).size>1?crop(r[2])+", ":"")+market(r[1])+(withDist?", "+place(r[0]):"")+": "+perQ(r[6],r[2])+(sure(r[6],r[2])?" = "+perKg(r[6]):"")+(kind(r[3],r[2])||r[8]?" · "+part(kind(r[3],r[2])||r[8]):"")+" ("+r[7]+")";
  const unsure=rows=>rows.some(r=>!sure(r[6],r[2]))&&t("unitno");
  const high=rows=>[...rows].sort((a,b)=>b[6]-a[6]);
  if(!all.length){answer(head,[t("m1")],speak);return}
