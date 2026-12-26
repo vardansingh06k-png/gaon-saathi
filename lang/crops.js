@@ -291,4 +291,7 @@ White Muesli|सफ़ेद मूसली
 White Peas|सफ़ेद मटर
 White Pumpkin|सफ़ेद पेठा
 Yam|सूरन
-BOP|बीओपी`);
+BOP|बीओपी
+Tendu Leaves/Kendu leaves/Bidi Leaves|तेंदू पत्ता
+Rab/Liquid Jaggery/Molasses|राब (तरल गुड़)
+Rambans(Agave /Century plant)|रामबाँस`);

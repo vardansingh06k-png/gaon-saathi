@@ -59,7 +59,7 @@ GS_LANG("hi",`गाँव साथी
 सरकारी साइट
 अपने राज्य और केंद्र की सभी योजनाएँ देखें
 इस फ़ोन में हिंदी आवाज़ नहीं मिली। फ़ोन की सेटिंग में जोड़ें।
-उत्तर प्रदेश की योजनाएँ हिंदी में हैं, बाकी अभी अंग्रेज़ी में। खोज हिंदी या अंग्रेज़ी में करें।
+उत्तर प्रदेश की और केंद्र की बड़ी योजनाएँ पूरी हिंदी में हैं। बाकी की पूरी जानकारी अभी अंग्रेज़ी में है।
 खोजें
 किस बारे में
 सब
@@ -110,7 +110,7 @@ GS_LANG("hi",`गाँव साथी
 बैंक पासबुक
 पति का मृत्यु प्रमाण पत्र
 विकलांगता प्रमाण पत्र
-BPL कार्ड
+बीपीएल कार्ड
 ज़मीन के कागज़
 ज़मीन या बटाई के कागज़
 जॉब कार्ड
@@ -133,9 +133,9 @@ BPL कार्ड
 केंद्र सरकार से ₹300 महीना।
 केंद्र सरकार से ₹300 महीना, 80 साल के बाद ₹500।
 राज्य सरकार इसमें अपना पैसा जोड़ती है, इसलिए रकम ज़्यादा हो सकती है।
-परिवार गरीबी रेखा से नीचे (BPL) होना चाहिए। अपने राज्य की शर्त भी देखें।
-केंद्र का हिस्सा 40 से 79 साल की BPL महिला को मिलता है। राज्य की शर्त अलग हो सकती है।
-केंद्र का हिस्सा 80% विकलांगता और BPL परिवार पर मिलता है। कई राज्य 40% पर भी देते हैं।
+परिवार गरीबी रेखा से नीचे (बीपीएल) होना चाहिए। अपने राज्य की शर्त भी देखें।
+केंद्र का हिस्सा 40 से 79 साल की बीपीएल महिला को मिलता है। राज्य की शर्त अलग हो सकती है।
+केंद्र का हिस्सा 80% विकलांगता और बीपीएल परिवार पर मिलता है। कई राज्य 40% पर भी देते हैं।
 पीएम किसान
 साल में ₹6,000, तीन किस्तों में।
 इनकम टैक्स देने वाले और सरकारी नौकरी वाले परिवार को नहीं मिलता।
@@ -145,7 +145,7 @@ BPL कार्ड
 मुख्यमंत्री कन्या सुमंगला योजना
 बेटी के जन्म से पढ़ाई तक कुल ₹25,000, छह किस्तों में।
 परिवार में दो से ज़्यादा बच्चे नहीं होने चाहिए। हर किस्त की अपनी शर्त है।
-रोज़गार गारंटी (VB-G RAM G, पहले मनरेगा)
+रोज़गार गारंटी (वीबी-जी राम जी, पहले मनरेगा)
 परिवार को साल में 125 दिन तक काम।
 आवेदन अपनी ग्राम पंचायत में करें।
 किसान क्रेडिट कार्ड
@@ -194,7 +194,7 @@ BPL कार्ड
 कम से ज़्यादा
 क्विंटल
 तारीख
-भाव Agmarknet (data.gov.in) के हैं। मंडी में भाव अलग हो सकता है।
+भाव सरकारी साइट एगमार्कनेट के हैं। मंडी में भाव अलग हो सकता है।
 इस मंडी से हाल में भाव नहीं आया।
 इस मंडी से इस चीज़ का भाव नहीं आया।
 नक्शे पर देखें
@@ -203,8 +203,8 @@ BPL कार्ड
 बोलें
 पूछें
 बोलिए, सुन रहे हैं…
-बोलने पर आपकी आवाज़ समझने के लिए ब्राउज़र की कंपनी (जैसे Google) के पास जाती है।
-यहाँ बोलना नहीं चल रहा। Chrome में खोलें या लिखकर पूछें।
+बोलने पर आपकी आवाज़ समझने के लिए ब्राउज़र की कंपनी (जैसे गूगल) के पास जाती है।
+यहाँ बोलना नहीं चल रहा। क्रोम में खोलें या लिखकर पूछें।
 माइक की इजाज़त नहीं मिली। इजाज़त दें या लिखकर पूछें।
 आवाज़ समझ नहीं आई। दोबारा बोलें।
 यहाँ से इस चीज़ का भाव नहीं आया।
@@ -238,6 +238,7 @@ const HILANG={en:"अंग्रेज़ी",as:"असमिया",bn:"ब�
 const isHi=()=>$("lang").value==="hi";
 const stateName=k=>isHi()?HISTATE[k]||STATES[k][0]:STATES[k][0];
 function nameOptions(){
+ $("q").placeholder=isHi()?"पेंशन, शादी, बीमा":"पेंशन, pension, shaadi";
  for(const o of $("state").options){const n=stateName(o.value);o.textContent=isHi()||n===o.value?n:n+" · "+o.value}
  for(const o of $("lang").options){const h=HILANG[o.value];o.textContent=isHi()&&h&&h!==LANGS[o.value]?h+" ("+LANGS[o.value]+")":LANGS[o.value]}
 }
@@ -338,14 +339,20 @@ function cart(on){if(window.gsScene)gsScene.load(on)}
 function script(src,ready){const go=/^mandi\/(?!index)/.test(src);if(go)cart(true);return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=()=>ready()?ok():no();s.onerror=()=>{s.remove();no()};document.head.append(s)}).finally(()=>go&&cart(false))}
 const DATA={},wait={};
 window.GS_LOAD=(k,rows)=>{DATA[k]=rows};
-function load(k){
+function load(k){return Promise.all([loadData(k),k==="Central"&&isHi()&&centralHindi()])}
+// केंद्र की योजनाओं के हिंदी नाम और अनुवाद; न खुलें तो सूची अंग्रेज़ी में चलती है
+function centralHindi(){return wait.hiCentral||(wait.hiCentral=Promise.all(["naam","laabh","yojana"].map(f=>script("lang/"+f+"-central.js",()=>true))).catch(()=>{delete wait.hiCentral}))}
+function loadData(k){
  if(DATA[k])return Promise.resolve();
  return wait[k]||(wait[k]=script("data/"+k.toLowerCase().replace(/[^a-z]+/g,"-")+".js",()=>DATA[k]).catch(e=>{delete wait[k];throw e}));
 }
 // जिन राज्यों की योजनाएँ हिंदी में हैं
-const HINDI={},HINDISTATES=["Uttar Pradesh"];
+const HINDI={},LAABH={},HINDISTATES=["Uttar Pradesh"];
 window.GS_HINDI=o=>Object.assign(HINDI,o);
-const hindiScheme=s=>isHi()&&HINDI[s.s];
+window.GS_LAABH=text=>text.trim().split("\n").forEach(l=>{const i=l.indexOf("|");LAABH[l.slice(0,i)]=l.slice(i+1)});
+// [नाम, फ़ायदा, शर्तें, कागज़]; जिसका पूरा अनुवाद नहीं हुआ उसमें नाम और, जहाँ लिखा है, एक लाइन का फ़ायदा
+const hindiScheme=s=>{const h=isHi()&&HINDI[s.s];return h&&!h[1]?[h[0],LAABH[s.s]||""]:h};
+const inHindi=h=>!!h&&h.length>2;
 let hits=[],shown=0,run=0;
 async function search(){
  const me=++run,st=$("state").value,lvl=$("lvl").value,need=lvl==="state"?[st]:lvl==="central"?["Central"]:[st,"Central"];
@@ -353,7 +360,6 @@ async function search(){
  // एक फ़ाइल न खुले तो भी दूसरी की योजनाएँ दिखती हैं
  await Promise.allSettled(need.map(load));
  if(!need.some(k=>DATA[k])){if(me===run){hits=[];$("count").textContent=t("fail")}return}
- if(isHi()&&need.includes("Central"))await(wait["hi Central"]??=script("lang/yojana-central.js",()=>true)).catch(()=>{delete wait["hi Central"]});
  if(isHi()&&HINDISTATES.includes(st)&&!wait["hi "+st]){
   const f=st.toLowerCase().replace(/[^a-z]+/g,"-")+".js";
   // बोलचाल वाला रूप (bol-) न मिले तो भी सूची चलती है
@@ -369,7 +375,9 @@ async function search(){
   if(q.length){const x=hindiScheme(s)||["","",""],name=s.n+" "+x[0],all=name+" "+s.b+" "+s.e+" "+x[1]+" "+(x[2]||""),pin=k==="Central"?pins.indexOf(s.s):-1,inName=q.map((r,i)=>r.test(name)||heard(name,said[i]));if(pin<0&&!q.every((r,i)=>inName[i]||r.test(all)))continue;score=inName.filter(Boolean).length+(pin<0?0:100-pin)}
   hits.push({s,central:k==="Central",score});
  }
- hits.sort((a,b)=>b.score-a.score||a.central-b.central);
+ // एक जैसे मेल में पहले वे जो पूरी हिंदी में हैं
+ const ready=h=>+inHindi(hindiScheme(h.s));
+ hits.sort((a,b)=>b.score-a.score||a.central-b.central||ready(b)-ready(a));
  $("count").textContent=hits.length?t("found")+" "+hits.length.toLocaleString("en-IN"):t("none");
  $("list").replaceChildren();shown=0;more();
 }
@@ -377,18 +385,19 @@ async function search(){
 const MS=["hi","or","as","bn","gu","kn","ml","mr","pa","ta","te","ur"];
 function more(){
  const code=$("lang").value,base="https://www.myscheme.gov.in/"+(MS.includes(code)?code+"/":"")+"schemes/";
- const engText=x=>{const e=el("p",x,"en");e.lang="en";e.dir="ltr";return e};
  for(const {s,central} of hits.slice(shown,shown+20)){
-  const hin=hindiScheme(s),brief=hin&&hin.length<3,[name,ben,eli,doc]=hin?brief?[...hin,s.e,s.d]:hin:[s.n,s.b,s.e,s.d];
+  const hin=hindiScheme(s),full=inHindi(hin),name=hin?hin[0]:s.n,[ben,eli,doc]=full?hin.slice(1):[s.b,s.e,s.d];
   const c=el("div","","card"),h=el("h3",name),d=el("details"),r=el("div","","row"),i=CATS.indexOf(s.c[0]);
-  const eng=e=>{if(!hin){e.lang="en";e.dir="ltr"}return e},body=hin?"txt":"en";
+  const eng=(e,ok=full)=>{if(!ok){e.lang="en";e.dir="ltr"}return e},body=full?"txt":"en",noHindi=isHi()&&!full;
   c.append(el("span",central?t("center"):stateName($("state").value),"tag"));
   if(i>=0)c.append(el("span",t("c"+i),"tag"));
-  c.append(eng(h));
-  if(ben)c.append(eng(el("p",ben.replace(/\n/g," "),body+" short")));
-  d.append(el("summary",t("open")));
-  for(const [k,x] of [["b",ben],["e",eli],["d",doc]])d.append(el("h4",t(k)),x?brief&&k!=="b"?engText(x):eng(el("p",x,body)):el("p",t("seesite")));if(brief&&s.b)d.append(el("h4","English"),engText(s.b));
-  if(hin){const b=el("button",t("listen"));b.type="button";b.onclick=()=>say(bolScheme(s.s,hin));r.append(b)}
+  c.append(eng(h,hin));
+  if(noHindi&&hin&&hin[1])c.append(el("p",hin[1],"txt short"));
+  if(noHindi)c.append(el("p","इसकी पूरी जानकारी अभी हिंदी में नहीं है।","txt short"));
+  else if(ben)c.append(eng(el("p",ben.replace(/\n/g," "),body+" short")));
+  d.append(el("summary",noHindi?"अंग्रेज़ी में पढ़ें":t("open")));
+  for(const [k,x] of [["b",ben],["e",eli],["d",doc]])d.append(el("h4",t(k)),x?eng(el("p",x,body)):el("p",t("seesite")));
+  if(full||hin&&hin[1]){const b=el("button",t("listen"));b.type="button";b.onclick=()=>say(bolScheme(s.s,hin));r.append(b)}
   r.append(site(base+encodeURIComponent(s.s)));
   c.append(d,r);$("list").append(c);
  }
@@ -408,11 +417,11 @@ const CROPLANG=["hi","as","bn","gu","kn","ml","mr","ne","or","pa","ta","te","ur"
 const crop=n=>{const x=(CROPS[n]||[])[CROPLANG.indexOf($("lang").value)];return !x?n:isHi()?x:x+" ("+n+")"};
 const PLACES={},KINDS={},HINAME={};
 window.GS_PLACES=(p,k)=>[[p,PLACES],[k,KINDS]].forEach(([text,to])=>text.trim().split("\n").forEach(l=>{const i=l.lastIndexOf("=");to[l.slice(0,i)]=l.slice(i+1)}));
-// मंडी का नाम वैसा ही जैसा सरकारी डेटा में है, हिंदी में साथ में हिंदी नाम भी
+// मंडी का नाम वैसा ही जैसा सरकारी डेटा में है; हिंदी में सिर्फ़ हिंदी नाम, जहाँ पता है
 const bare=n=>n.replace(/\s*\bAPMC$/i,"");
 function hindiName(n){if(!HINAME.agra)for(const k in PLACES)HINAME[k.toLowerCase()]=PLACES[k];return HINAME[n.toLowerCase()]}
 const place=n=>isHi()&&hindiName(n)||n;
-const market=n=>{const h=isHi()&&hindiName(bare(n));return h?h+(bare(n)===n?"":" एपीएमसी")+" ("+n+")":n};
+const market=n=>{const h=isHi()&&hindiName(bare(n));return h?h+(bare(n)===n?"":" एपीएमसी"):n};
 const slug=k=>k.toLowerCase().replace(/[^a-z]+/g,"-");
 const day=d=>d.split("/").reverse().join("");
 const newest=rows=>rows.reduce((a,r)=>day(r[7])>day(a)?r[7]:a,"01/01/2000");
@@ -474,12 +483,12 @@ function byMarket(here){
   r.append(mapLink(m,d));e.append(r);$("mlist").append(e);
  }
 }
-// एक मंडी में एक ही चीज़ कई बार आए: जिस किस्म का हिंदी नाम नहीं पता उसका सरकारी नाम दिखाते हैं; फिर भी एक जैसी हों तो सबसे नया भाव
+// एक मंडी में एक ही चीज़ कई बार आए: जिस किस्म का हिंदी नाम नहीं पता वह हिंदी में "अन्य किस्म" दिखती है; फिर भी एक जैसी हों तो सबसे नया भाव
 function oneEach(rows){
  const count={},best=new Map(),name=r=>r[0]+"|"+r[1]+"|"+crop(r[2]),plain=v=>/^other$/i.test(v)?isHi()?"अन्य किस्म":"Other":isHi()&&/^local$/i.test(v)?"देसी":v;
  for(const r of rows)count[name(r)]=(count[name(r)]||0)+1;
  for(const r of rows){
-  const known=kind(r[3],r[2]),raw=count[name(r)]>1&&!known&&r[3]!==r[2]?plain(r[3]):"",id=name(r)+"|"+(known||raw),x=[...r.slice(0,8),raw],old=best.get(id);
+  const known=kind(r[3],r[2]),raw=count[name(r)]>1&&!known&&r[3]!==r[2]?plain(r[3]):"",id=name(r)+"|"+(known||raw),x=[...r.slice(0,8),isHi()&&/[a-z]/i.test(raw)?"अन्य किस्म":raw],old=best.get(id);
   if(!old||day(r[7])>day(old[7]))best.set(id,x);
  }
  return[...best.values()];

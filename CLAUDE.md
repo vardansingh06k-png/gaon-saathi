@@ -21,11 +21,11 @@ A village help app: government schemes and mandi prices, with voice. Plain HTML 
 
 ## Where the work stands (26 December 2026)
 
-Branch `yojana-hindi-voice` is not merged and not live. It includes the work of pull request 5.
+Pull requests 5 and 6 and branch `yojana-hindi-voice` are combined on one branch. Check GitHub for whether it is merged and live.
 
-- Done: spoken Hindi names match English scheme names (`heard`, `POPULAR` and `popular` in `app.js`), and well-known schemes come first. Checked with typed questions such as "आयुष्मान कार्ड", "गैस सिलेंडर", "पीएम किसान" and "सिलाई मशीन". Not checked with a real microphone.
-- Done: `lang/yojana-central.js` has a Hindi name and one-line benefit for 515 of the 684 central schemes. It has not been opened in the app yet. These lines were written from the first part of each English text, so they are not official translations.
-- Still in English: 169 central schemes in Hindi, all 684 in the other languages, and the schemes of every state except Uttar Pradesh.
+- Spoken Hindi names match English scheme names (`heard`, `POPULAR` and `popular` in `app.js`), and well-known schemes come first. Not checked with a real microphone.
+- Central schemes in Hindi: `lang/yojana-central.js` has 121 in full, `lang/naam-central.js` has the names of the other 563, and `lang/laabh-central.js` has a one-line benefit for 411 of those. These are our own translations, not official text.
+- Still in English: the details of those 563, the central schemes in the other languages, and the schemes of every state except Uttar Pradesh.
 
 ### Automatic translation: tried, not proven
 
@@ -40,14 +40,13 @@ The Google Translate website widget (`translate.google.com/translate_a/element.j
 ## Next steps
 
 1. Get automatic translation working in all three tabs and in the answer box.
-2. Check that `lang/yojana-central.js` loads, that the short entries show correctly, and that `build-site.sh` copies it.
-3. Check district and mandi names in each language.
-4. Run the A to Z test: every state, language, tab, theme, phone width, offline, voice.
-5. Ask the user before merging to `main`, because that changes the public link.
+2. Check district and mandi names in each language.
+3. Run the A to Z test: every state, language, tab, theme, phone width, offline, voice.
+4. Ask the user before merging to `main`, because that changes the public link.
 
 ## Known issues
 
-- Pull request 5 shows a failed Cloudflare build. The cause is only in the Cloudflare log, which has not been read. GitHub Pages is not affected.
+- Pull requests 5 and 6 show a failed Cloudflare build. The cause is only in the Cloudflare log, which has not been read. GitHub Pages is not affected.
 - `lang/bol-uttar-pradesh.js`, entry `nfbsup`: Graphify reports an income limit of 56,450 rupees where other entries say 56,460. Check the official figure.
 - The visit counter calls an outside service (Abacus), which can see visitors' IP addresses.
 - The step in `mandi-bhav.yml` that rebuilds Pages after the daily price update has not run yet.
