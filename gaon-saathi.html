@@ -35,6 +35,8 @@ document.documentElement.classList.add("wait");setTimeout(()=>document.documentE
 footer a{color:var(--main)}
 [data-theme=kaala] .goog-te-gadget{color:var(--soft)!important}
 [hidden]{display:none!important}
+/* Chrome बंद details को content-visibility से छिपाता है और खुलने के बाद भी अनुवाद वाले टूल को वह हिस्सा "नहीं दिख रहा" बताता है, इसलिए display से छिपाते हैं */
+details::details-content{content-visibility:visible}details:not([open])::details-content{display:none}
 body,main,header::after,.card,select,input,button,.go,.note,.tag,.pic{transition:background-color .55s,border-color .55s,transform .12s,box-shadow .12s}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Nirmala UI","Noto Sans",system-ui,sans-serif}
 /* header: scroll par iski patti upar tiki rehti hai, usi mein 3D gaon chalta hai (scene.js) */

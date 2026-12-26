@@ -52,6 +52,14 @@ Pull request 7 combined pull requests 5 and 6 and branch `yojana-hindi-voice`.
 - The Google widget loads only if visible text is English (`needed()`), so plain Hindi use does not call Google.
 - The footer "ऐप के बारे में" states what is sent where, and the data sources.
 
+### Layout and scheme details
+
+- The three main buttons (`nav`) come first in `main`. Tapping one scrolls to its page. District and crop (`#mform`) sit under state and language and show only on the mandi tab.
+- The 3D backdrop (`#hawa`) is CSS only. `scene.js` pauses it (class `soya` on the header) and turns it off on slow phones (`dheema`).
+- Chrome hides closed `<details>` with `content-visibility` and then keeps telling the Translate widget that the opened text is not visible, so it stayed English. The CSS hides it with `display` instead: keep that rule.
+- "Listen" first translates the part of the card below the screen (`gsPoora` in `anuvaad.js`).
+- A similar-sounding crop counts only if a price was asked or it is the only word. If all words are in a scheme's name (`named` in `app.js`), the answer is the scheme.
+
 ### Help and feedback
 
 - The "मदद और सुझाव" card asks its questions in the chosen language and posts to the owner's Google Form (`MADAD`, `PARTS` in `app.js`). The form mails the owner about new answers. The owner's address is not in the app and must stay out.
@@ -61,7 +69,7 @@ Pull request 7 combined pull requests 5 and 6 and branch `yojana-hindi-voice`.
 
 1. Check "Listen" on a real phone in each language (many phones lack some voices).
 2. Have speakers check place names.
-3. Open the most used Apply links on a phone. The A to Z test was run in Chromium on 26 December 2026; Safari and Firefox were not tried.
+3. Open the most used Apply links on a phone. The A to Z test and a random test of all 36 states (over 580 rounds) were run in Chromium on 26 December 2026; Safari and Firefox were not tried.
 4. Ask the user before merging to `main`, because that changes the public link.
 
 ## Known issues

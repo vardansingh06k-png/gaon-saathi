@@ -70,6 +70,20 @@ function lists(){
   if(!mine.children.length||++n>30){clearInterval(look);mine.remove();if(layer===mine)layer=null}
  },500);
 }
+// "सुनें" से पहले: टूल सिर्फ़ सामने का हिस्सा बदलता है, इसलिए नीचे के बिना बदले लेख की नक़ल पारदर्शी परत में सामने रखते हैं और बदला लेख वापस लिखते हैं
+window.gsPoora=async nodes=>{
+ const c=lang(),left=[...nodes].filter(e=>!e.querySelector("font")&&!OWN.test(e.textContent)&&/[A-Za-z]{3}/.test(e.textContent)&&!/^(https?:|www\.)\S+$/.test(e.textContent.trim()));
+ if(c==="en"||!left.length||!navigator.onLine||!/translated-/.test(document.documentElement.className))return;
+ // iPhone देर से शुरू हुई आवाज़ रोक देता है, इसलिए दबाते ही एक खाली आवाज़
+ try{speechSynthesis.speak(new SpeechSynthesisUtterance(" "))}catch{}
+ const box=document.createElement("div");box.setAttribute("aria-hidden","true");
+ box.style.cssText="position:fixed;inset:0;opacity:0;pointer-events:none;overflow:hidden;font-size:3px;line-height:1.1;z-index:-1";
+ const pairs=left.map(e=>{const p=document.createElement("div");p.textContent=e.textContent;box.append(p);return[e,p]});
+ document.body.append(box);
+ for(let n=0;n<16&&lang()===c&&pairs.some(([,p])=>!p.querySelector("font"));n++)await new Promise(ok=>setTimeout(ok,250));
+ if(lang()===c)for(const [e,p] of pairs)if(p.querySelector("font")&&!e.querySelector("font")){const f=document.createElement("font");f.textContent=p.textContent;e.replaceChildren(f)}
+ box.remove();
+};
 // अनुवाद आते ही बचे शब्द भी
 let soon;
 new MutationObserver(()=>{clearTimeout(soon);soon=setTimeout(()=>finish(document.body),150)}).observe(document.body,{childList:true,subtree:true,characterData:true});
