@@ -59,12 +59,14 @@ Pull request 7 combined pull requests 5 and 6 and branch `yojana-hindi-voice`.
 - Chrome hides closed `<details>` with `content-visibility` and then keeps telling the Translate widget that the opened text is not visible, so it stayed English. The CSS hides it with `display` instead: keep that rule.
 - The app title has its own coloured row (`#naam`) above the picture.
 - The app never speaks by itself: only "Listen" starts speech, and a new question stops it (the user asked for this). Do not bring back automatic reading after a mic question.
+- Every "Listen" button has a "सुनना बंद करें" button beside it (`stopper`). Stop speech through `hush()`, which also cancels one still waiting for translation. The label in 13 languages was not checked by native speakers.
+- All search and selection controls come above the answer (`#ans`) and results: `#sform` (all schemes) and `#varibox` (varieties) sit right after the ask box. Changing one hides the old answer.
 - "Listen" first translates the part of the card below the screen (`gsPoora` in `anuvaad.js`).
 - A similar-sounding crop counts only if a price was asked or it is the only word. If all words are in a scheme's name (`named` in `app.js`), the answer is the scheme.
 
 ### Crop varieties in mandi prices
 
-- Choosing a crop lists its varieties under each mandi with low, high, usual price and date (`kindItem`, `byMarket`). "किस्म चुनें" (`#vari`) appears above the prices only when the crop has more than one variety there. A spoken or typed variety ("शरबती गेहूँ") selects it (`askedKind`).
+- Choosing a crop lists its varieties under each mandi with low, high, usual price and date (`kindItem`, `byMarket`). "किस्म चुनें" (`#vari`) appears below the ask box only when the crop has more than one variety there. A spoken or typed variety ("शरबती गेहूँ") selects it (`askedKind`).
 - Variety names come from `kind` and `kindName`: whole names, then single words, both at the end of `lang/places.js`. A new unknown word is spelled by sound. In other languages, names like Lokwan only change script; words like "Red" are translated by the Google widget and stay English offline.
 - In `answer()`, text between `PART` marks becomes its own element, so the widget translates only that and leaves mandi names alone.
 - The "किस्म चुनें", "सभी किस्में" and "अन्य किस्म" labels in 13 languages and the Hindi variety names were not checked by native speakers.

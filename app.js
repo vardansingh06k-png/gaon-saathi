@@ -7,7 +7,7 @@ function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textCont
 const KEYS=`app sub state lang t1 t2 t3 h1 priv choose yes no age sex f m o income i1 i2 i3 i4 widow dis d0 d1 d2 d3 land l1 l2 preg gas toilet craft house girl work go found nomatch ok may papers listen site seeall novoice enhint search about all forwhom whose both onlyst onlyc more none loading fail center open b e d seesite credit m1 m2 foot
 c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 c13 c14 c15 women old_ dis_ sc lab
 photo aadhaar agep inc bank_ death discert bpl landp leasep jobc sow birth affi mcp ration family mobile
-vay.n vay.g old.n wid.n dis.n up.g wid.w1 dis.w1 old.g wid.g dis.g topup old.w wid.w dis.w kis.n kis.g kis.w awas.n awas.g awas.w kanya.n kanya.g kanya.w job.n job.g job.h kcc.n kcc.g kcc.w fas.n fas.g fas.w mat.n mat.g mat.h mat.w ujj.n ujj.g ujj.h ujj.w rat.n rat.g rat.h rat.w toi.n toi.g toi.w vis.n vis.g vis.w sym.n sym.g sym.w apy.n apy.g apy.w sur.n sur.g jee.n jee.g bank gp csc help mdist alld mcrop allc usual range perq asof msrc nomk nocr map ask askeg speak askgo hear micnote micno micdeny micfail noprice others which tell notgot items perkg unitno theme th1 th2 th3 th4 th5 visits today apply howap offl formpg noap aboutapp privnote source madad madadt madadb fbq fbpart fbother fbdist fbphone fbsend fbok fbfail vari allv kother`.split(/\s+/);
+vay.n vay.g old.n wid.n dis.n up.g wid.w1 dis.w1 old.g wid.g dis.g topup old.w wid.w dis.w kis.n kis.g kis.w awas.n awas.g awas.w kanya.n kanya.g kanya.w job.n job.g job.h kcc.n kcc.g kcc.w fas.n fas.g fas.w mat.n mat.g mat.h mat.w ujj.n ujj.g ujj.h ujj.w rat.n rat.g rat.h rat.w toi.n toi.g toi.w vis.n vis.g vis.w sym.n sym.g sym.w apy.n apy.g apy.w sur.n sur.g jee.n jee.g bank gp csc help mdist alld mcrop allc usual range perq asof msrc nomk nocr map ask askeg speak askgo hear micnote micno micdeny micfail noprice others which tell notgot items perkg unitno theme th1 th2 th3 th4 th5 visits today apply howap offl formpg noap aboutapp privnote source madad madadt madadb fbq fbpart fbother fbdist fbphone fbsend fbok fbfail vari allv kother stop`.split(/\s+/);
 const LANGS={hi:"हिन्दी",en:"English",as:"অসমীয়া",bn:"বাংলা",gu:"ગુજરાતી",kn:"ಕನ್ನಡ",ml:"മലയാളം",mr:"मराठी",ne:"नेपाली",or:"ଓଡ଼ିଆ",pa:"ਪੰਜਾਬੀ",ta:"தமிழ்",te:"తెలుగు",ur:"اردو"};
 const TEXT={};
 window.GS_LANG=(code,text)=>{const a=text.trim().split("\n");if(a.length!==KEYS.length)throw Error(code+": "+a.length+" lines, expected "+KEYS.length);TEXT[code]=Object.fromEntries(KEYS.map((k,i)=>[k,a[i].trim()]))};
@@ -244,7 +244,8 @@ GS_LANG("hi",`गाँव साथी
 नहीं भेज पाए। इंटरनेट देखकर दोबारा भेजें।
 किस्म चुनें
 सभी किस्में
-अन्य किस्म`);
+अन्य किस्म
+सुनना बंद करें`);
 let L=TEXT.hi;
 const t=k=>L[k]??TEXT.hi[k];
 
@@ -296,6 +297,10 @@ const SCHEMES=[
 
 // uttered: बोलते समय वाक्य याद में रहें, नहीं तो कुछ ब्राउज़र बीच में रुक जाते हैं
 let saying="",uttered=[];
+// "सुनना बंद करें": हर "सुनें" के बगल में। turn: अनुवाद का इंतज़ार कर रही आवाज़ भी रुके
+let turn=0;
+function hush(){turn++;saying="";if(window.speechSynthesis)speechSynthesis.cancel()}
+function stopper(cls=""){const b=el("button",t("stop"),cls);b.type="button";b.onclick=hush;return b}
 function say(text){
  const s=window.speechSynthesis,code=$("lang").value,v=s&&s.getVoices().find(x=>x.lang.toLowerCase().replace("_","-").split("-")[0]===code);
  $("voice").hidden=!!v;
@@ -321,7 +326,7 @@ function results(){
   const c=el("div","","card"),r=el("div","","row"),b=el("button",t("listen")),gain=join(s.g),docs=t("papers")+": "+s.d.split(" ").map(t).join(", ");
   c.append(el("span",t(s.status==="yes"?"ok":"may"),"tag"+(s.status==="maybe"?" maybe":"")),el("h3",t(s.n)),el("p",gain),el("p",docs));
   const extra=[s.status==="maybe"&&s.w&&t(s.w),s.h&&t(s.h),s.tel&&t("help")+": "+s.tel].filter(Boolean).join(" ");if(extra)c.append(el("p",extra));
-  b.type="button";b.onclick=()=>say(bolCard(s));r.append(b);
+  b.type="button";b.onclick=()=>say(bolCard(s));r.append(b,stopper());
   if(s.url){const a=site(typeof s.url==="function"?s.url(p):s.url);a.textContent=t("apply");a.className="apply";r.prepend(a)}
   c.append(r);out.append(c);
  }
@@ -459,8 +464,8 @@ function more(){
   const sm=el("summary");d.append(sm);
   if(noHindi)sm.append(el("span","अंग्रेज़ी में पढ़ें","ifraw"),el("span",t("open"),"iftr"));else sm.textContent=t("open");
   for(const [k,x] of [["b",ben],["e",eli],["d",doc]])d.append(el("h4",t(k)),!x?el("p",t("seesite")):full?el("p",x,body):lines(x));
-  if(full||hin&&hin[1]){const b=el("button",t("listen"));b.type="button";b.onclick=()=>say(bolScheme(s.s,hin));r.append(b)}
-  else{const b=el("button",t("listen"),$("lang").value==="en"?"":"iftr");b.type="button";b.onclick=async()=>{const n=c.querySelectorAll("h3,p.short:not(.ifraw)"+(d.open?",details h4,details p":""));await window.gsPoora?.(n);if(b.isConnected)say(onScreen(n))};r.append(b)}
+  if(full||hin&&hin[1]){const b=el("button",t("listen"));b.type="button";b.onclick=()=>say(bolScheme(s.s,hin));r.append(b,stopper())}
+  else{const b=el("button",t("listen"),$("lang").value==="en"?"":"iftr");b.type="button";b.onclick=async()=>{const me=++turn,n=c.querySelectorAll("h3,p.short:not(.ifraw)"+(d.open?",details h4,details p":""));await window.gsPoora?.(n);if(b.isConnected&&me===turn)say(onScreen(n))};r.append(b,stopper(b.className))}
   r.append(site(s.w||base+encodeURIComponent(s.s)));
   const how=applyTo(c,r,s,central?"Central":$("state").value);
   // ऑनलाइन वाली योजना का तरीका "फ़ायदा, शर्तें और कागज़" खोलने पर दिखता है
@@ -533,7 +538,7 @@ async function showMandi(){
  if(me!==prun)return;
  const all=MANDI[k]||[],ms=MARKETS[k]||[];
  $("mform").hidden=!all.length||$("mandi").hidden;
- if(!all.length){$("mmsg").textContent=t("m1");return}
+ if(!all.length){$("varibox").hidden=true;$("mmsg").textContent=t("m1");return}
  const uniq=a=>[...new Set(a)].sort();
  options("dist",t("alld"),uniq(ms.map(r=>r[0])).map(x=>[x,place(x)]).sort((a,b)=>a[1].localeCompare(b[1])));
  const near=all.filter(r=>!$("dist").value||r[0]===$("dist").value);
@@ -542,7 +547,7 @@ async function showMandi(){
  const one=$("crop").value,rows=near.filter(r=>!one||crop(r[2])===crop(one)),label=r=>kindName(r[3],r[2]);
  // किस्म की सूची तभी, जब फ़सल चुनी हो और उसकी एक से ज़्यादा किस्में हों। दो सरकारी नामों का एक ही नाम बने तो एक बार
  const kinds=one?[...new Map(rows.map(r=>[label(r),r[3]+"|"+r[2]]).sort((a,b)=>a[1]<b[1]?1:-1))].map(([l,x])=>[x,l]).sort((a,b)=>a[1].localeCompare(b[1])):[];
- options("vari",t("allv"),kinds.length>1?kinds:[]);$("varibox").hidden=kinds.length<2;
+ options("vari",t("allv"),kinds.length>1?kinds:[]);$("varibox").hidden=kinds.length<2||$("mandi").hidden;
  want=null;
  const only=(kinds.find(x=>x[0]===$("vari").value)||[])[1];
  prices=oneEach(rows).filter(r=>!only||label(r)===only).sort((a,b)=>crop(a[2]).localeCompare(crop(b[2]))||b[6]-a[6]);
@@ -576,7 +581,7 @@ function moreMarkets(count){
    b.type="button";b.onclick=add;add();e.append(box,b);
    const s=el("button",t("listen"));s.type="button";
    s.onclick=()=>say(rows.length>1?bolMarketList(m,rows.slice(0,10),rows.length>10):bolPrice(rows[0]));
-   r.append(s);
+   r.append(s,stopper());
   }
   r.append(mapLink(m,d));e.append(r);$("mlist").append(e);
  }
@@ -645,29 +650,34 @@ function moreMandi(){
   if(lo!==hi)e.append(el("p",t("range")+": "+span(lo,hi,mid,c)));
   e.append(el("p",t("asof")+": "+date));
   b.type="button";b.onclick=()=>say(bolPrice([d,m,c,v,lo,hi,mid,date,raw]));
-  r.append(b,mapLink(m,d));e.append(r);$("mlist").append(e);
+  r.append(b,stopper(),mapLink(m,d));e.append(r);$("mlist").append(e);
  }
  pshown=Math.min(pshown+20,prices.length);$("mmore").hidden=pshown>=prices.length;
 }
 $("mmore").onclick=moreMandi;
+// खाने बदलने पर पुराने सवाल का जवाब नतीजों के ऊपर नहीं रहता
+for(const id of ["sform","mform","varibox"])for(const e of ["input","change"])$(id).addEventListener(e,()=>{if(!$("ans").hidden){$("ans").hidden=true;hush()}});
 $("dist").onchange=showMandi;
 // खाने ऊपर हैं और भाव नीचे: फ़सल या किस्म चुनते ही भाव सामने लाते हैं। एक से ज़्यादा किस्में हों तो "किस्म चुनें" भी सामने रहता है
 $("crop").onchange=async()=>{await showMandi();if($("crop").value)front($($("varibox").hidden?"mmsg":"varibox"))};
 $("vari").onchange=async()=>{await showMandi();front($("mmsg"))};
 
+// उदाहरण सिर्फ़ हिंदी में; "सभी योजनाएँ" पर नहीं, वहाँ पूछने के ठीक नीचे खोजने के खाने हैं
+function examples(){$("egs").hidden=!isHi()||!$("all").hidden}
 function show(tab){
- if(window.speechSynthesis)speechSynthesis.cancel();
+ hush();
  $("voice").hidden=true;
  if(window.gsScene)gsScene.tab(tab);
  document.querySelectorAll("nav button").forEach(x=>{const on=x.dataset.tab===tab;x.setAttribute("aria-pressed",on);$(x.dataset.tab).hidden=!on});
- if(tab!=="mandi")$("mform").hidden=true;
+ if(tab!=="mandi")$("mform").hidden=$("varibox").hidden=true;
+ $("sform").hidden=tab!=="all";examples();
  return tab==="all"?search():tab==="mandi"?showMandi():Promise.resolve();
 }
 const front=e=>e.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
 // बटन सबसे ऊपर हैं और उनका पन्ना नीचे, इसलिए दबाने पर पन्ना सामने लाते हैं
 document.querySelectorAll("nav button").forEach(b=>b.onclick=async()=>{
- const tab=b.dataset.tab,done=show(tab);
- if(tab!=="mandi"){front($(tab));return}
+ $("ans").hidden=true;const tab=b.dataset.tab,done=show(tab);
+ if(tab!=="mandi"){front($(tab==="all"?"sform":tab));return}
  await done;
  if(!$("mandi").hidden)front($($("mform").hidden?"mandi":"mform"));
 });
@@ -692,11 +702,11 @@ $("fb").onsubmit=async e=>{
 
 async function setLang(code){
  if(!TEXT[code])try{await script("lang/"+code+".js",()=>TEXT[code])}catch{code="hi"}
- if(window.speechSynthesis)speechSynthesis.cancel();
+ hush();
  L=TEXT[code];$("lang").value=code;store.set("lang",code);$("voice").hidden=true;
  document.documentElement.lang=code;document.documentElement.dir=code==="ur"?"rtl":"ltr";document.title=t("app");
  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));$("paint").title=t("theme");$("paint").setAttribute("aria-label",t("theme"));nameOptions();
- $("ask").placeholder=t("askeg");$("egs").hidden=!isHi();$("ans").hidden=true;
+ $("ask").placeholder=t("askeg");examples();$("ans").hidden=true;
  fill("fbpart",[["","choose"],...PARTS]);$("fbout").textContent="";
  fill("cat",[["","all"],...CATS.map((c,i)=>[c,"c"+i])]);
  fill("who",[["","all"],...Object.keys(WHO).map(k=>[k,k])]);
@@ -859,7 +869,7 @@ function answer(head,lines,buttons=[],spoken=""){
  const english=/[A-Za-z]{3}/.test(text),tell=()=>say(english&&translated()?onScreen(a.querySelectorAll("h3,p")):text);
  b.type="button";b.onclick=tell;
  for(const [n,f] of buttons){const x=el("button",n);x.type="button";x.onclick=f;r.append(x)}
- r.append(b);a.append(r);a.hidden=false;a.scrollIntoView({block:"nearest"});
+ r.append(b,stopper());a.append(r);a.hidden=false;a.scrollIntoView({block:"nearest"});
 }
 function toState(k){$("state").value=k;store.set("state",k);results()}
 
@@ -965,7 +975,7 @@ async function named(text){
 async function ask(text){
  text=text.trim();if(!text)return;
  // जवाब अपने आप नहीं बोला जाता, सिर्फ़ "सुनें" दबाने पर; नया सवाल पिछली आवाज़ रोकता है
- if(window.speechSynthesis)speechSynthesis.cancel();
+ hush();
  const me=++arun;$("ask").value=text;$("micmsg").textContent=t("loading");
  let b;try{b=await names()}catch{$("micmsg").textContent=t("fail");return}
  if(me!==arun)return;
@@ -997,7 +1007,7 @@ function listen(code){
  const note=k=>{$("micmsg").textContent=t(k)};
  if(rec){rec.stop();return}
  if(!SR){note("micno");return}
- if(window.speechSynthesis)speechSynthesis.cancel();
+ hush();
  const r=rec=new SR();let said="",bad="";
  r.lang=code;r.interimResults=true;
  r.onresult=e=>{const a=[...e.results];$("ask").value=a.map(x=>x[0].transcript).join(" ");if(a.every(x=>x.isFinal))said=$("ask").value};
