@@ -131,7 +131,7 @@ function bolDocs(doc){
 }
 function bolScheme(slug,[name,ben,eli,doc]){
  const lines=x=>bolLines(x).map(l=>/[।:]$/.test(l)?l:l+"।").join(" ");
- const body=BOLO[slug]||["इस योजना में यह मिलता है।",lines(ben),eli?"अब सुनिए कि यह किसे मिलता है। "+lines(eli):"इसकी पूरी जानकारी अभी हिंदी में नहीं है।"].join(" ");
+ const body=BOLO[slug]||["इस योजना में यह मिलता है।",lines(ben),eli?"अब सुनिए कि यह किसे मिलता है। "+lines(eli):translated()?"बाकी जानकारी नीचे लिखी है।":"इसकी पूरी जानकारी अभी हिंदी में नहीं है।"].join(" ");
  return[bol("intro",{n:name.replace(/\s*\(([^)]*)\)/g,", $1")}),body,doc&&bolDocs(doc),bol("end")].filter(Boolean).join(" ");
 }
 

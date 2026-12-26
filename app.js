@@ -236,10 +236,11 @@ for(const k in LANGS)$("lang").append(new Option(LANGS[k],k));
 const HISTATE={"Andhra Pradesh":"आंध्र प्रदेश","Arunachal Pradesh":"अरुणाचल प्रदेश","Assam":"असम","Dadra & Nagar Haveli and Daman & Diu":"दादरा नगर हवेली और दमन दीव","Gujarat":"गुजरात","Jammu and Kashmir":"जम्मू और कश्मीर","Karnataka":"कर्नाटक","Kerala":"केरल","Lakshadweep":"लक्षद्वीप","Manipur":"मणिपुर","Meghalaya":"मेघालय","Mizoram":"मिज़ोरम","Nagaland":"नागालैंड","Odisha":"ओडिशा","Puducherry":"पुडुचेरी","Punjab":"पंजाब","Tamil Nadu":"तमिलनाडु","Telangana":"तेलंगाना","Tripura":"त्रिपुरा","West Bengal":"पश्चिम बंगाल"};
 const HILANG={en:"अंग्रेज़ी",as:"असमिया",bn:"बांग्ला",gu:"गुजराती",kn:"कन्नड़",ml:"मलयालम",mr:"मराठी",ne:"नेपाली",or:"ओड़िया",pa:"पंजाबी",ta:"तमिल",te:"तेलुगु",ur:"उर्दू"};
 const isHi=()=>$("lang").value==="hi";
-const stateName=k=>isHi()?HISTATE[k]||STATES[k][0]:STATES[k][0];
+// राज्य का नाम चुनी हुई भाषा में
+const stateName=k=>{const c=$("lang").value;return c==="en"?k:STATES[k][1]===c?STATES[k][0]:HISTATE[k]||STATES[k][1]==="hi"?lipi(HISTATE[k]||STATES[k][0],c):STATES[k][0]};
 function nameOptions(){
- $("q").placeholder=isHi()?"पेंशन, शादी, बीमा":"पेंशन, pension, shaadi";
- for(const o of $("state").options){const n=stateName(o.value);o.textContent=isHi()||n===o.value?n:n+" · "+o.value}
+ $("q").placeholder=isHi()?"पेंशन, शादी, बीमा":[...new Set(["पेंशन","शादी","बीमा"].map(h=>lipiWord(h,$("lang").value)))].join(", ");
+ for(const o of $("state").options){const n=stateName(o.value);o.textContent=n}
  for(const o of $("lang").options){const h=HILANG[o.value];o.textContent=isHi()&&h&&h!==LANGS[o.value]?h+" ("+LANGS[o.value]+")":LANGS[o.value]}
 }
 
@@ -323,11 +324,14 @@ const WHO={
 function fill(id,items){const v=$(id).value;$(id).replaceChildren(...items.map(([x,k])=>new Option(t(k),x)));$(id).value=v||""}
 // "पढ़ाई" जैसे शब्द दो तरह से लिखे जाते हैं, और बोलने पर नुक्ता या चंद्रबिंदु अक्सर नहीं आता: मिलाते समय दोनों हटा देते हैं
 const soft=w=>w.normalize("NFD").replace(/\u093c/g,"").replace(/\u0901/g,"\u0902").normalize("NFC");
-const topic=w=>WORDS.find(x=>x[0].test(soft(w)));
+// खोज के डिब्बे का नमूना: वही विषय चुनी हुई भाषा की लिपि में
+const RANGE={bn:0x980,as:0x980,pa:0xa00,gu:0xa80,or:0xb00,ta:0xb80,te:0xc00,kn:0xc80,ml:0xd00,ur:0x600};
+const lipiWord=(h,c)=>{const l=c==="en"?0:RANGE[c],x=l&&KHOJ.filter(([w,k])=>k===h&&w.codePointAt(0)>=l&&w.codePointAt(0)<l+256&&(l===0x600||w.codePointAt(0)<l+128)).pop();return c==="en"?{"पेंशन":"pension","शादी":"marriage","बीमा":"insurance"}[h]:x?x[0]:h};
+const topic=w=>WORDS.find(x=>x[0].test(soft(khoj(w))));
 const WORDS=[[/^(पेंशन|पेन्शन)/,"pension"],[/^(शादी|विवाह|ब्याह|निकाह|shaadi|shadi|vivah)/,"marriage|vivah|wedding|kanyadan"],[/^(छात्रवृत्ति|वज़ीफ़ा|वजीफा|स्कॉलरशिप)/,"scholarship|stipend"],[/^(पढ़ाई|पढ़ाई|शिक्षा|स्कूल|padhai)/,"educat|scholar|school|student"],[/^(घर|मकान|आवास|ghar|makaan|makan)/,"hous|awas|awaas|home"],[/^(किसान|खेती|फसल|फ़सल|kheti|fasal)/,"farmer|kisan|krishi|agricultur|crop"],[/^(पशु|गाय|भैंस|डेयरी|दूध|pashu|gaay|bhains)/,"animal|cattle|dairy|cow|buffalo|milk|livestock|pashu"],[/^(बकरी|bakri)/,"goat|sheep"],[/^(मछली|मत्स्य|machhli)/,"fish"],[/^(मुर्गी|murgi)/,"poultry"],[/^(इलाज|बीमारी|अस्पताल|दवा|ilaaj|ilaj)/,"medical|health|treatment|hospital|arogya"],[/^(विकलांग|बिकलांग|विक्लांग|दिव्यांग|दिव्यंग|अपंग|अपाहिज|लंगड़|लूला|लाचार|अंधा$|अंधे|अंधी|अंधो|नेत्रहीन|दृष्टिहीन|बहर[ाे]|बहरी|बहरों|गूंग|मूक|बधिर|हैंडी?कै?प|viklang|viklaang|divyang|apang|apahij|handica|disab|andh[ae]$|behr[ae]|langd|goong)/,"disab|divyang|handicap|विकलांग|दिव्यांग"],[/^(विधवा|बेवा|vidhwa|vidhva)/,"widow|vidhva|destitute wom"],[/^(बेटी|बेटिय|बिटिया|बच्ची|कन्या|लड़की|लड़किय|beti|ladki)/,"girl|kanya|daughter|balika|ladli|beti"],[/^(बुज़ुर्ग|वृद्ध|बूढ़|बुढ़|बुड्ढ|सीनियर|buzurg|bujurg|budh[ae]$|budhape|boodh)/,"old age|senior citizen|elderly|vridh"],[/^(मज़दूर|मजदूर|श्रमिक|mazdoor|majdoor)/,"labour|labor|worker|shramik"],[/^(महिला|औरत|स्त्री|mahila|aurat)/,"wom[ae]n|mahila"],[/^(कर्ज़|कर्ज|लोन|ऋण|karz|karj)/,"loan|credit"],[/^(बीमा|bima)/,"insurance|bima"],[/^(बिजली|bijli)/,"electric|solar|power"],[/^(सोलर|पंप|सिंचाई|sinchai)/,"solar|pump|irrigat|tube ?well"],[/^(ट्रैक्टर|मशीन|औज़ार)/,"tractor|machin|equipment|implement"],[/^(मौत|मृत्यु|अंतिम)/,"death|funeral|antyesti|ex-?gratia"],[/^(गर्भ|प्रसव|जच्चा)/,"pregnan|maternity|matru|delivery"],[/^(साइकिल|साईकिल|cycle)/,"cycle"],[/^(बेरोज़गार|berozgar|berojgar)/,"unemploy|berojgar|berozgar|rozgar|बेरोज"],[/^(गरीब|बीपीएल|garib|gareeb|bpl)/,"\\bpoor|\\bbpl\\b|below poverty|गरीब"],[/^(छात्र|विद्यार्थी|student|chhatr)/,"student|scholar|छात्र"],[/^(दुकान|धंधा|कारोबार|व्यापार|बिज़नेस|dukan|dukaan|business)/,"shop|business|entrepreneur|enterprise|दुकान"],[/^(दलित|एससी|dalit)/,"scheduled caste|अनुसूचित जाति"],[/^(रोज़गार|रोजगार|नौकरी|rozgar|rojgar|naukri)/,"employ|rozgar|rojgar|job"],[/^(राशन|अनाज)/,"ration|food|grain"],[/^(शौचालय)/,"toilet|sanita|shauchalaya"],[/^(कारीगर|बुनकर)/,"artisan|weaver|craft|handloom"],[/^(अनाथ)/,"orphan"],[/^(खेल)/,"sport"]].map(([a,b])=>[RegExp(soft(a.source)),b]);
 // बोलचाल में पूछी जाने वाली बड़ी योजनाएँ: ये सबसे ऊपर आती हैं, चाहे असली नाम कुछ और हो
 const POPULAR=[["आयुष्मान|आरोग्य|गोल्डन कार्ड|इलाज|ayushman|golden card","ab-pmjay"],["उज्ज्वला|उज्जवला|गैस|सिलेंडर|सिलिंडर|ujjwala|ujjawala|gas |cylinder|silindar","pmuy2 pmuy"],["किसान सम्मान|पीएम किसान|प्रधानमंत्री किसान|^किसान|सम्मान निधि|kisan samman|pm kisan|^kisan","pm-kisan kcc pmfby"],["किसान क्रेडिट|केसीसी|kisan credit|kcc","kcc"],["फसल बीमा|fasal bima","pmfby"],["आवास|घर बन|मकान|पक्का घर|^घर|awas yoj|awaas|ghar ban|makan","pmay-g pmay-u"],["विश्वकर्मा|सिलाई|vishwakarma|vishvakarma|silai","pmv"],["मुद्रा|mudra","pmmy"],["जन ?धन|jan ?dhan","pmjdy"],["सूर्य ?घर|सोलर|मुफ्त बिजली|बिजली|surya ?ghar|solar|bijli|bijlee","pmsgmb"],["अटल पेंशन|atal pension","apy"],["मातृ वंदना|मातृत्व|गर्भवती|matru vandana|garbhvati","pmmvy jsy1 jssk"],["जननी|janani","jsy1 jssk"],["जीवन ज्योति|jeevan jyoti","pmjjby"],["सुरक्षा बीमा|suraksha bima","pmsby"],["स्वनिधि|रेहड़ी|ठेला|ठेले|svanidhi|swanidhi","pm-svanidhi"],["मनरेगा|नरेगा|जॉब कार्ड|nrega|job card","mgnrega"],["राशन|अनाज|अन्न|ration|rashan","pm-gkay"],["शौचालय|स्वच्छ भारत|shauchalay|sauchalay|toilet","sbm-g-ii sbm-g-i"],["श्रम योगी|मानधन|shram yogi|maandhan","pm-sym pmkmdy"],["वृद्धावस्था|बुढ़ापा|वृद्ध पेंशन|बुजुर्ग|vridha","nsap-ignoaps"],["टीबी|क्षय|निक्षय|nikshay","nikshay"]].map(([a,b])=>[RegExp(soft(a),"i"),b.split(" ")]);
-const popular=q=>[...new Set(POPULAR.flatMap(([r,s])=>r.test(soft(q.trim()))?s:[]))];
+const popular=q=>[...new Set(POPULAR.flatMap(([r,s])=>r.test(soft(q.trim()))||r.test(soft(q.trim().split(/\s+/).map(khoj).join(" ")))?s:[]))];
 // हिंदी में बोला नाम अंग्रेज़ी में लिखे नाम से मिलाना: "आयुष्मान" और "Ayushman"
 const nameFold={};
 const heard=(name,w)=>{const f=fold(w);return f.length>3&&(nameFold[name]??=name.split(/[^\p{L}\p{M}\p{N}]+/u).map(fold).filter(x=>x.length>3)).some(n=>n===f||f.length>4&&loose(n)===loose(f)&&loose(f).length>2||f.length>5&&n.length>5&&near1(n,f))};
@@ -393,11 +397,13 @@ function more(){
   if(i>=0)c.append(el("span",t("c"+i),"tag"));
   c.append(eng(h,hin));
   if(noHindi&&hin&&hin[1])c.append(el("p",hin[1],"txt short"));
-  if(noHindi)c.append(el("p","इसकी पूरी जानकारी अभी हिंदी में नहीं है।","txt short"));
-  else if(ben)c.append(eng(el("p",ben.replace(/\n/g," "),body+" short")));
-  d.append(el("summary",noHindi?"अंग्रेज़ी में पढ़ें":t("open")));
+  if(noHindi)c.append(el("p","इसकी पूरी जानकारी अभी हिंदी में नहीं है।","txt short ifraw"));
+  if(ben&&!(noHindi&&hin&&hin[1]))c.append(eng(el("p",ben.replace(/\n/g," "),body+" short"+(noHindi?" iftr":""))));
+  const sm=el("summary");d.append(sm);
+  if(noHindi)sm.append(el("span","अंग्रेज़ी में पढ़ें","ifraw"),el("span",t("open"),"iftr"));else sm.textContent=t("open");
   for(const [k,x] of [["b",ben],["e",eli],["d",doc]])d.append(el("h4",t(k)),x?eng(el("p",x,body)):el("p",t("seesite")));
   if(full||hin&&hin[1]){const b=el("button",t("listen"));b.type="button";b.onclick=()=>say(bolScheme(s.s,hin));r.append(b)}
+  else{const b=el("button",t("listen"),$("lang").value==="en"?"":"iftr");b.type="button";b.onclick=()=>say(onScreen(c.querySelectorAll("h3,p.short:not(.ifraw)"+(d.open?",details h4,details p":""))));r.append(b)}
   r.append(site(base+encodeURIComponent(s.s)));
   c.append(d,r);$("list").append(c);
  }
@@ -414,14 +420,15 @@ const MANDI={},MARKETS={},CROPS={};
 window.GS_MANDI=(k,x)=>{MARKETS[k]=x.m||[];MANDI[k]=(x.r||[]).map(([m,c,v,lo,hi,mid,d])=>[x.m[m][0],x.m[m][1],x.c[c],x.v[v],lo,hi,mid,x.d[d]]).filter(r=>r[6]>0)};
 window.GS_CROPS=text=>text.trim().split("\n").forEach(l=>{const [names,...tr]=l.split("|");names.split(";").forEach(n=>CROPS[n]=tr)});
 const CROPLANG=["hi","as","bn","gu","kn","ml","mr","ne","or","pa","ta","te","ur"];
-const crop=n=>{const x=(CROPS[n]||[])[CROPLANG.indexOf($("lang").value)];return !x?n:isHi()?x:x+" ("+n+")"};
+const crop=n=>{const x=(CROPS[n]||[])[CROPLANG.indexOf($("lang").value)];return x||($("lang").value==="en"?n:n.replace(/(\S)\(/g,"$1 ("))};
 const PLACES={},KINDS={},HINAME={};
 window.GS_PLACES=(p,k)=>[[p,PLACES],[k,KINDS]].forEach(([text,to])=>text.trim().split("\n").forEach(l=>{const i=l.lastIndexOf("=");to[l.slice(0,i)]=l.slice(i+1)}));
 // मंडी का नाम वैसा ही जैसा सरकारी डेटा में है; हिंदी में सिर्फ़ हिंदी नाम, जहाँ पता है
 const bare=n=>n.replace(/\s*\bAPMC$/i,"");
 function hindiName(n){if(!HINAME.agra)for(const k in PLACES)HINAME[k.toLowerCase()]=PLACES[k];return HINAME[n.toLowerCase()]}
-const place=n=>isHi()&&hindiName(n)||n;
-const market=n=>{const h=isHi()&&hindiName(bare(n));return h?h+(bare(n)===n?"":" एपीएमसी"):n};
+const local=n=>{const c=$("lang").value,h=c!=="en"&&hindiName(n);return h?lipi(h,c):""};
+const place=n=>local(n)||n;
+const market=n=>{const h=local(bare(n));return h?h+(bare(n)===n?"":" "+lipi("एपीएमसी",$("lang").value)):$("lang").value==="en"?n:n.replace(/\bAPMC$/i,lipi("एपीएमसी",$("lang").value))};
 const slug=k=>k.toLowerCase().replace(/[^a-z]+/g,"-");
 const day=d=>d.split("/").reverse().join("");
 const newest=rows=>rows.reduce((a,r)=>day(r[7])>day(a)?r[7]:a,"01/01/2000");
@@ -639,10 +646,14 @@ const AFTER=set("में का की के से जिला ज़िल
 const digits=s=>s.replace(/[०-९০-৯੦-੯૦-૯୦-୯௦-௯౦-౯೦-೯൦-൯]/g,c=>(c.codePointAt(0)-0x966)%128).replace(/[۰-۹]/g,c=>c.codePointAt(0)-0x6F0);
 
 // वाक्य से राज्य, जगह और फ़सल निकालना
+// मराठी और नेपाली में "का" शब्द से जुड़ा रहता है: "कांद्याचा", "गहुँको"
+const bareWord=(w,b)=>{const x=/^(mr|ne)$/.test($("lang").value)&&!b.crops.has(fold(w))&&w.match(/^(.{2,}?)(चा|ची|चे|च्या|को)$/);return x?x[1]:w};
 function understand(text,b){
  const raw=digits(text.normalize("NFC")).toLowerCase().split(/[\s,.?!।;:"“”]+/).filter(Boolean);
  const isPrice=w=>PRICE.has(w)||PRICE2.test(w),price=raw.some(isPrice);
- let words=raw.map((w,i)=>({w,i,first:i===0,next:raw[i+1]})).filter(x=>!STOP.has(x.w)&&!isPrice(x.w)&&!PLAN.test(x.w));
+ // "గృహ" या "ବିବାହ" जैसे शब्द योजना के विषय हैं: भाव न पूछा हो तो इन्हें फ़सल या जगह का नाम नहीं मानते
+ const about=raw.filter(w=>!price&&khoj(w)!==w&&khoj(w)!=="लिए");
+ let words=raw.map((w,i)=>({w,i,first:i===0,next:raw[i+1]})).filter(x=>!STOP.has(x.w)&&!isPrice(x.w)&&!PLAN.test(x.w)&&khoj(x.w)!=="लिए"&&!about.includes(x.w)).map(x=>({...x,w:bareWord(x.w,b)}));
  const grams=n=>words.slice(0,Math.max(0,words.length-n+1)).map((x,i)=>{const w=words.slice(i,i+n).map(y=>y.w).join("");return{x,n,w,f:fold(w),i}});
  const tail=/[\u0980-\u0D7F]/.test(text),C=(tail||/[\u0600-\u06FF]/.test(text))?b.all:b.crops;
  const eat=g=>{words=words.filter((_,i)=>i<g.i||i>=g.i+g.n)};
@@ -680,7 +691,7 @@ function understand(text,b){
  // सिर्फ़ "दाल" या "मेथी" जैसा एक शब्द: नाम में वह शब्द रखने वाली सभी चीज़ें
  if(!crops.length)for(const x of words){const c=Object.keys(CROPS).filter(n=>(CROPS[n][0]||"").normalize("NFC").split(/[\s()]+/).includes(x.w));if(c.length){crops=c;words=words.filter(y=>y!==x);break}}
  if(!spots.length&&(raw.filter(w=>/^(मंडी|मण्डी|mandi)$/.test(w)).length>1||/(मंडी|मण्डी|mandi)\s+(ज़िल|जिल|zil|jil|dist)/i.test(text)))spots=b.places.filter(p=>p.d==="Mandi"&&!p.m).slice(0,1);
- return{raw,price,state,spots,crops:[...new Set(crops)],rest:words.map(x=>x.w)};
+ return{raw,price,state,spots,crops:[...new Set(crops)],rest:[...about,...words.map(x=>x.w)]};
 }
 
 // "मेरी उम्र 65 साल है, मैं महिला हूँ, कमाई 40 हज़ार" से फ़ॉर्म के जवाब
@@ -702,15 +713,20 @@ function about(text){
  return{o,self:has("(^|\\s)(मैं|मेरी|मेरा|मुझे|हूँ|हूं|main|mai|meri|mera|mujhe|hoon|hun|i am|i'm|my)(\\s|$)")};
 }
 
+// Google का टूल (anuvaad.js) पेज बदल चुका हो तो बोलने के लिए स्क्रीन का बदला हुआ लेख लेते हैं, मूल अंग्रेज़ी नहीं
+const translated=()=>/translated-(ltr|rtl)/.test(document.documentElement.className);
+const onScreen=nodes=>[...nodes].map(x=>x.textContent.trim()).filter(Boolean).join(". ");
 // spoken: बोलने वाला रूप (lang/bol.js); न हो तो स्क्रीन की लाइनें ही बोली जाती हैं
 function answer(head,lines,speak,buttons=[],spoken=""){
  const a=$("ans"),r=el("div","","row"),b=el("button",t("listen"));
  a.replaceChildren(...head?[el("h3",head)]:[],...lines.filter(Boolean).map(x=>el("p",x)));
  const text=spoken||[head,...lines].filter(Boolean).map(x=>x.replace(/ \([A-Za-z][^)]*\)/g,"")).join(". ");
- b.type="button";b.onclick=()=>say(text);
+ const english=/[A-Za-z]{3}/.test(text),tell=()=>say(english&&translated()?onScreen(a.querySelectorAll("h3,p")):text);
+ b.type="button";b.onclick=tell;
  for(const [n,f] of buttons){const x=el("button",n);x.type="button";x.onclick=f;r.append(x)}
  r.append(b);a.append(r);a.hidden=false;a.scrollIntoView({block:"nearest"});
- if(speak)say(text);
+ // अनुवाद को आने में थोड़ा समय लगता है
+ if(speak)english&&translated()?setTimeout(()=>{if(b.isConnected)tell()},1500):tell();
 }
 function toState(k){$("state").value=k;store.set("state",k);results()}
 
@@ -750,7 +766,7 @@ function planWords(text){
  let w=digits(text.normalize("NFC")).toLowerCase().split(/[\s,.?!।"“”-]+/).filter(Boolean);
  // राज्य का नाम ("उत्तर प्रदेश" दो शब्द है) खोज में नहीं, राज्य के डिब्बे में जाता है
  for(let n=3;n;n--)for(let i=0;i+n<=w.length;)if(book.states.has(fold(w.slice(i,i+n).join(""))))w.splice(i,n);else i++;
- return w.filter(x=>!STOP.has(x)&&!FILLER.has(x)&&!/^\d+$/.test(x)&&!PLAN.test(x));
+ return w.filter(x=>!STOP.has(x)&&!FILLER.has(x)&&!FILLER.has(khoj(x))&&khoj(x)!=="लिए"&&!/^\d+$/.test(x)&&!PLAN.test(x));
 }
 async function planAnswer(u,speak,text){
  const ks=[...new Set(u.spots.map(p=>p.k))],st=u.state||(ks.length===1?ks[0]:"");

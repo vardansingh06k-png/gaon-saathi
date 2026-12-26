@@ -84,6 +84,11 @@ summary{cursor:pointer;font-weight:600;color:var(--main);min-height:44px;display
 summary::before{content:"+";font-size:24px;width:26px}
 details[open] summary::before{content:"–"}
 .en{white-space:pre-line;font:16px/1.5 "Segoe UI",Roboto,sans-serif;margin:4px 0}
+/* Google Translate की ऊपर वाली पट्टी पेज को खिसकाती है; Google का नाम पेज के नीचे रहता है */
+.skiptranslate>iframe,iframe.skiptranslate{display:none!important}
+body{top:0!important}
+/* iftr: सिर्फ़ अनुवाद हो जाने पर; ifraw: सिर्फ़ अनुवाद न होने पर */
+html:not(.translated-ltr):not(.translated-rtl) .iftr,html.translated-ltr .ifraw,html.translated-rtl .ifraw{display:none!important}
 .txt{white-space:pre-line;margin:4px 0}
 .short{color:var(--soft);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
 .item{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
@@ -217,10 +222,13 @@ html:lang(hi) .nothi,html:not(:lang(hi)) .inhi{display:none}
 <div class="card"><p><span data-t="m2"></span>: <a href="tel:155261">155261</a></p></div>
 </section>
 
-<footer><span data-t="foot"></span><p id="visits" hidden><span data-t="visits"></span>: <strong id="vall"></strong> · <span data-t="today"></span>: <strong id="vday"></strong></p></footer>
+<footer><span data-t="foot"></span><p id="visits" hidden><span data-t="visits"></span>: <strong id="vall"></strong> · <span data-t="today"></span>: <strong id="vday"></strong></p><div id="anuvaad" class="notranslate"></div></footer>
 </main>
 <script src="lang/bol.js"></script>
+<script src="lang/lipi.js"></script>
+<script src="lang/khoj.js"></script>
 <script src="app.js"></script>
+<script src="anuvaad.js"></script>
 <script src="scene.js"></script>
 </body>
 </html>

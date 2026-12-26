@@ -27,20 +27,20 @@ Pull requests 5 and 6 and branch `yojana-hindi-voice` are combined on one branch
 - Central schemes in Hindi: `lang/yojana-central.js` has 121 in full, `lang/naam-central.js` has the names of the other 563, and `lang/laabh-central.js` has a one-line benefit for 411 of those. These are our own translations, not official text.
 - Still in English: the details of those 563, the central schemes in the other languages, and the schemes of every state except Uttar Pradesh.
 
-### Automatic translation: tried, not proven
+### Automatic translation (`anuvaad.js`), in pull request 7, not live
 
-The Google Translate website widget (`translate.google.com/translate_a/element.js`) was tried from the browser console only. No code for it is in the repository.
-
-- It loaded and offered 249 languages.
-- With `notranslate` on `body`, nothing was translated. Marking only the parts that are already translated was tried next, but the Google bar had been closed by then, so that result says nothing. A clean retry was stopped before it gave a result.
-- To settle: does it translate cards added later (More button, search, tab change), does the bar cover the sticky header, and does it work on a phone?
-- It needs internet and sends the visible page text to Google. Tell the user this before it goes live, and keep the original text when offline.
-- "Listen" and search use the original data, not the translated page, so they need their own check.
+- Order: our own files first, then place names written in the chosen script (`lang/lipi.js`), then the Google Translate website widget for text that is still English.
+- The widget loads only when English is visible and the phone is online. It sends the visible page text to Google. Offline, that text stays in English.
+- The widget cannot switch back to English, so the page reloads for that. It does not translate `<select>` lists, so `lists()` does it through an invisible layer.
+- `mark()` splits text only when there is more than one piece. Otherwise the MutationObserver loops forever.
+- Spoken and typed search words for all languages are in `lang/khoj.js`. These are for matching and are not shown, except three used in the search box hint.
+- "Listen" reads the translated text on the screen where the original is English.
+- No native speaker has checked the place names, search words or machine translation. Not tried on a real phone.
 
 ## Next steps
 
-1. Get automatic translation working in all three tabs and in the answer box.
-2. Check district and mandi names in each language.
+1. Check "Listen" on a real phone in each language (many phones lack some voices).
+2. Have speakers check place names.
 3. Run the A to Z test: every state, language, tab, theme, phone width, offline, voice.
 4. Ask the user before merging to `main`, because that changes the public link.
 
