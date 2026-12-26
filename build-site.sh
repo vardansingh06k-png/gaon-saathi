@@ -4,4 +4,4 @@ set -e
 rm -rf site
 mkdir site
 cp gaon-saathi.html site/index.html
-cp -r app.js scene.js data lang mandi site/
+cp -r app.js anuvaad.js scene.js data lang mandi site/

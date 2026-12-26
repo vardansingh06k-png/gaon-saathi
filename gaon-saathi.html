@@ -84,6 +84,11 @@ summary{cursor:pointer;font-weight:600;color:var(--main);min-height:44px;display
 summary::before{content:"+";font-size:24px;width:26px}
 details[open] summary::before{content:"–"}
 .en{white-space:pre-line;font:16px/1.5 "Segoe UI",Roboto,sans-serif;margin:4px 0}
+/* Google Translate की ऊपर वाली पट्टी पेज को खिसकाती है; Google का नाम पेज के नीचे रहता है */
+.skiptranslate>iframe,iframe.skiptranslate{display:none!important}
+body{top:0!important}
+/* iftr: सिर्फ़ अनुवाद हो जाने पर; ifraw: सिर्फ़ अनुवाद न होने पर */
+html:not(.translated-ltr):not(.translated-rtl) .iftr,html.translated-ltr .ifraw,html.translated-rtl .ifraw{display:none!important}
 .txt{white-space:pre-line;margin:4px 0}
 .short{color:var(--soft);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
 .item{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
@@ -103,6 +108,7 @@ h3 .pic{display:inline-grid;margin-right:12px;vertical-align:middle}
 .note{background:var(--maybebg);border-radius:10px;padding:12px 14px;margin-top:16px}
 footer,.credit{color:var(--soft);font-size:16px;margin-top:28px}
 .credit a{color:inherit}
+html:lang(hi) .nothi,html:not(:lang(hi)) .inhi{display:none}
 </style>
 </head>
 <body>
@@ -153,6 +159,8 @@ footer,.credit{color:var(--soft);font-size:16px;margin-top:28px}
 <label for="ask" data-t="ask"></label>
 <div class="askrow"><input id="ask" type="search" enterkeyhint="search" autocomplete="off"><button type="button" id="mic" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span data-t="speak"></span></button><button class="solid" data-t="askgo"></button></div>
 <p class="hint small" id="micmsg" role="status" data-t="micnote"></p>
+<div id="egs" lang="hi" hidden><p class="small"><strong>ऐसे पूछिए:</strong> राज्य का नाम, किसके लिए, और "योजना" बोलिए। भाव के लिए जगह और फ़सल का नाम बोलिए।</p>
+<div class="row"><button type="button">उत्तर प्रदेश में विकलांग के लिए योजना</button><button type="button">बेटी की शादी के लिए योजना</button><button type="button">विधवा पेंशन</button><button type="button">शामली में गुड़ का भाव</button></div></div>
 </form>
 <div id="ans" class="card" aria-live="polite" tabindex="-1" hidden></div>
 <nav>
@@ -196,7 +204,7 @@ footer,.credit{color:var(--soft);font-size:16px;margin-top:28px}
 <p id="count" role="status" style="font-weight:600;margin:18px 0 0"></p>
 <div id="list"></div>
 <button type="button" class="go alt" id="more" hidden data-t="more"></button>
-<p class="credit"><span data-t="credit"></span> <span dir="ltr" lang="en">Source: <a target="_blank" rel="noopener" href="https://huggingface.co/datasets/siva0072/indian-government-schemes-2025">SmartDuke Technologies</a> (<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), from myScheme, July 2026. Shortened.</span></p>
+<p class="credit"><span data-t="credit"></span> <span class="nothi" dir="ltr" lang="en">Source: <a target="_blank" rel="noopener" href="https://huggingface.co/datasets/siva0072/indian-government-schemes-2025">SmartDuke Technologies</a> (<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), from myScheme, July 2026. Shortened.</span> <span class="inhi" lang="hi">जानकारी: <a target="_blank" rel="noopener" href="https://huggingface.co/datasets/siva0072/indian-government-schemes-2025">स्मार्टड्यूक टेक्नोलॉजीज़</a> (<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">सीसी बाय 4.0</a> लाइसेंस), माईस्कीम साइट से, जुलाई 2026। छोटा किया और हिंदी में अनुवाद किया गया।</span></p>
 </section>
 
 <section id="mandi" hidden>
@@ -210,14 +218,17 @@ footer,.credit{color:var(--soft);font-size:16px;margin-top:28px}
 <div id="mlist"></div>
 <button type="button" class="go alt" id="mmore" hidden data-t="more"></button>
 <p class="credit" data-t="msrc"></p>
-<a class="go alt" target="_blank" rel="noopener" href="https://agmarknet.gov.in/"><span data-t="site"></span>&nbsp;(Agmarknet)</a>
+<a class="go alt" target="_blank" rel="noopener" href="https://agmarknet.gov.in/"><span data-t="site"></span>&nbsp;(<span class="nothi">Agmarknet</span><span class="inhi">एगमार्कनेट</span>)</a>
 <div class="card"><p><span data-t="m2"></span>: <a href="tel:155261">155261</a></p></div>
 </section>
 
-<footer><span data-t="foot"></span><p id="visits" hidden><span data-t="visits"></span>: <strong id="vall"></strong> · <span data-t="today"></span>: <strong id="vday"></strong></p></footer>
+<footer><span data-t="foot"></span><p id="visits" hidden><span data-t="visits"></span>: <strong id="vall"></strong> · <span data-t="today"></span>: <strong id="vday"></strong></p><div id="anuvaad" class="notranslate"></div></footer>
 </main>
 <script src="lang/bol.js"></script>
+<script src="lang/lipi.js"></script>
+<script src="lang/khoj.js"></script>
 <script src="app.js"></script>
+<script src="anuvaad.js"></script>
 <script src="scene.js"></script>
 </body>
 </html>

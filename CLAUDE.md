@@ -1,0 +1,53 @@
+# Gaon Saathi: context and working rules
+
+A village help app: government schemes and mandi prices, with voice. Plain HTML and JavaScript, no libraries or build step. It must also work from `file://`, offline and on old phones. Live at https://vardansingh06k-png.github.io/gaon-saathi/ (GitHub Pages, `main`, root folder).
+
+## How the user wants the work done
+
+- Reply in simple Hinglish (Hindi in Roman script).
+- Use Graphify first for every code lookup, however small (repository `vardansingh06k-png/gaon-saathi`), with narrow questions and small budgets. It indexes `main` only, so read unmerged branch changes directly.
+- Do not waste tokens.
+- Report each step as it finishes, not everything at the end.
+- Finish the pending work first. Run the full A to Z app test last.
+- Use official mandi names only, and no photos.
+- Never put the data.gov.in API key in the app, the repository or a chat. It lives in a git-ignored file and a GitHub secret.
+
+## What the user asked for
+
+- When a state is selected, its schemes appear in that state's official language. The app already switches language when the state changes (`STATES` in `app.js`).
+- Whatever language is chosen, everything in all three tabs (my schemes, all schemes, mandi prices) and in search answers appears in that language automatically: schemes, crops, districts and mandis.
+- No separate hand-written translations. The user stopped that work, so do not write the remaining ones.
+- Asking for a scheme by voice must find it.
+
+## Where the work stands (26 December 2026)
+
+Pull request 7 combined pull requests 5 and 6 and branch `yojana-hindi-voice`.
+
+- Spoken Hindi names match English scheme names (`heard`, `POPULAR` and `popular` in `app.js`), and well-known schemes come first. Not checked with a real microphone.
+- Central schemes in Hindi: `lang/yojana-central.js` has 121 in full, `lang/naam-central.js` has the names of the other 563, and `lang/laabh-central.js` has a one-line benefit for 411 of those. These are our own translations, not official text.
+- Still in English: the details of those 563, the central schemes in the other languages, and the schemes of every state except Uttar Pradesh.
+
+### Automatic translation (`anuvaad.js`), went live with pull request 7
+
+- Order: our own files first, then place names written in the chosen script (`lang/lipi.js`), then the Google Translate website widget for text that is still English.
+- The widget loads only when English is visible and the phone is online. It sends the visible page text to Google. Offline, that text stays in English.
+- The widget cannot switch back to English, so the page reloads for that. It does not translate `<select>` lists, so `lists()` does it through an invisible layer.
+- `mark()` splits text only when there is more than one piece. Otherwise the MutationObserver loops forever.
+- Spoken and typed search words for all languages are in `lang/khoj.js`. These are for matching and are not shown, except three used in the search box hint.
+- `akshar()` in `lang/lipi.js` spells leftover Latin words ("DOB", names without a Hindi form) in the chosen script. Web addresses stay as they are.
+- "Listen" reads the translated text on the screen where the original is English.
+- No native speaker has checked the place names, search words or machine translation. Not tried on a real phone.
+
+## Next steps
+
+1. Check "Listen" on a real phone in each language (many phones lack some voices).
+2. Have speakers check place names.
+3. Run the A to Z test: every state, language, tab, theme, phone width, offline, voice.
+4. Ask the user before merging to `main`, because that changes the public link.
+
+## Known issues
+
+- Pull requests show a failed Cloudflare build. The cause is only in the Cloudflare log, which has not been read. GitHub Pages is not affected.
+- `lang/bol-uttar-pradesh.js`, entry `nfbsup`: Graphify reports an income limit of 56,450 rupees where other entries say 56,460. Check the official figure.
+- The visit counter calls an outside service (Abacus), which can see visitors' IP addresses.
+- The step in `mandi-bhav.yml` that rebuilds Pages after the daily price update has not run yet.

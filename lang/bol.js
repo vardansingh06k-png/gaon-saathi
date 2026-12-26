@@ -104,9 +104,12 @@ function bolRs(n){
  const r=Math.floor(n),p=Math.round((n-r)*100);
  return r.toLocaleString("en-IN")+" रुपये"+(p?" "+p+" पैसे":"");
 }
+// इन भाषाओं के महीने कई ब्राउज़र नहीं जानते और "M12" या "December" लिख देते हैं
+const MAHINE={"as":"জানুৱাৰী ফেব্ৰুৱাৰী মাৰ্চ এপ্ৰিল মে’ জুন জুলাই আগষ্ট ছেপ্তেম্বৰ অক্টোবৰ নৱেম্বৰ ডিচেম্বৰ","ne":"जनवरी फेब्रुअरी मार्च अप्रिल मे जुन जुलाई अगस्ट सेप्टेम्बर अक्टोबर नोभेम्बर डिसेम्बर","or":"ଜାନୁଆରୀ ଫେବୃଆରୀ ମାର୍ଚ୍ଚ ଅପ୍ରେଲ ମଇ ଜୁନ ଜୁଲାଇ ଅଗଷ୍ଟ ସେପ୍ଟେମ୍ବର ଅକ୍ଟୋବର ନଭେମ୍ବର ଡିସେମ୍ବର","pa":"ਜਨਵਰੀ ਫ਼ਰਵਰੀ ਮਾਰਚ ਅਪ੍ਰੈਲ ਮਈ ਜੂਨ ਜੁਲਾਈ ਅਗਸਤ ਸਤੰਬਰ ਅਕਤੂਬਰ ਨਵੰਬਰ ਦਸੰਬਰ"};
 function bolDate(d){
  const [a,b,c]=d.split("/").map(Number),x=new Date(c,b-1,a),o={day:"numeric",month:"long"};
  if(c!==new Date().getFullYear())o.year="numeric";
+ const own=MAHINE[$("lang").value];if(own)return a+" "+own.split(" ")[b-1]+(o.year?" "+c:"");
  return x.toLocaleDateString($("lang").value+"-IN-u-nu-latn",o);
 }
 
@@ -131,7 +134,7 @@ function bolDocs(doc){
 }
 function bolScheme(slug,[name,ben,eli,doc]){
  const lines=x=>bolLines(x).map(l=>/[।:]$/.test(l)?l:l+"।").join(" ");
- const body=BOLO[slug]||["इस योजना में यह मिलता है।",lines(ben),"अब सुनिए कि यह किसे मिलता है।",lines(eli)].join(" ");
+ const body=BOLO[slug]||["इस योजना में यह मिलता है।",lines(ben),eli?"अब सुनिए कि यह किसे मिलता है। "+lines(eli):translated()?"बाकी जानकारी नीचे लिखी है।":"इसकी पूरी जानकारी अभी हिंदी में नहीं है।"].join(" ");
  return[bol("intro",{n:name.replace(/\s*\(([^)]*)\)/g,", $1")}),body,doc&&bolDocs(doc),bol("end")].filter(Boolean).join(" ");
 }
 
@@ -179,6 +182,23 @@ function bolFound(count,names,mine,button=mine){
  if(!isHi())return"";
  names=names.map(n=>n.replace(/\s*\([^)]*\)/g,""));
  return(mine?"आपने जो बताया, उसके हिसाब से ":"आपने जो पूछा, उससे जुड़ी ")+count.toLocaleString("en-IN")+(count>1?" योजनाएँ मिली हैं। "+(count>names.length?"इनमें से कुछ हैं: ":"ये हैं: "):" योजना मिली है। यह है: ")+bolAnd(names)+"।"+(button?" पूरी बात सुननी हो, तो नीचे योजना के साथ बने \"सुनें\" बटन को दबाइए।":"");
+}
+
+// योजना का फ़ायदा एक लाइन में, स्क्रीन के जवाब के लिए
+function bolShort(ben){const a=bolLines(ben);return a[0].endsWith(":")&&a[1]?a[0]+" "+a[1]:a[0]}
+// खोज का जवाब: सिर्फ़ नाम नहीं, हर योजना में क्या मिलता है वह भी (पहले कुछ वाक्य, जब तक फ़ायदे की बात न आ जाए)
+function bolGist(x){
+ const a=(BOLO[x.slug]||"").match(/[^।]+।/g);
+ if(!a)return x.ben?bolShort(x.ben).replace(/।?$/,"।"):"";
+ const i=a.slice(0,3).findIndex(s=>/रुपये|मुफ़्त|पूरा पैसा/.test(s));
+ return a.slice(0,i<0?1:i+1).join("").trim();
+}
+function bolPlans(count,top){
+ if(!isHi())return"";
+ const told=top.filter(x=>x.ben),name=x=>x.name.replace(/\s*\([^)]*\)/g,"");
+ if(!told.length)return bolFound(count,top.map(x=>x.name),false,false);
+ const nth=["पहली योजना है","दूसरी है","तीसरी है","चौथी है"];
+ return"आपने जो पूछा, उससे जुड़ी "+count.toLocaleString("en-IN")+(count>1?" योजनाएँ मिली हैं। ":" योजना मिली है। ")+told.map((x,i)=>(count>1?nth[i]:"यह है")+" "+name(x)+"। "+bolGist(x)).join(" ")+(count>told.length?" बाकी योजनाएँ नीचे सूची में हैं।":"")+" किसी योजना की शर्तें और कागज़ जानने हों, तो उसके नीचे \"सुनें\" बटन दबाइए।";
 }
 
 // बहुत लंबा पाठ Chrome की आवाज़ बीच में ही छोड़ देती है, इसलिए एक-एक वाक्य अलग देते हैं
