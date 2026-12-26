@@ -21,6 +21,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\serve.ps1
 
 फिर `http://localhost:8765` खोलें।
 
+## पब्लिक लिंक
+
+ऐप Cloudflare Pages से चलता है (repo private रह सकता है)। लिंक वहाँ के dashboard में दिखता है।
+
+main में हर बदलाव पर, यानी रोज़ भाव आने के बाद भी, साइट अपने-आप अपडेट होती है। Build command `sh build-site.sh` और output folder `site` है; साइट पर सिर्फ़ ऐप की फ़ाइलें जाती हैं।
+
+सबसे नीचे कुल और आज की विज़िट दिखती हैं। गिनती [Abacus](https://v2.jasoncameron.dev/abacus) नाम की मुफ़्त सेवा रखती है; ऐप उसे नाम, जगह या जवाब नहीं भेजता, पर हर वेबसाइट की तरह उसे खोलने वाले का IP पता दिख सकता है। गिनती अंदाज़े के लिए है, कोई चाहे तो इसे बढ़ा सकता है।
+
 ## भाव कैसे अपडेट होते हैं
 
 GitHub Actions (`.github/workflows/mandi-bhav.yml`) रोज़ रात 12 बजे (भारत समय) `update-mandi.ps1` चलाता है। भाव data.gov.in से आते हैं। इसके लिए repo के Secrets में `DATA_GOV_API_KEY` चाहिए।
