@@ -53,7 +53,7 @@ main{max-width:672px;margin:auto;position:relative;background:var(--bg);overflow
 @media (max-height:500px){header{position:relative;top:0}html{scroll-padding-top:12px}}
 /* 3D gehrai: card, khaane, button */
 .card{box-shadow:0 1px 0 var(--shine) inset,0 2px 3px #0b2a1c14,0 12px 24px -10px #0b2a1c40}
-select,input{box-shadow:0 2px 5px #0b2a1c1f inset}
+select,input,textarea{box-shadow:0 2px 5px #0b2a1c1f inset}
 button,.go,.row a{box-shadow:0 5px 0 var(--edge),0 10px 16px -6px #0b2a1c66}
 button:active,.go:active,.row a:active,nav button[aria-pressed=true]{transform:translateY(4px);box-shadow:0 1px 0 var(--edge),0 3px 6px -2px #0b2a1c66}
 #mic[aria-pressed=true]{box-shadow:0 1px 0 #5e1010,0 0 0 6px #9b1c1c33}
@@ -84,7 +84,7 @@ h3{font-size:20px;margin:0;line-height:1.4}
 h4{font-size:17px;margin:14px 0 2px}
 .hint{color:var(--soft);margin:0 0 14px}
 label{display:block;font-weight:600;margin-top:14px}
-select,input{font:inherit;width:100%;min-height:52px;margin-top:4px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+select,input,textarea{font:inherit;width:100%;min-height:52px;margin-top:4px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px;overflow-wrap:anywhere}
 .card p{margin:8px 0}
@@ -240,6 +240,15 @@ html:lang(hi) .nothi,html:not(:lang(hi)) .inhi{display:none}
 </section>
 
 <noscript>यह ऐप चलाने के लिए ब्राउज़र में JavaScript चालू करें।</noscript>
+<details id="madad" class="card"><summary data-t="madad"></summary><p data-t="madadt"></p>
+<form id="fb">
+<label for="fbq" data-t="fbq"></label><textarea id="fbq" rows="4" maxlength="2000" required></textarea>
+<label for="fbpart" data-t="fbpart"></label><select id="fbpart" required></select>
+<label for="fbdist" data-t="fbdist"></label><input id="fbdist" maxlength="60" autocomplete="off">
+<label for="fbphone" data-t="fbphone"></label><input id="fbphone" maxlength="80" autocomplete="off">
+<button id="fbsend" class="go" data-t="fbsend"></button><p id="fbout" role="status"></p>
+</form>
+<a id="madadlink" class="go alt" target="_blank" rel="noopener" data-t="madadb"></a></details>
 <footer><span data-t="foot"></span><details><summary data-t="aboutapp"></summary><p data-t="privnote"></p><p><span data-t="source"></span> <span class="notranslate" translate="no"><a href="https://www.myscheme.gov.in/" target="_blank" rel="noopener">myscheme.gov.in</a>, <a href="https://huggingface.co/datasets/siva0072/indian-government-schemes-2025" target="_blank" rel="noopener">siva0072/indian-government-schemes-2025</a> (CC BY 4.0), <a href="https://www.data.gov.in/" target="_blank" rel="noopener">data.gov.in</a></span></p></details><p id="visits" hidden><span data-t="visits"></span>: <strong id="vall"></strong> · <span data-t="today"></span>: <strong id="vday"></strong></p><div id="anuvaad" class="notranslate"></div></footer>
 </main>
 <script src="lang/bol.js"></script>

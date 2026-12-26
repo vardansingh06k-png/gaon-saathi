@@ -7,7 +7,7 @@ function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textCont
 const KEYS=`app sub state lang t1 t2 t3 h1 priv choose yes no age sex f m o income i1 i2 i3 i4 widow dis d0 d1 d2 d3 land l1 l2 preg gas toilet craft house girl work go found nomatch ok may papers listen site seeall novoice enhint search about all forwhom whose both onlyst onlyc more none loading fail center open b e d seesite credit m1 m2 foot
 c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 c13 c14 c15 women old_ dis_ sc lab
 photo aadhaar agep inc bank_ death discert bpl landp leasep jobc sow birth affi mcp ration family mobile
-vay.n vay.g old.n wid.n dis.n up.g wid.w1 dis.w1 old.g wid.g dis.g topup old.w wid.w dis.w kis.n kis.g kis.w awas.n awas.g awas.w kanya.n kanya.g kanya.w job.n job.g job.h kcc.n kcc.g kcc.w fas.n fas.g fas.w mat.n mat.g mat.h mat.w ujj.n ujj.g ujj.h ujj.w rat.n rat.g rat.h rat.w toi.n toi.g toi.w vis.n vis.g vis.w sym.n sym.g sym.w apy.n apy.g apy.w sur.n sur.g jee.n jee.g bank gp csc help mdist alld mcrop allc usual range perq asof msrc nomk nocr map ask askeg speak askgo hear micnote micno micdeny micfail noprice others which tell notgot items perkg unitno theme th1 th2 th3 th4 th5 visits today apply howap offl formpg noap aboutapp privnote source`.split(/\s+/);
+vay.n vay.g old.n wid.n dis.n up.g wid.w1 dis.w1 old.g wid.g dis.g topup old.w wid.w dis.w kis.n kis.g kis.w awas.n awas.g awas.w kanya.n kanya.g kanya.w job.n job.g job.h kcc.n kcc.g kcc.w fas.n fas.g fas.w mat.n mat.g mat.h mat.w ujj.n ujj.g ujj.h ujj.w rat.n rat.g rat.h rat.w toi.n toi.g toi.w vis.n vis.g vis.w sym.n sym.g sym.w apy.n apy.g apy.w sur.n sur.g jee.n jee.g bank gp csc help mdist alld mcrop allc usual range perq asof msrc nomk nocr map ask askeg speak askgo hear micnote micno micdeny micfail noprice others which tell notgot items perkg unitno theme th1 th2 th3 th4 th5 visits today apply howap offl formpg noap aboutapp privnote source madad madadt madadb fbq fbpart fbother fbdist fbphone fbsend fbok fbfail`.split(/\s+/);
 const LANGS={hi:"हिन्दी",en:"English",as:"অসমীয়া",bn:"বাংলা",gu:"ગુજરાતી",kn:"ಕನ್ನಡ",ml:"മലയാളം",mr:"मराठी",ne:"नेपाली",or:"ଓଡ଼ିଆ",pa:"ਪੰਜਾਬੀ",ta:"தமிழ்",te:"తెలుగు",ur:"اردو"};
 const TEXT={};
 window.GS_LANG=(code,text)=>{const a=text.trim().split("\n");if(a.length!==KEYS.length)throw Error(code+": "+a.length+" lines, expected "+KEYS.length);TEXT[code]=Object.fromEntries(KEYS.map((k,i)=>[k,a[i].trim()]))};
@@ -230,7 +230,18 @@ GS_LANG("hi",`गाँव साथी
 आवेदन का तरीका सरकारी साइट पर देखें।
 ऐप के बारे में
 यह ऐप आपका नाम, नंबर या आधार नहीं माँगती, और आपके जवाब कहीं नहीं भेजती। अनुवाद के लिए पेज का लिखा हुआ गूगल को जाता है। विज़िट गिनने वाली सेवा को आपका इंटरनेट पता दिख सकता है।
-योजनाओं और भाव की जानकारी यहाँ से ली गई है:`);
+योजनाओं और भाव की जानकारी यहाँ से ली गई है:
+मदद और सुझाव
+कुछ समझ न आए, गलत दिखे या सुझाव हो तो यहाँ लिखें। जवाब गूगल फ़ॉर्म से ऐप बनाने वाले के पास जाता है। आधार नंबर, बैंक जानकारी, ओटीपी या पासवर्ड न लिखें।
+गूगल फ़ॉर्म में खोलें
+आपकी समस्या या सुझाव
+किस हिस्से की बात है?
+कुछ और
+आपका ज़िला (चाहें तो)
+जवाब चाहिए तो फ़ोन या ईमेल (चाहें तो)
+भेजें
+भेज दिया। धन्यवाद!
+नहीं भेज पाए। इंटरनेट देखकर दोबारा भेजें।`);
 let L=TEXT.hi;
 const t=k=>L[k]??TEXT.hi[k];
 
@@ -604,6 +615,24 @@ function show(tab){
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.tab));
 
+// ---------- मदद और सुझाव ----------
+// सवाल यहाँ चुनी हुई भाषा में दिखते हैं और जवाब गूगल फ़ॉर्म में जाता है; नए जवाब की मेल फ़ॉर्म खुद भेजता है।
+// PARTS के शब्द फ़ॉर्म के विकल्पों से हूबहू मिलने चाहिए ("आवाज़," में कॉमा फ़ॉर्म में ही है)। फ़ॉर्म के सवाल बदलें तो यहाँ भी बदलें,
+// वरना जवाब चुपचाप खो जाएगा: गूगल यहाँ यह नहीं बताता कि जवाब दर्ज हुआ या नहीं।
+const MADAD="https://docs.google.com/forms/d/e/1FAIpQLSdG_BRBUq7GIYwoxcitY47cYsp0HQ_RyXFBm1kvHGy-eshQPw/";
+const PARTS=[["मंडी भाव","t3"],["योजना","t2"],["आवाज़,","speak"],["भाषा","lang"],["अप्लाई लिंक","apply"],["कुछ और","fbother"]];
+$("madadlink").href=MADAD+"viewform";
+$("fb").onsubmit=async e=>{
+ e.preventDefault();
+ const q=$("fbq").value.trim(),out=$("fbout");if(!q)return $("fbq").focus();
+ $("fbsend").disabled=true;out.textContent="";
+ try{
+  await fetch(MADAD+"formResponse",{method:"POST",mode:"no-cors",credentials:"omit",referrerPolicy:"no-referrer",body:new URLSearchParams({"entry.662257197":q,"entry.768032870":$("fbpart").value,"entry.578744393":$("fbdist").value.trim(),"entry.1226444112":$("fbphone").value.trim()})});
+  $("fb").reset();out.textContent=t("fbok");
+ }catch{out.textContent=t("fbfail")}
+ $("fbsend").disabled=false;
+};
+
 async function setLang(code){
  if(!TEXT[code])try{await script("lang/"+code+".js",()=>TEXT[code])}catch{code="hi"}
  if(window.speechSynthesis)speechSynthesis.cancel();
@@ -611,6 +640,7 @@ async function setLang(code){
  document.documentElement.lang=code;document.documentElement.dir=code==="ur"?"rtl":"ltr";document.title=t("app");
  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));$("paint").title=t("theme");$("paint").setAttribute("aria-label",t("theme"));nameOptions();
  $("ask").placeholder=t("askeg");$("egs").hidden=!isHi();$("ans").hidden=true;
+ fill("fbpart",[["","choose"],...PARTS]);$("fbout").textContent="";
  fill("cat",[["","all"],...CATS.map((c,i)=>[c,"c"+i])]);
  fill("who",[["","all"],...Object.keys(WHO).map(k=>[k,k])]);
  results();if(!$("all").hidden)await search();if(!$("mandi").hidden)await showMandi();

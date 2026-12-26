@@ -217,4 +217,15 @@ Form or official page
 See the government site for how to apply.
 About this app
 This app does not ask for your name, number or Aadhaar, and does not send your answers anywhere. The text of the page goes to Google for translation. The service that counts visits can see your internet address.
-Scheme and price information comes from:`);
+Scheme and price information comes from:
+Help and feedback
+Tell us if something is unclear or wrong, or if you have a suggestion. It goes to the maker of the app through a Google Form. Do not write Aadhaar, bank details, OTP or passwords.
+Open in Google Forms
+Your problem or suggestion
+Which part is it about?
+Something else
+Your district (optional)
+Phone or email if you want a reply (optional)
+Send
+Sent. Thank you!
+Could not send. Check the internet and try again.`);
