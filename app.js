@@ -1167,7 +1167,7 @@ async function record(){
  const send=async deep=>{
   const cut=new AbortController(),late=setTimeout(()=>cut.abort(),15000),k=$("state").value;
   try{
-   const r=await fetch("suno?lang="+$("lang").value+"&own="+STATES[k][1]+(deep?"&deep="+encodeURIComponent(k)+"&near="+encodeURIComponent(Object.keys(INDEX?.[slug(k)]||{}).join(", ").slice(0,1400)):""),{method:"POST",body:blob,signal:cut.signal});
+   const r=await fetch("suno?lang="+$("lang").value+"&own="+STATES[k][1]+(deep?"&deep="+encodeURIComponent(k)+"&near="+encodeURIComponent(Object.keys(INDEX?.[slug(k)]||{}).join(", ").slice(0,1400))+"&heard="+encodeURIComponent(said[0].slice(0,200)):""),{method:"POST",body:blob,signal:cut.signal});
    if(!r.ok){if(!deep)sunoOff=true;throw 0}
    return(await r.json()).text;
   }finally{clearTimeout(late)}

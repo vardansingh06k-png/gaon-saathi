@@ -3,7 +3,7 @@
 // आवाज़ और शब्द कहीं रखे या लिखे नहीं जाते। मुफ़्त सीमा ख़त्म हो या गड़बड़ हो तो ऐप ब्राउज़र का माइक इस्तेमाल करता है।
 const MODEL="@cf/openai/whisper-large-v3-turbo",MAX=400000;
 const OURS=new Set("hi en as bn gu kn ml mr ne pa ta te ur sa".split(" "));// ओड़िया यह मॉडल नहीं जानता
-const SOCH="@cf/google/gemma-4-26b-a4b-it",BHASHA="hi mr bn te kn ml".split(" ");
+const SOCH="@cf/google/gemma-4-26b-a4b-it",BHASHA=["te","ml"];
 const KAAM=`You repair noisy speech-to-text from Indian villagers. They speak any Indian language (Hindi, Marathi, Bengali, Gujarati, Punjabi, Kannada, Telugu, Tamil, Malayalam, Nepali, Urdu, Odia, Assamese) or English, often mixed. You get several transcripts of the SAME short recording, each made by assuming a different language, so most are in the wrong script, written by sound with wrong, missing or wrongly split letters. Read them aloud, find the language that makes sense, and work out what was said.
 The app only answers (1) mandi price of a crop in a place, (2) government welfare schemes.
 Reply with ONE short line in Hindi (Devanagari) and nothing else:
@@ -29,7 +29,7 @@ export default {
   const json=text=>Response.json({text},{headers:{"cache-control":"no-store"}}),deep=u.searchParams.get("deep");
   try{
    if(deep){
-    const got=(await Promise.allSettled([undefined,...BHASHA].map(run))).flatMap(x=>x.value&&x.value.text?[x.value.text.trim().slice(0,200)]:[]);
+    const got=[(u.searchParams.get("heard")||"").trim(),...(await Promise.allSettled(BHASHA.map(run))).map(x=>x.value&&(x.value.text||"").trim())].filter(Boolean).map(x=>x.slice(0,200));
     if(!got.length)return no(503);
     const ok=(x,n)=>x&&x.length<n&&/^[A-Za-z0-9 &(),.'-]+$/.test(x),near=u.searchParams.get("near");
     const place=ok(deep,45)?"The speaker is probably in "+deep+"."+(ok(near,1500)?" Its districts: "+near+".":"")+" Other states are possible too.\n":"";
