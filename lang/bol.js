@@ -181,6 +181,23 @@ function bolFound(count,names,mine,button=mine){
  return(mine?"आपने जो बताया, उसके हिसाब से ":"आपने जो पूछा, उससे जुड़ी ")+count.toLocaleString("en-IN")+(count>1?" योजनाएँ मिली हैं। "+(count>names.length?"इनमें से कुछ हैं: ":"ये हैं: "):" योजना मिली है। यह है: ")+bolAnd(names)+"।"+(button?" पूरी बात सुननी हो, तो नीचे योजना के साथ बने \"सुनें\" बटन को दबाइए।":"");
 }
 
+// योजना का फ़ायदा एक लाइन में, स्क्रीन के जवाब के लिए
+function bolShort(ben){const a=bolLines(ben);return a[0].endsWith(":")&&a[1]?a[0]+" "+a[1]:a[0]}
+// खोज का जवाब: सिर्फ़ नाम नहीं, हर योजना में क्या मिलता है वह भी (पहले कुछ वाक्य, जब तक फ़ायदे की बात न आ जाए)
+function bolGist(x){
+ const a=(BOLO[x.slug]||"").match(/[^।]+।/g);
+ if(!a)return x.ben?bolShort(x.ben).replace(/।?$/,"।"):"";
+ const i=a.slice(0,3).findIndex(s=>/रुपये|मुफ़्त|पूरा पैसा/.test(s));
+ return a.slice(0,i<0?1:i+1).join("").trim();
+}
+function bolPlans(count,top){
+ if(!isHi())return"";
+ const told=top.filter(x=>x.ben),name=x=>x.name.replace(/\s*\([^)]*\)/g,"");
+ if(!told.length)return bolFound(count,top.map(x=>x.name),false,false);
+ const nth=["पहली योजना है","दूसरी है","तीसरी है","चौथी है"];
+ return"आपने जो पूछा, उससे जुड़ी "+count.toLocaleString("en-IN")+(count>1?" योजनाएँ मिली हैं। ":" योजना मिली है। ")+told.map((x,i)=>(count>1?nth[i]:"यह है")+" "+name(x)+"। "+bolGist(x)).join(" ")+(count>told.length?" बाकी योजनाएँ नीचे सूची में हैं।":"")+" किसी योजना की शर्तें और कागज़ जानने हों, तो उसके नीचे \"सुनें\" बटन दबाइए।";
+}
+
 // बहुत लंबा पाठ Chrome की आवाज़ बीच में ही छोड़ देती है, इसलिए एक-एक वाक्य अलग देते हैं
 function bolParts(text){
  const out=[];
