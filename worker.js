@@ -19,7 +19,7 @@ const tez=(kaam,ms)=>new Promise((ok,fail)=>{
  const late=setTimeout(()=>{left++;go()},ms);go();
 });
 // ग़लत भाषा मानकर सुनने में Whisper 5-10 सेकंड अटकता है (सही भाषा में नहीं): RUKO तक जो आ गया वही लिया जाता है
-const RUKO=2500,within=(jobs,ms)=>Promise.all(jobs.map(j=>Promise.race([j.then(x=>(x.text||"").trim(),()=>""),new Promise(ok=>setTimeout(ok,ms,""))])));
+const RUKO=2500,within=(jobs,ms)=>Promise.all(jobs.map(j=>Promise.race([j.then(x=>(x?.text||"").trim(),()=>""),new Promise(ok=>setTimeout(ok,ms,""))])));
 const no=status=>new Response(null,{status});
 export default {
  async fetch(req,env){

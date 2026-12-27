@@ -1177,7 +1177,7 @@ async function record(){
   const part=[];
   if(jaldi){
    jaldi.ondataavailable=e=>{if(e.data.size)part.push(e.data)};
-   jaldi.onstop=()=>{if(early&&part.length)early.said=send(false,new Blob(part,{type:jaldi.mimeType}),early.cut).catch(()=>null)};
+   jaldi.onstop=()=>{if(early&&part.length)early.said=send(false,new Blob(part,{type:jaldi.mimeType}),early.cut).then(x=>x.length?x:null,()=>null)};
   }
   const see=ctx.createAnalyser(),wave=new Float32Array(see.fftSize=2048);ctx.createMediaStreamSource(stream).connect(see);
   await new Promise((ok,no)=>{
