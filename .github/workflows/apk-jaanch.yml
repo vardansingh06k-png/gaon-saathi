@@ -30,3 +30,11 @@ jobs:
           arch: x86_64
           profile: pixel_6
           script: node android/jaanch.mjs android/build/gaon-saathi.apk
+      - if: always()
+        run: sh android/tasveer.sh 1-khula
+      - if: always()
+        run: sh android/tasveer.sh 3-sun-raha
+      - if: always()
+        run: sh android/tasveer.sh 4-jawaab
+      - if: always()
+        run: sh android/tasveer.sh 6-bina-internet

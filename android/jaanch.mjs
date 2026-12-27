@@ -1,17 +1,17 @@
 // APK की असली जाँच Android emulator पर (.github/workflows/apk-jaanch.yml): node android/jaanch.mjs <apk>
 // WebView को उसके devtools socket से चलाता है, इसलिए APK बिना KEY वाला (debuggable) होना चाहिए।
 import {execFileSync} from "node:child_process";
-import {mkdirSync,readFileSync,writeFileSync} from "node:fs";
+import {mkdirSync,writeFileSync} from "node:fs";
 const PKG="com.gaonsaathi.app",apk=process.argv[2];
 const adb=(...a)=>execFileSync("adb",a,{maxBuffer:1<<26}).toString().trim(),sh=c=>{try{return adb("shell",c)}catch(e){return String(e.stdout||"")}};
 const wait=ms=>new Promise(ok=>setTimeout(ok,ms));
 let bad=0;const all=[],tell=(ok,name,info="")=>{if(!ok)bad++;all.push(`${ok?"OK":"FAIL"} ${name}: ${String(info).replace(/\s+/g," ").slice(0,500)}`);console.log(all.at(-1))};
-// GitHub एक step से 10 ही सूचनाएँ रखता है, इसलिए सारे नतीजे एक में; तस्वीरें छोटी करके साथ में
+// GitHub एक step से 10 ही सूचनाएँ रखता है, इसलिए सारे नतीजे एक में
 const note=(title,s)=>console.log(`::notice title=${title}::${s.replaceAll("%","%25").replaceAll("\n","%0A")}`);
-const end=()=>{note("log",sh("logcat -d -s GaonSaathi AndroidRuntime:E chromium:E cr_media:E").slice(-3000));note("nateeja",all.join("\n"));for(const n of shots.slice(0,8))try{execFileSync("cwebp",["-quiet","-resize","400","0","-q","35",`jaanch/${n}.png`,"-o","/tmp/x.webp"]);note("tasveer "+n,readFileSync("/tmp/x.webp").toString("base64"))}catch(e){console.log(String(e))}process.exit(bad?1:0)};
+const end=()=>{note("log",sh("logcat -d -s GaonSaathi AndroidRuntime:E chromium:E cr_media:E").slice(-3000));note("nateeja",all.join("\n"));process.exit(bad?1:0)};
 process.on("uncaughtException",e=>{tell(false,"jaanch ruk gayi",e.stack);end()});
 mkdirSync("jaanch",{recursive:true});
-const shots=[],shot=n=>shots.push(n)&&writeFileSync(`jaanch/${n}.png`,execFileSync("adb",["exec-out","screencap","-p"],{maxBuffer:1<<27}));
+const shot=n=>writeFileSync(`jaanch/${n}.png`,execFileSync("adb",["exec-out","screencap","-p"],{maxBuffer:1<<27}));
 const front=()=>(sh("dumpsys activity activities").match(/(?:topResumedActivity|mResumedActivity|ResumedActivity)[:=].*?(\S+\/\S+)/)||[])[1]||"?";
 let ws,seq=0,calls=new Map();
 async function connect(){
@@ -37,7 +37,7 @@ const naam=await open();
 if(+(await js("return navigator.userAgent")).match(/Chrome\/(\d+)/)[1]<92){// बहुत पुराना WebView: अपडेट का पन्ना
  const x=await js("return document.body.innerText+' '+document.links[0].href");tell(/अपडेट/.test(x)&&/market:/.test(x),"purana WebView: update ka sandesh",x);shot("1-purana");end();
 }
-await wait(6000);shot("1-khula");tell(/गाँव साथी/.test(naam),"app khula",await js("return location.href+' '+navigator.userAgent"));
+await until("return typeof ask==='function'&&'haan'",120);await wait(6000);shot("1-khula");tell(/गाँव साथी/.test(naam),"app khula",await js("return location.href+' '+navigator.userAgent"));
 tell(front().startsWith(PKG),"apni khidki mein, Chrome mein nahi",front());
 tell(await js("return !!window.gsPul&&SR===window.SpeechRecognition&&!!SUNO")===true,"mic aur awaaz ke pul app.js se pehle lage",await js("return [!!window.gsPul,SR===window.SpeechRecognition,!!SUNO].join()"));
 const v=await until("const v=speechSynthesis.getVoices().map(x=>x.lang);return v.length&&v.join()");tell(v,"awaaz ki bhashayen",v);
@@ -64,7 +64,8 @@ await js("const a=document.createElement('a');a.href='https://www.myscheme.gov.i
 await wait(6000);const f=front();shot("5-bahar");tell(!f.startsWith(PKG),"bahar ka link browser mein",f);
 sh(`am start -n ${PKG}/.MainActivity`);await wait(2500);tell(/workers\.dev/.test(await js("return location.href")),"app apni jagah par raha",await js("return location.href"));
 // बिना इंटरनेट
-await wait(3000);sh(`am force-stop ${PKG}`);sh("svc wifi disable");sh("svc data disable");await wait(4000);
+await wait(3000);tell(true,"sw.js ki haalat",await js("const g=await navigator.serviceWorker.getRegistration(),c=await caches.open('gaon-saathi');return [g?.active?.state,g?.installing?.state,!!navigator.serviceWorker.controller,(await c.keys()).map(x=>new URL(x.url).pathname).join(' ')].join(' | ')"));
+sh(`am force-stop ${PKG}`);sh("svc wifi disable");sh("svc data disable");await wait(4000);
 tell(/गाँव साथी/.test(await open())&&await until("return typeof ask==='function'&&'haan'"),"bina internet khula",await js("return location.href+' online='+navigator.onLine"));shot("6-bina-internet");
 sh(`pm clear ${PKG}`);await open();await wait(3000);const none=await js("return document.body.innerText");tell(/इंटरनेट/.test(none),"pehli baar bina internet: apna sandesh",none);shot("7-pehli-baar");
 sh("svc wifi enable");sh("svc data enable");
