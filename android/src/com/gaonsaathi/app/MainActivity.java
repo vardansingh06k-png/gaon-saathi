@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Insets;
@@ -16,6 +17,7 @@ import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
+import android.util.Log;
 import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
@@ -38,6 +40,8 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * गाँव साथी का Android ऐप: वेबसाइट को अपनी खिड़की में खोलता है, बिना पता-पट्टी और बिना Chrome के।
@@ -46,6 +50,7 @@ import java.util.Locale;
 public class MainActivity extends Activity {
     private static final String HOST = "gaon-saathi.gaonsaathi.workers.dev";
     private static final String HOME = "https://" + HOST + "/";
+    private static final int WEBVIEW = 92; // app.js इससे पुराने WebView में नहीं चलती (??=, .at)
     private static final int MIC_WEB = 1, MIC_LISTEN = 2;
     private static final String[] LANGS = {"hi-IN", "en-IN", "as-IN", "bn-IN", "gu-IN", "kn-IN", "ml-IN", "mr-IN",
             "ne-NP", "or-IN", "pa-IN", "ta-IN", "te-IN", "ur-IN"};
@@ -110,7 +115,16 @@ public class MainActivity extends Activity {
                 if (asking == r) asking = null;
             }
         });
-        web.loadUrl(HOME);
+        Matcher m = Pattern.compile("Chrome/(\\d+)").matcher(s.getUserAgentString());
+        if (m.find() && Integer.parseInt(m.group(1)) < WEBVIEW) {
+            PackageInfo p = Build.VERSION.SDK_INT >= 26 ? WebView.getCurrentWebViewPackage() : null;
+            page("purana.html", "market://details?id=" + (p == null ? "com.android.chrome" : p.packageName));
+        } else web.loadUrl(HOME);
+    }
+
+    /** ऐप के अंदर रखा पन्ना; LINK उसके बटन का पता है */
+    private void page(String name, String link) {
+        web.loadDataWithBaseURL(null, asset(name).replace("LINK", link), "text/html", "utf-8", null);
     }
 
     private class Client extends WebViewClient {
@@ -119,7 +133,7 @@ public class MainActivity extends Activity {
             Uri u = r.getUrl();
             if (!r.isForMainFrame() || HOST.equals(u.getHost())) return false;
             String k = String.valueOf(u.getScheme());
-            if (k.equals("https") || k.equals("http") || k.equals("tel") || k.equals("mailto")) try {
+            if (k.equals("https") || k.equals("http") || k.equals("tel") || k.equals("mailto") || k.equals("market")) try {
                 startActivity(new Intent(Intent.ACTION_VIEW, u));
             } catch (ActivityNotFoundException e) { /* खोलने वाला कोई ऐप नहीं */ }
             return true;
@@ -138,7 +152,9 @@ public class MainActivity extends Activity {
         @Override
         public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
             // एक बार खुलने के बाद sw.js बिना इंटरनेट भी चलाता है; यह सिर्फ़ पहली बार के लिए है
-            if (r.isForMainFrame()) v.loadDataWithBaseURL(null, asset("net-nahi.html").replace("HOME", HOME), "text/html", "utf-8", null);
+            if (!r.isForMainFrame()) return;
+            Log.w("GaonSaathi", e.getErrorCode() + " " + e.getDescription());
+            page("net-nahi.html", HOME);
         }
 
         @Override
