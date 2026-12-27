@@ -33,7 +33,7 @@ main में हर बदलाव पर, यानी रोज़ भा�
 
 ## भाव कैसे अपडेट होते हैं
 
-GitHub Actions (`.github/workflows/mandi-bhav.yml`) रोज़ रात 12 बजे (भारत समय) `update-mandi.ps1` चलाता है। भाव data.gov.in से आते हैं। इसके लिए repo के Secrets में `DATA_GOV_API_KEY` चाहिए।
+GitHub Actions (`.github/workflows/mandi-bhav.yml`) रोज़ रात 12 बजे और सुबह करीब 6 बजे (भारत समय) `update-mandi.ps1` चलाता है। भाव data.gov.in से आते हैं। इसके लिए repo के Secrets में `DATA_GOV_API_KEY` चाहिए।
 
 कंप्यूटर पर खुद चलाना हो तो `api-key.txt` में अपनी key रखें (यह फ़ाइल GitHub पर नहीं जाती):
 

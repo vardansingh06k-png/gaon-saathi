@@ -107,11 +107,14 @@ tamil-nadu/Thirupur=Thiruppur;tamil-nadu/Thirunelveli=Tirunelveli;tamil-nadu/Ten
 '@
 
 $api = 'https://api.data.gov.in/resource/{0}?format=json&api-key=' + [uri]::EscapeDataString($key)
+# Without a fixed order the server shuffles rows between pages, so some prices never arrive. The two feeds name their sort fields differently.
+$order = -join ('State', 'District', 'Market', 'Commodity', 'Variety', 'Grade' | ForEach-Object { "&sort%5B$_%5D=asc" })
+$orderToday = -join ('state', 'district', 'market', 'commodity', 'variety', 'grade' | ForEach-Object { "&sort%5B$_.keyword%5D=asc" })
 $want = New-Object 'Collections.Generic.Dictionary[string,bool]'
 0..($Days - 1) | ForEach-Object { $want[(Get-Date).AddDays(-$_).ToString('dd/MM/yyyy', [Globalization.CultureInfo]::InvariantCulture)] = $true }
 $NameDays | ForEach-Object { $want[(Get-Date).AddDays(-$_).ToString('dd/MM/yyyy', [Globalization.CultureInfo]::InvariantCulture)] = $false }
 $job = New-Object MandiJob
-$job.Run(($api -f '35985678-0d79-46b4-9ed6-6f13308a1d24'), ($api -f '9ef84268-d588-465a-a308-a864a43d0070'), $want)
+$job.Run((($api -f '35985678-0d79-46b4-9ed6-6f13308a1d24') + $order), (($api -f '9ef84268-d588-465a-a308-a864a43d0070') + $orderToday), $want)
 
 $job.Tidy()
 

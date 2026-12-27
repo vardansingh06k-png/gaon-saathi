@@ -3,7 +3,7 @@ name: Roz mandi bhav
 on:
   schedule:
     - cron: '30 18 * * *'   # 18:30 UTC = raat 12:00 IST (roz)
-    - cron: '30 23 25 12 *' # ek baar: 26 December 2026, subah 5:00 IST
+    - cron: '37 0 * * *'    # 00:37 UTC = subah 6:07 IST (roz): pichhle din ka poora data tab tak aa jaata hai
   workflow_dispatch:
 
 permissions:
