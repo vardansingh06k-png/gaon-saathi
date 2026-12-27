@@ -785,7 +785,7 @@ async function makeNames(lang){
 }
 
 const set=s=>new Set(s.normalize("NFC").split(/\s+/));
-const STOP=set("इन ऑफ ऑफ़ द व्हाट वॉट इज इज़ टेल मी शो टुडे प्लीज किस्म किस्में किस्मों वैरायटी variety varieties kism का की के को में से पर है हैं हो था क्या कितना कितने कितनी बता बताओ बताइए बताएं बतादो दो दे दीजिए दिखाओ दिखाइए दिखा निकालो निकाल मुझे मुझको मेरा मेरे मेरी हम हमारे हमें आज कल अभी जो तो भी और या ये यह वो वह कौन कौनसी सी सा कहाँ कहां चाहिए लिए बारे वाला वाली वाले सब सबसे सारी सारे सभी चल रहा रही करो कर मिलेगी मिलेगा मिलती कृपया ज़रा जरा जिला ज़िला जिले ज़िले राज्य ka ki ke ko mein me mai se par hai hain ho kya kitna kitne kitni bata batao bataiye do de dijiye dikhao dikha nikalo mujhe mera mere meri aaj kal abhi jo toh to bhi aur ya ye yeh wo woh kaun kaunsi konsi si chahiye liye bare wala wali wale sab sabse sari sare sabhi chal raha rahi karo kar milegi milega zila jila district state rajya the of in for is what tell show please today a an and my i ஆகும் என்ன எவ்வளவு ఎంత ఏమిటి ఎలా ಎಷ್ಟು ಏನು എത്ര എന്ത് কত কি আজকের কতো કેટલો કેટલા શું છે ਕੀ ਕਿੰਨਾ ਦਾ ਦੀ ਦੇ ਵਿੱਚ ਹੈ काय किती आहे चा ची चे कति हो छ کا کی کے میں ہے کیا کتنا");
+const STOP=set("how much does cost किया किन्ना कतो सांगा सांग दस्सो इन ऑफ ऑफ़ द व्हाट वॉट इज इज़ टेल मी शो टुडे प्लीज किस्म किस्में किस्मों वैरायटी variety varieties kism का की के को में से पर है हैं हो था क्या कितना कितने कितनी बता बताओ बताइए बताएं बतादो दो दे दीजिए दिखाओ दिखाइए दिखा निकालो निकाल मुझे मुझको मेरा मेरे मेरी हम हमारे हमें आज कल अभी जो तो भी और या ये यह वो वह कौन कौनसी सी सा कहाँ कहां चाहिए लिए बारे वाला वाली वाले सब सबसे सारी सारे सभी चल रहा रही करो कर मिलेगी मिलेगा मिलती कृपया ज़रा जरा जिला ज़िला जिले ज़िले राज्य ka ki ke ko mein me mai se par hai hain ho kya kitna kitne kitni bata batao bataiye do de dijiye dikhao dikha nikalo mujhe mera mere meri aaj kal abhi jo toh to bhi aur ya ye yeh wo woh kaun kaunsi konsi si chahiye liye bare wala wali wale sab sabse sari sare sabhi chal raha rahi karo kar milegi milega zila jila district state rajya the of in for is what tell show please today a an and my i ஆகும் என்ன எவ்வளவு ఎంత ఏమిటి ఎలా ಎಷ್ಟು ಏನು എത്ര എന്ത് কত কি আজকের কতো કેટલો કેટલા શું છે ਕੀ ਕਿੰਨਾ ਦਾ ਦੀ ਦੇ ਵਿੱਚ ਹੈ काय किती आहे चा ची चे कति हो छ کا کی کے میں ہے کیا کتنا");
 const PRICE=set("प्राइस प्राइज प्राइज़ prize prise भाव भावों भाउ रेट दाम कीमत क़ीमत मूल्य दर मंडी मण्डी मंडियों मंडियाँ बाज़ार बाजार बाजारभाव किंमत bhav bhaav bhao bhaw bhau rate rates daam dam price prices kimat keemat qeemat mandi mandiyon market markets bazar bazaar दर");
 const PRICE2=/^(দাম|দর|মূল্য|বাজার|বজাৰ|ভাব|ભાવ|બજાર|ਭਾਅ|ਭਾਵ|ਮੰਡੀ|ਰੇਟ|விலை|சந்தை|ధర|మార్కెట్|ಬೆಲೆ|ದರ|ಮಾರುಕಟ್ಟೆ|വില|ചന്ത|ଦର|ଦାମ|ବଜାର|بھاؤ|بھاو|دام|قیمت|منڈی|ریٹ)/;
 const PLAN=RegExp("योजना|yojana|yojna|yojnaa|scheme|स्कीम|পরিকল্পনা|প্রকল্প|আঁচনি|યોજના|ಯೋಜನೆ|പദ്ധതി|ଯୋଜନା|ਯੋਜਨਾ|ਸਕੀਮ|திட்ட|పథక|اسکیم|یوجنا".normalize("NFC"),"i");
@@ -814,7 +814,9 @@ function understand(text,b){
    if(n===1&&DOUBT.has(g.f)&&!(g.x.first||AFTER.has(g.x.next)))continue;
    let hit=b.places.filter(p=>test(p,g.f));
    if(!hit.length)continue;
-   if(hit.some(p=>p.f===g.f))hit=hit.filter(p=>p.f===g.f);
+   const same=hit.filter(p=>p.f===g.f),here=state||$("state").value;
+   // हूबहू नाम वाला, पर वह सिर्फ़ छोटी मंडी हो और वैसा ही सुनाई देने वाला ज़िला भी हो ("Colapur": कोल्लापुर मंडी या कोल्हापुर ज़िला), तो ज़िला
+   if(same.some(p=>!p.m||p.k===here)||same.length&&!hit.some(p=>!p.m))hit=same;
    // ज़िला पहले; पर चुने हुए राज्य में सिर्फ़ उस नाम की मंडी हो तो वह भी
    const cur=state||$("state").value,own=hit.some(p=>!p.m&&p.k===cur);
    if(hit.some(p=>!p.m))hit=hit.filter(p=>!p.m||!own&&p.k===cur);
@@ -908,7 +910,8 @@ async function priceAnswer(u){
  let ks=[...new Set(spots.map(p=>p.k))];
  if(ks.length>1&&ks.includes($("state").value))ks=[$("state").value];
  if(ks.length>1){answer("",[t("which")],ks.map(k=>[stateName(k),()=>priceAnswer({...u,state:k})]));return}
- const k=ks[0]||u.state||$("state").value,p=spots.find(x=>x.k===k),s=slug(k),same=r=>u.crops.includes(r[2])&&(!ask||kindName(r[3],r[2])===ask.kind);
+ const k=ks[0]||u.state||$("state").value,s=slug(k),same=r=>u.crops.includes(r[2])&&(!ask||kindName(r[3],r[2])===ask.kind);
+ let p=spots.find(x=>x.k===k);
  toState(k);
  if(u.rest.length&&!MANDI[s])await script("mandi/"+s+".js",()=>MANDI[s]).catch(()=>{});
  const ask=askedKind(u,MANDI[s]||[]);
@@ -922,6 +925,8 @@ async function priceAnswer(u){
  if(lost)missed=true;
  want={dist:p?p.d:"",crops:u.crops,kind:ask?.kind};
  await show("mandi");
+ // उस मंडी में यह फ़सल न हो पर ज़िले की दूसरी मंडी में हो, तो पूरा ज़िला ("तुमकुर" ज़िला भी है और उसकी एक मंडी भी)
+ if(p?.m&&u.crops.length){const d=(MANDI[s]||[]).filter(r=>same(r)&&r[0]===p.d);if(d.length&&!d.some(r=>r[1]===p.m))p={...p,m:null}}
  const all=MANDI[s]||[],where=p?[p.m?market(p.m):place(p.d),stateName(k)].join(", "):stateName(k),names=[...new Set(u.crops.map(crop))].slice(0,3).join(", ")+(ask?" · "+part(ask.kind):"");
  const head=[names,where].filter(Boolean).join(" · ");
  const at=p?all.filter(r=>p.m?r[1]===p.m&&r[0]===p.d:r[0]===p.d):all;
@@ -938,9 +943,11 @@ async function priceAnswer(u){
  const last={};for(const r of all)if(same(r)){const id=r[0]+r[1]+crop(r[2]);if(!(last[id]>=day(r[7])))last[id]=day(r[7])}
  const fresh=r=>same(r)&&last[r[0]+r[1]+crop(r[2])]===day(r[7]);
  const got=high(oneEach(at.filter(fresh)));
- if(got.length){answer(head,[...got.slice(0,6).map(r=>line(r,!p)),got.length>1&&t("range")+": "+span(got.at(-1)[6],got[0][6],got.at(-1)[6],got[0][2]),unsure(got.slice(0,6))],[],bolAnswer(got.slice(0,6),!p));return}
+ // फ़सल समझ आई पर जगह नहीं: दूसरी जगह के भाव बिना बताए नहीं दिखाने
+ const kahan=!p&&!ask&&u.rest.filter(w=>w.length>2&&!/^(the|what|what's|for|per|please|tell|today|today's|show|give|much|how|are|and|does|cost|market)$/.test(w)&&BOLI[w]!=="").join(" "),chhuta=kahan&&'"'+kahan+'": '+t("notgot");
+ if(got.length){answer(head,[chhuta,...got.slice(0,6).map(r=>line(r,!p)),got.length>1&&t("range")+": "+span(got.at(-1)[6],got[0][6],got.at(-1)[6],got[0][2]),unsure(got.slice(0,6))],[],bolAnswer(got.slice(0,6),!p));return}
  const rest=high(oneEach(all.filter(fresh))).slice(0,5);
- answer(head,[t("noprice"),rest.length&&t("others")+":",...rest.map(r=>line(r,true)),unsure(rest)],[],rest.length&&isHi()?t("noprice")+" लेकिन इसी राज्य की दूसरी मंडियों के भाव बता देते हैं। "+bolAnswer(rest,true):"");
+ answer(head,[chhuta||t("noprice"),rest.length&&t("others")+":",...rest.map(r=>line(r,true)),unsure(rest)],[],rest.length&&isHi()?t("noprice")+" लेकिन इसी राज्य की दूसरी मंडियों के भाव बता देते हैं। "+bolAnswer(rest,true):"");
 }
 // योजना के सवाल में ये शब्द खोज के काम के नहीं
 const FILLER=set("साल वर्ष उम्र saal umar भाव पैसा पैसे रुपये paisa मैं हूँ हूं लोग लोगों लोगो आदमी व्यक्ति व्यक्तियों इंसान कोई कुछ उनके उनका उनको उसके उसका इनके इसके अपने अपना अपनी वालों जन मदद सहायता फायदा फ़ायदा लाभ जानकारी बोलो बोल सुनाओ समझाओ देखो ढूंढो ढूँढो खोजो सर्च मिले मिलता मिलते सकता सकती सकते सरकारी सरकार नाम पापा पिता मम्मी माता भाई बहन पति पत्नी main mai hun hoon log logon logo aadmi koi kuch unke uske apne madad sahayata fayda labh jankari sarkari sarkar government naam milta milti search");
@@ -1082,6 +1089,56 @@ function suno(text,b){
   return x;
  }).filter(Boolean).join(" ");
 }
+// सुनी हुई बात से मिलती आवाज़ वाली फ़सलें और जगहें, सबसे पास वाली पहले: worker.js का भाषा मॉडल इन्हीं में से चुनता है, अपने मन से नहीं।
+// आवाज़ की दूरी: ग/क, द/त, ब/प/व, ल/र/ड़ जैसे मिलते अक्षर और स्वर बदलना सस्ता है, क्योंकि Whisper इन्हें अक्सर बदल देता है
+const AKSHAR="abcdefghijklmnopqrstuvwxyz",BADAL=new Float32Array(676),JOD=new Float32Array(26);
+for(let i=0;i<26;i++){
+ const x=AKSHAR[i],sw=/[aeiou]/;JOD[i]=sw.test(x)||x==="h"||x==="y"?.4:.9;
+ for(let j=0;j<26;j++){const y=AKSHAR[j];BADAL[i*26+j]=i===j?0:sw.test(x)&&sw.test(y)?.3:["kg","td","pbvfm","cjs","lrdn","nm","yi","vu"].some(g=>g.includes(x)&&g.includes(y))?.35:1}
+}
+const ank=f=>Uint8Array.from(f.replace(/[^a-z]/g,""),c=>c.charCodeAt(0)-97);
+function doori(k,w,had){// k: असली नाम, w: सुना हुआ शब्द, जिसके अंत में प्रत्यय हो सकता है; had से दूर हो तो 9
+ const n=w.length,max=had*Math.max(4,k.length);let p=new Float32Array(n+1),q=new Float32Array(n+1);
+ for(let j=1;j<=n;j++)p[j]=p[j-1]+JOD[w[j-1]];
+ for(let i=0;i<k.length;i++){
+  const d=JOD[k[i]];let least=q[0]=p[0]+d;
+  for(let j=1;j<=n;j++){const v=Math.min(p[j-1]+BADAL[k[i]*26+w[j-1]],p[j]+d,q[j-1]+JOD[w[j-1]]);q[j]=v;if(v<least)least=v}
+  if(least>max)return 9;
+  [p,q]=[q,p];
+ }
+ let m=9;for(let j=1;j<=n;j++)m=Math.min(m,p[j]+Math.min(1.2,.15*(n-j)));
+ return m/Math.max(4,k.length)+(k.length<4?.04:0);
+}
+let naamSuchi;
+function milte(said){
+ if(!naamSuchi){
+  const crops=new Map(),places=new Map(),put=(m,x,n)=>{const k=fold(x).replace(/[^a-z]/g,"");if(k.length>1&&!m.has(k+"|"+n))m.set(k+"|"+n,[ank(k),n,k])};
+  const say=n=>((CROPS[n]||[])[0]||n).replace(/\s*\(.*$/,"");
+  for(const n in CROPS)for(const x of [n,...CROPS[n]])for(const v of variants(x||""))put(crops,v,say(n));
+  for(const l of SUNI.split("\n")){const i=l.lastIndexOf("=");for(const x of l.slice(i+1).split(","))put(crops,x,say(l.slice(0,i)))}
+  const naam=new Map(Object.keys(STATES).map(k=>[slug(k),k]));
+  for(const s0 in INDEX)for(const d in INDEX[s0])for(const m of [d,...INDEX[s0][d]]){const s=naam.get(s0)||s0;const n=bare(m).replace(/^(The )?APMC\s+|\s*[(,].*$/gi,"");if(n&&n.length<26)for(const x of [n,hindiName(n)])if(x){put(places,x,(hindiName(n)||n)+"|"+s);const y=x.split(" ").pop();if(y!==x&&y.length>5)put(places,y,(hindiName(n)||n)+"|"+s)}}
+  naamSuchi={crops:[...crops.values()],places:[...places.values()]};
+ }
+ const wins=new Set();
+ for(const s of said){
+  const w=s.normalize("NFC").toLowerCase().split(/[\s,.?!।;:"“”-]+/).filter(x=>x&&!PRICE.has(x)&&!PRICE2.test(x)&&BOLI[x]!=="भाव").map(x=>[fold(x).replace(/[^a-z]/g,""),STOP.has(x)||BOLI[x]===""]).filter(x=>x[0]);
+  // "को", "में" जैसे शब्द अकेले नहीं, पर टूटे हुए नाम का हिस्सा हो सकते हैं ("अब बोर" = अबोहर)
+  for(let i=0;i<w.length;i++)for(let n=1;n<4&&i+n<=w.length;n++){const p=w.slice(i,i+n),g=p.map(x=>x[0]).join("").replace(/(.)\1+/g,"$1");if(g.length>1&&g.length<17&&!p.every(x=>x[1]))wins.add(g)}
+ }
+ const suna=[...wins].map(w=>[ank(w),w]),cur=$("state").value;
+ // हर नाम के साथ वह बोली वाला शब्द और सुना हुआ टुकड़ा भी जाता है, ताकि मॉडल देख सके कि नाम क्यों सुझाया गया। छोटे नाम तुक्के से मिलते हैं, इसलिए पीछे
+ const top=(list,n)=>{
+  const m=new Map();
+  for(const [k,x,word] of list){
+   let d=.3,hit;for(const [w,g] of suna)if(w.length>=k.length-2&&w.length<k.length+6){const v=doori(k,w,d);if(v<d){d=v;hit=g}}
+   if(!hit)continue;
+   d+=.3/k.length-(x.endsWith("|"+cur)?.02:0);if(!(m.get(x)?.[0]<=d))m.set(x,[d,word+"~"+hit]);
+  }
+  return[...m].sort((x,y)=>x[1][0]-y[1][0]).slice(0,n).map(([x,[,why]])=>{const[name,st]=x.split("|");return name+" ("+(st?st+": ":"")+why+")"});
+ };
+ return{crops:top(naamSuchi.crops,8),places:top(naamSuchi.places,12)};
+}
 // माइक कई अंदाज़े देता है: जिसमें फ़सल, जगह या योजना का विषय पहचान में आए वह, बराबरी में पहला।
 // saaf: हर शब्द समझ में आया, यानी worker.js से दोबारा पूछने की ज़रूरत नहीं
 async function best(said,alts){
@@ -1156,11 +1213,11 @@ async function record(){
  names().catch(()=>{});// बोलने के दौरान ही नामों की सूची तैयार, ताकि जवाब के समय इंतज़ार न हो
  let ctx,stream,blob,spoke=false,early=null;
  // deep: worker.js आवाज़ को हर भाषा मानकर सुनता है और मतलब एक हिंदी लाइन में लौटाता है ("शामली में गुड़ का भाव"); सवाल न हो तो ख़ाली
- let said;
+ let said,paas;
  const send=async(deep,body=blob,cut=new AbortController())=>{
   const late=setTimeout(()=>cut.abort(),15000),k=$("state").value;
   try{
-   const r=await fetch("suno?lang="+$("lang").value+"&own="+STATES[k][1]+(deep?"&deep="+encodeURIComponent(k)+"&near="+encodeURIComponent(Object.keys(INDEX?.[slug(k)]||{}).join(", ").slice(0,1400))+"&heard="+encodeURIComponent(said[0].slice(0,200)):""),{method:"POST",body,signal:cut.signal});
+   const r=await fetch("suno?lang="+$("lang").value+"&own="+STATES[k][1]+(deep?"&deep="+encodeURIComponent(k)+"&crops="+encodeURIComponent(paas.crops.join("; "))+"&places="+encodeURIComponent(paas.places.join("; "))+"&heard="+encodeURIComponent(said.slice(0,3).map(x=>x.slice(0,200)).join("\n")):""),{method:"POST",body,signal:cut.signal});
    if(!r.ok){if(!deep&&body===blob)sunoOff=true;throw 0}
    return(await r.json()).text;
   }finally{clearTimeout(late)}
@@ -1208,7 +1265,7 @@ async function record(){
  try{said=early&&await early.said||await send()}catch{if(arun===asked)plain();else drop();return}
  said=said.map(x=>x.replace(/([a-z])([A-Z])/g,"$1 $2").replace(/\bmandy\b/gi,"mandi"));
  let got=said.length?await best(said[0],said):{};
- if(said.length&&!got.saaf&&arun===asked)try{const t=await send(true);got={q:t[0]}}catch{}
+ if(said.length&&!got.saaf&&arun===asked)try{await names();paas=milte(said);const t=await send(true);got=t[0]?await best(t[0],t):{}}catch{}
  drop();
  if(arun!==asked)return;// इस बीच लिखकर पूछ लिया
  if(got.q)ask(got.q);
