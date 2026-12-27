@@ -62,6 +62,14 @@ Pull request 7 combined pull requests 5 and 6 and branch `yojana-hindi-voice`.
 - The Google widget loads only if visible text is English (`needed()`), so plain Hindi use does not call Google.
 - The footer "ऐप के बारे में" states what is sent where, and the data sources.
 
+### Android app (`android/`)
+
+- The APK shows the live site in its own WebView window: no address bar, no "Running in Chrome". Site changes reach it without a new APK. Links to other sites open in the phone's browser.
+- A WebView has no `speechSynthesis` or `SpeechRecognition`. `android/assets/pul.js` supplies both under the same names from the phone's own services, so `app.js` needs no Android code. It must be in place before `app.js` runs.
+- `android/build.sh` builds it. The signing key is never in the repository; the owner's copy is in the project's private files. Another key means installed apps cannot be updated. Raise `CODE` in `build.sh` for each new APK.
+- `android/jaanch.mjs` tests a debug build on an emulator (`apk-jaanch.yml`). Not tried on a real phone.
+- An earlier APK (pull request 17, package `app.gaonsaathi`) opened the site through Chrome and showed the address, because its `assetlinks.json` was never live. This one is `com.gaonsaathi.app`, so the old one must be uninstalled by hand.
+
 ### Layout and scheme details
 
 - The three main buttons (`nav`) come first in `main`. Tapping one scrolls to its page. District and crop (`#mform`) sit under state and language and show only on the mandi tab.
