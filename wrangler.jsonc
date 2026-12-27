@@ -1,9 +1,14 @@
 // Cloudflare isi se public site banata hai: sirf 'site' folder dikhta hai, jo build-site.sh banati hai.
+// worker.js bole gaye sawaal ko shabdon mein badalta hai (/suno).
 {
   "name": "gaon-saathi",
+  "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "build": { "command": "sh build-site.sh" },
-  "assets": { "directory": "./site" },
+  "assets": { "directory": "./site", "binding": "ASSETS" },
+  "ai": { "binding": "AI" },
+  // ek phone se ek minute mein 20 sawaal tak
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } }],
   // PR की जाँच वाला "wrangler preview" इसके बिना रुक जाता है
-  "previews": {}
+  "previews": { "ai": { "binding": "AI" } }
 }

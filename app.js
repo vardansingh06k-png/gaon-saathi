@@ -203,7 +203,7 @@ GS_LANG("hi",`गाँव साथी
 बोलें
 पूछें
 बोलिए, सुन रहे हैं…
-बोलने पर आपकी आवाज़ समझने के लिए ब्राउज़र की कंपनी (जैसे गूगल) के पास जाती है।
+बोलने पर आपकी आवाज़ समझने के लिए Cloudflare / ब्राउज़र की कंपनी (जैसे गूगल) के पास जाती है।
 यहाँ बोलना नहीं चल रहा। क्रोम में खोलें या लिखकर पूछें।
 माइक की इजाज़त नहीं मिली। इजाज़त दें या लिखकर पूछें।
 आवाज़ समझ नहीं आई। दोबारा बोलें।
@@ -776,7 +776,7 @@ async function names(){
 }
 
 const set=s=>new Set(s.normalize("NFC").split(/\s+/));
-const STOP=set("किस्म किस्में किस्मों वैरायटी variety varieties kism का की के को में से पर है हैं हो था क्या कितना कितने कितनी बता बताओ बताइए बताएं बतादो दो दे दीजिए दिखाओ दिखाइए दिखा निकालो निकाल मुझे मुझको मेरा मेरे मेरी हम हमारे हमें आज कल अभी जो तो भी और या ये यह वो वह कौन कौनसी सी सा कहाँ कहां चाहिए लिए बारे वाला वाली वाले सब सबसे सारी सारे सभी चल रहा रही करो कर मिलेगी मिलेगा मिलती कृपया ज़रा जरा जिला ज़िला जिले ज़िले राज्य ka ki ke ko mein me mai se par hai hain ho kya kitna kitne kitni bata batao bataiye do de dijiye dikhao dikha nikalo mujhe mera mere meri aaj kal abhi jo toh to bhi aur ya ye yeh wo woh kaun kaunsi konsi si chahiye liye bare wala wali wale sab sabse sari sare sabhi chal raha rahi karo kar milegi milega zila jila district state rajya the of in for is what tell show please today a an and my i ஆகும் என்ன எவ்வளவு ఎంత ఏమిటి ఎలా ಎಷ್ಟು ಏನು എത്ര എന്ത് কত কি আজকের কতো કેટલો કેટલા શું છે ਕੀ ਕਿੰਨਾ ਦਾ ਦੀ ਦੇ ਵਿੱਚ ਹੈ काय किती आहे चा ची चे कति हो छ کا کی کے میں ہے کیا کتنا");
+const STOP=set("इन ऑफ ऑफ़ द व्हाट वॉट इज इज़ टेल मी शो टुडे प्लीज किस्म किस्में किस्मों वैरायटी variety varieties kism का की के को में से पर है हैं हो था क्या कितना कितने कितनी बता बताओ बताइए बताएं बतादो दो दे दीजिए दिखाओ दिखाइए दिखा निकालो निकाल मुझे मुझको मेरा मेरे मेरी हम हमारे हमें आज कल अभी जो तो भी और या ये यह वो वह कौन कौनसी सी सा कहाँ कहां चाहिए लिए बारे वाला वाली वाले सब सबसे सारी सारे सभी चल रहा रही करो कर मिलेगी मिलेगा मिलती कृपया ज़रा जरा जिला ज़िला जिले ज़िले राज्य ka ki ke ko mein me mai se par hai hain ho kya kitna kitne kitni bata batao bataiye do de dijiye dikhao dikha nikalo mujhe mera mere meri aaj kal abhi jo toh to bhi aur ya ye yeh wo woh kaun kaunsi konsi si chahiye liye bare wala wali wale sab sabse sari sare sabhi chal raha rahi karo kar milegi milega zila jila district state rajya the of in for is what tell show please today a an and my i ஆகும் என்ன எவ்வளவு ఎంత ఏమిటి ఎలా ಎಷ್ಟು ಏನು എത്ര എന്ത് কত কি আজকের কতো કેટલો કેટલા શું છે ਕੀ ਕਿੰਨਾ ਦਾ ਦੀ ਦੇ ਵਿੱਚ ਹੈ काय किती आहे चा ची चे कति हो छ کا کی کے میں ہے کیا کتنا");
 const PRICE=set("प्राइस प्राइज प्राइज़ prize prise भाव भावों भाउ रेट दाम कीमत क़ीमत मूल्य दर मंडी मण्डी मंडियों मंडियाँ बाज़ार बाजार बाजारभाव किंमत bhav bhaav bhao bhaw bhau rate rates daam dam price prices kimat keemat qeemat mandi mandiyon market markets bazar bazaar दर");
 const PRICE2=/^(দাম|দর|মূল্য|বাজার|বজাৰ|ভাব|ભાવ|બજાર|ਭਾਅ|ਭਾਵ|ਮੰਡੀ|ਰੇਟ|விலை|சந்தை|ధర|మార్కెట్|ಬೆಲೆ|ದರ|ಮಾರುಕಟ್ಟೆ|വില|ചന്ത|ଦର|ଦାମ|ବଜାର|بھاؤ|بھاو|دام|قیمت|منڈی|ریٹ)/;
 const PLAN=RegExp("योजना|yojana|yojna|yojnaa|scheme|स्कीम|পরিকল্পনা|প্রকল্প|আঁচনি|યોજના|ಯೋಜನೆ|പദ്ധതി|ଯୋଜନା|ਯੋਜਨਾ|ਸਕੀਮ|திட்ட|పథక|اسکیم|یوجنا".normalize("NFC"),"i");
@@ -910,6 +910,7 @@ async function priceAnswer(u){
   for(const w of u.rest){const f=fold(w),c=f.length>2?[...new Set([...book.crops].filter(([x])=>x[0]!=="="&&x.length>2&&near1(x,f)).flatMap(x=>x[1]).filter(x=>here.has(x)))]:[];if(c.length&&new Set(c.map(crop)).size===1){u={...u,crops:c,rest:u.rest.filter(x=>x!==w)};break}}
  }
  const lost=(u.price||onMandi)&&!u.crops.length?u.rest.filter(w=>w.length>2&&!/^(the|what|what's|for|per|please|tell|today|today's|show|give|much|how|are|and)$/.test(w)).join(" "):"";
+ if(lost)missed=true;
  want={dist:p?p.d:"",crops:u.crops,kind:ask?.kind};
  await show("mandi");
  const all=MANDI[s]||[],where=p?[p.m?market(p.m):place(p.d),stateName(k)].join(", "):stateName(k),names=[...new Set(u.crops.map(crop))].slice(0,3).join(", ")+(ask?" · "+part(ask.kind):"");
@@ -953,7 +954,7 @@ async function planAnswer(u,text){
  if(best&&$("q").value!==best.join(" ")){$("q").value=best.join(" ");spokenPins=[$("q").value,pins];await search()}
  $("micmsg").textContent=t("micnote");
  const head=[stateName($("state").value),(best||words).join(" ")].filter(Boolean).join(" · ");
- if(!hits.length){answer(head,[$("count").textContent]);return}
+ if(!hits.length){missed=true;answer(head,[$("count").textContent]);return}
  const top=hits.slice(0,4).map(h=>{const x=hindiScheme(h.s);return{name:x?x[0]:h.s.n,ben:x?x[1]:"",slug:h.s.s}});
  answer(head,[$("count").textContent,...top.map(x=>x.name+(x.ben?": "+bolShort(x.ben):""))],[],bolPlans(hits.length,top));
 }
@@ -981,6 +982,8 @@ async function named(text){
  await Promise.allSettled([load(st),load("Central")]);
  return[st,"Central"].some(k=>(DATA[k]||[]).some(s=>{const n=s.n+" "+(hindiScheme(s)||[""])[0];return w.every(x=>heard(n,x))}));
 }
+// missed: पिछला सवाल समझ नहीं आया या कुछ नहीं मिला
+let missed=false;
 async function ask(text){
  text=text.trim();if(!text)return;
  // जवाब अपने आप नहीं बोला जाता, सिर्फ़ "सुनें" दबाने पर; नया सवाल पिछली आवाज़ रोकता है
@@ -1002,7 +1005,7 @@ async function ask(text){
  if(tag&&!PLAN.test(text)||!plan&&!(isTopic&&!u.price)&&(u.price||u.crops.length||u.spots.length))return priceAnswer(u);
  if(!plan&&u.state&&!u.rest.length){toState(u.state);const tab=document.querySelector("nav [aria-pressed=true]").dataset.tab;await show(tab);answer(stateName(u.state),[tab==="mandi"?$("mmsg").textContent:tab==="all"?$("count").textContent:t("tell")+": "+Object.keys(FIELD).map(k=>t(FIELD[k])).join(", ")]);return}
  if(plan||isTopic||!$("all").hidden||u.rest.some(w=>w.length>3))return planAnswer(u,text);
- answer('"'+text+'"',[t("notgot")]);
+ missed=true;answer('"'+text+'"',[t("notgot")]);
 }
 // "ऐसे पूछिए": उदाहरण दबाने पर वही सवाल पूछा जाता है
 document.querySelectorAll("#egs button").forEach(b=>b.onclick=()=>ask(b.textContent));
@@ -1028,12 +1031,56 @@ function cue(){// "बोलिए"
  uttered=[u];
  return Promise.race([new Promise(ok=>{u.onend=u.onerror=ok;s.speak(u)}),pause(2500)]);
 }
+// बोली गई बात के जो शब्द सीधे समझ न आएँ, उन्हें आवाज़ से पहचानकर हिंदी शब्द में बदलता है: "शामलीते गुडेर दाम कौतो" → "शामली गुड़ भाव"
+const hal=w=>loose(fold(w)).replace(/w/g,"v").replace(/(?!^)[aeiouy]/g,"");// सिर्फ़ व्यंजन
+const PRATYAY=/(मध्ये|मधील|तील|च्या|चा|ची|चे|ला|नो|नी|ना|नु|नू|मां|माँ|एर|ेर|तै|ते|त|दा|दी|दे|को|मा|ले|लो|ल|लि|लु|लू|यिल|इल|िल|िले|िन|इन|न|द|दल्लि|दल्ली|ल्लि|ल्ली|की|कि|कू|कु|यरीगे|ियरीगे|रीगे|गे)$/;
+let khojHal,boliCrops,andaza=false;// andaza: कोई शब्द सिर्फ़ मिलती-जुलती आवाज़ से बदला गया
+function suno(text,b){
+ andaza=false;
+ khojHal??="विधवा पेंशन विकलांग किसान छात्रवृत्ति शौचालय आवास महिला मज़दूर".split(" ").map(h=>[hal(h),h]).concat(KHOJ.filter(([x])=>/[^\x00-\x7f]/.test(x)).map(([x,h])=>[hal(x),h])).filter(([k])=>k.length>2);
+ if(!boliCrops){
+  boliCrops=new Map(b.all);
+  for(const n in CROPS)for(const l of["mr","ne"])for(const v of variants(CROPS[n][CROPLANG.indexOf(l)]||"")){const f=fold(v);if(f.length>2&&!boliCrops.has(f))boliCrops.set(f,[n])}
+ }
+ const w=text.normalize("NFC").toLowerCase().split(/[\s,.?!।;:"“”-]+/).filter(Boolean),place=f=>b.places.some(p=>p.f===f);
+ const say=c=>(CROPS[c[0]]||[])[0]||c[0],price=w.some(x=>BOLI[x]==="भाव"||PRICE.has(x)||PRICE2.test(x));
+ return w.map(x=>{
+  const f=fold(x);
+  if(b.states.has(f)||b.crops.has("="+x)||b.crops.has(f)||f.length>3&&place(f)||STOP.has(x)||khoj(x)!==x)return x;
+  if(x in BOLI)return BOLI[x];
+  const stems=[x];for(let s=x,m;(m=s.match(PRATYAY))&&s.length-m[0].length>1;)stems.push(s=s.slice(0,-m[0].length));
+  for(const s of stems){
+   if(BOLI[s])return BOLI[s];
+   const k=fold(s);
+   if(k.length>3&&place(k))return s;
+   if(k.length>2&&boliCrops.has(k))return say(boliCrops.get(k));
+  }
+  const h=hal(x),t=h.length>2&&khojHal.find(([k])=>h.startsWith(k));
+  if(t&&!price){andaza=true;return t[1]}
+  if(price&&h.length>2)for(const s of stems){const c=[...boliCrops].find(([k])=>k[0]!=="="&&hal(s).length>2&&hal(k)===hal(s));if(c){andaza=true;return say(c[1])}}
+  // லம்பे दक्षिणी नाम: "உருளக்கிழங்கின்ட" = உருளைக்கிழங்கு
+  if(price&&f.length>8){const c=[...boliCrops].find(([k])=>k.length>6&&loose(f).startsWith(loose(k).slice(0,6)));if(c){andaza=true;return say(c[1])}}
+  return x;
+ }).filter(Boolean).join(" ");
+}
+// माइक कई अंदाज़े देता है: जिसमें फ़सल, जगह या योजना का विषय पहचान में आए वह, बराबरी में पहला।
+// saaf: हर शब्द समझ में आया, यानी worker.js से दोबारा पूछने की ज़रूरत नहीं
+async function best(said,alts){
+ let b;try{b=await names()}catch{return{q:said,saaf:false}}
+ const mark=(q,sure)=>{
+  const u=understand(q,b),odd=u.rest.filter(w=>!topic(w)).length,plan=!u.price&&(popular(q).length||u.rest.some(topic));
+  return{q,n:(u.crops.length?2:0)+(u.spots.length?2:0)+(u.price?1:0)+(plan?2:0)-odd*.3,saaf:sure&&(Object.keys(about(q).o).length>0||!!langAsked(q)||/(^|\s)(मेरी|मुझे|meri|mujhe|my)(\s|$)/i.test(q)&&!u.price&&!plan&&PLAN.test(q)||(plan?planWords(q).every(topic):!odd&&u.crops.length+u.spots.length>0))};
+ };
+ const all=[];
+ for(const q of new Set([said,...alts])){all.push(mark(q,true));const s=suno(q,b);if(s)all.push(mark(s,!andaza))}
+ return all.reduce((x,y)=>y.n>x.n?y:x);
+}
 async function listen(code,again){
  const note=k=>{$("micmsg").textContent=k==="micno"&&IOS?t(k).replace(CHROME,"Safari"):t(k)};
  if(rec){rec.tap();return}
  if(!SR){note("micno");return}
  hush();
- let said="",bad="",done=false,tapped=false,timer;
+ let said="",alts=[],bad="",done=false,tapped=false,timer;
  const r=new SR(),me=rec={};
  r.over=new Promise(ok=>r.shut=ok);
  const after=(ms,f)=>{clearTimeout(timer);timer=setTimeout(f,ms)};
@@ -1041,7 +1088,10 @@ async function listen(code,again){
   if(done)return;done=true;clearTimeout(timer);rec=null;$("mic").setAttribute("aria-pressed","false");
   // अपने आप ख़त्म न हो तो थोड़ी देर बाद माइक बंद
   if(session===r)setTimeout(()=>{if(session===r)try{r.abort()}catch{}},4000);
-  if(said){ask(said);return}
+  if(said){
+   (async()=>{const{q}=await best(said,alts);missed=false;await ask(q);if(missed&&$("ask").value===q&&!rec){ear++;note("micfail")}})();
+   return;
+  }
   if(bad==="language-not-supported"&&code!=="hi-IN"){listen("hi-IN");return}
   // iPhone का माइक कभी-कभी चालू दिखकर भी कुछ नहीं सुनता: एक बार अपने आप नए सिरे से
   if(IOS&&!again&&!tapped&&!/not-allowed|service|language/.test(bad)){listen(code,true);return}
@@ -1050,8 +1100,8 @@ async function listen(code,again){
  };
  const quiet=()=>{if(IOS)finish();else{r.stop();after(1500,finish)}};
  me.tap=()=>{tapped=true;quiet()};
- r.lang=code;r.interimResults=true;
- r.onresult=e=>{if(done)return;const a=[...e.results];said=joined(a)||said;$("ask").value=said;after(a.every(x=>x.isFinal)?700:IOS?1800:4000,quiet)};
+ r.lang=code;r.interimResults=true;r.maxAlternatives=5;
+ r.onresult=e=>{if(done)return;const a=[...e.results];said=joined(a)||said;alts=a.length===1?[...a[0]].map(x=>x.transcript.trim()):[];$("ask").value=said;after(a.every(x=>x.isFinal)?700:IOS?1800:4000,quiet)};
  r.onerror=e=>{bad=e.error;after(500,finish)};
  r.onend=()=>{if(session===r)session=null;r.shut();finish()};
  $("ans").hidden=true;$("ask").value="";$("mic").setAttribute("aria-pressed","true");
@@ -1064,7 +1114,75 @@ async function listen(code,again){
  note("hear");
  try{session=r;r.start();started=true;after(IOS&&!again?7000:12000,quiet)}catch{session=null;bad="service";finish()}
 }
-$("mic").onclick=()=>listen(SPEECH[$("lang").value]);
+// ब्राउज़र एक बार में एक ही भाषा सुनता है। हिंदी वाला "गुड़ प्राइस इन शामली" भी सही लिखता है, अंग्रेज़ी वाला हिंदी को बिगाड़ देता है ("Gudu Kari"),
+// इसलिए हिंदी राज्य में अंग्रेज़ी चुनी हो तब भी पहले हिंदी। बात समझ न आए तो अगली बार दूसरी भाषा से सुनते हैं; जो चली वही आगे भी
+let ear=0,earFor="";
+function ears(){
+ const l=$("lang").value,own=STATES[$("state").value][1];
+ return [...new Set(l!=="en"?[l,own,"hi","en"]:own==="hi"?["hi","en"]:["en",own,"hi"])].filter(x=>SPEECH[x]);
+}
+function earCode(){const a=ears(),k=a.join();if(k!==earFor){earFor=k;ear=0}return SPEECH[a[ear%a.length]]}
+// पब्लिक साइट पर आवाज़ रिकॉर्ड होकर worker.js के पास जाती है: वह बोली गई भाषा खुद पहचानता है, ऐप में जो भी चुनी हो।
+// वह न मिले (इंटरनेट, मुफ़्त सीमा, पुराना फ़ोन, file://) तो ऊपर वाला ब्राउज़र का तरीका
+const SUNO=/\.workers\.dev$|^localhost$/.test(location.hostname)&&window.MediaRecorder&&navigator.mediaDevices&&(window.AudioContext||window.webkitAudioContext);
+let sunoOff=false;
+async function record(){
+ hush();
+ const me=rec={tap(){}},asked=arun,mic=$("mic"),note=k=>{$("micmsg").textContent=t(k)};
+ const drop=()=>{if(rec===me)rec=null;mic.setAttribute("aria-pressed","false")},plain=()=>{drop();listen(earCode())};
+ $("ans").hidden=true;$("ask").value="";note("loading");mic.setAttribute("aria-pressed","true");
+ let ctx,stream,blob,spoke=false;
+ try{
+  ctx=new SUNO();ctx.resume().catch(()=>{});
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+ }catch(e){if(ctx)ctx.close();if(/NotAllowed|Security/.test(e.name)){drop();note("micdeny")}else plain();return}
+ try{
+  const type=["audio/webm;codecs=opus","audio/mp4"].find(x=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(x));
+  const m=new MediaRecorder(stream,{...(type&&{mimeType:type}),audioBitsPerSecond:24000}),bits=[];
+  const see=ctx.createAnalyser(),wave=new Float32Array(see.fftSize=2048);ctx.createMediaStreamSource(stream).connect(see);
+  await new Promise((ok,no)=>{
+   let floor=1,last=0,loud=0;const from=Date.now();
+   const stop=()=>{clearInterval(tick);if(m.state!=="inactive")m.stop()};
+   // चुप होते ही रुकना: आवाज़ कमरे के शोर से काफ़ी ऊपर हो तभी बोलना माना जाता है
+   const tick=setInterval(()=>{
+    const now=Date.now();
+    if(ctx.state!=="running"){spoke=true;if(now-from>7000)stop();return}
+    see.getFloatTimeDomainData(wave);
+    const v=Math.sqrt(wave.reduce((a,x)=>a+x*x,0)/wave.length);
+    if(v>0)floor=Math.min(floor*1.01,v);
+    if(v>Math.max(.008,floor*2.5)){last=now;if(++loud>1)spoke=true}
+    if(spoke?now-last>1500||now-from>15000:now-from>8000)stop();
+   },100);
+   m.ondataavailable=e=>{if(e.data.size)bits.push(e.data)};
+   m.onerror=e=>{clearInterval(tick);no(e.error)};
+   m.onstop=()=>{clearInterval(tick);blob=new Blob(bits,{type:m.mimeType});ok()};
+   me.tap=()=>{me.tap=()=>{};spoke=spoke||Date.now()-from>1000;stop()};
+   m.start();note("hear");
+  });
+ }catch{plain();return}finally{stream.getTracks().forEach(x=>x.stop());ctx.close()}
+ me.tap=()=>{};mic.setAttribute("aria-pressed","false");
+ if(!spoke){drop();note("micfail");return}
+ note("loading");
+ // deep: worker.js आवाज़ को हर भाषा मानकर सुनता है और मतलब एक हिंदी लाइन में लौटाता है ("शामली में गुड़ का भाव"); सवाल न हो तो ख़ाली
+ const send=async deep=>{
+  const cut=new AbortController(),late=setTimeout(()=>cut.abort(),15000),k=$("state").value;
+  try{
+   const r=await fetch("suno?lang="+$("lang").value+"&own="+STATES[k][1]+(deep?"&deep="+encodeURIComponent(k)+"&near="+encodeURIComponent(Object.keys(INDEX?.[slug(k)]||{}).join(", ").slice(0,1400))+"&heard="+encodeURIComponent(said[0].slice(0,200)):""),{method:"POST",body:blob,signal:cut.signal});
+   if(!r.ok){if(!deep)sunoOff=true;throw 0}
+   return(await r.json()).text;
+  }finally{clearTimeout(late)}
+ };
+ let said;try{said=await send()}catch{if(arun===asked)plain();else drop();return}
+ said=said.map(x=>x.replace(/([a-z])([A-Z])/g,"$1 $2").replace(/\bmandy\b/gi,"mandi"));
+ let got=said.length?await best(said[0],said):{};
+ if(said.length&&!got.saaf&&arun===asked)try{const t=await send(true);got={q:t[0]}}catch{}
+ drop();
+ if(arun!==asked)return;// इस बीच लिखकर पूछ लिया
+ if(got.q)ask(got.q);
+ else if(said.length){$("ask").value=said[0];note("micnote");answer('"'+said[0]+'"',[t("notgot")])}
+ else note("micfail");
+}
+$("mic").onclick=()=>{if(rec)rec.tap();else if(SUNO&&!sunoOff&&navigator.onLine)record();else listen(earCode())};
 
 $("lang").onchange=()=>setLang($("lang").value);
 $("state").onchange=()=>{store.set("state",$("state").value);return setLang(STATES[$("state").value][1])};
