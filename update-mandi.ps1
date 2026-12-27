@@ -45,11 +45,34 @@ tamil-nadu/Thirupur=Thiruppur;tamil-nadu/Thirunelveli=Tirunelveli;tamil-nadu/Ten
   }
   // days: label -> true when prices are wanted, false when only market names are
   public void Run(string historyUrl, string todayUrl, Dictionary<string, bool> days) {
-    var http = new HttpClient(); http.Timeout = TimeSpan.FromSeconds(60);
+    var http = new HttpClient(); http.Timeout = TimeSpan.FromSeconds(120);
     var gate = new SemaphoreSlim(6); var tasks = new List<Task>();
     tasks.Add(Pages(http, gate, todayUrl, "today", true, 5000));
     foreach (var d in days) tasks.Add(Pages(http, gate, historyUrl + "&filters%5BArrival_Date%5D=" + Uri.EscapeDataString(d.Key), d.Key, d.Value, 10000));
     Task.WaitAll(tasks.ToArray());
+    // The server often drops a few requests when busy: ask again for the days that failed
+    for (int round = 1; round <= 2 && Failed.Count > 0; round++) {
+      var again = Failed.ToList(); Failed.Clear(); Thread.Sleep(15000 * round);
+      Task.WaitAll(again.Select(l => l == "today" ? Pages(http, gate, todayUrl, l, true, 5000) : Pages(http, gate, historyUrl + "&filters%5BArrival_Date%5D=" + Uri.EscapeDataString(l), l, days[l], 10000)).ToArray());
+    }
+  }
+  // Used when a day is still missing: a price from the previous file stays unless a newer one came
+  public void Keep(string slug, string text, DateTime from) {
+    int a = text.IndexOf("{m:"), b = text.LastIndexOf("}"); if (a < 0 || b < a) return;
+    var js = new JavaScriptSerializer(); js.MaxJsonLength = int.MaxValue;
+    var o = (Dictionary<string, object>)js.DeserializeObject(text.Substring(a, b - a + 1).Replace("{m:", "{\"m\":").Replace("],c:[", "],\"c\":[").Replace("],v:[", "],\"v\":[").Replace("],d:[", "],\"d\":[").Replace("],r:[", "],\"r\":["));
+    object[] mk = (object[])o["m"], c = (object[])o["c"], v = (object[])o["v"], ds = (object[])o["d"];
+    Dictionary<string, MandiMarket> ms; if (!States.TryGetValue(slug, out ms)) States[slug] = ms = new Dictionary<string, MandiMarket>();
+    foreach (object[] r in (object[])o["r"]) {
+      var d = DateTime.ParseExact((string)ds[(int)r[6]], "dd/MM/yyyy", CultureInfo.InvariantCulture); if (d < from) continue;
+      var pair = (object[])mk[(int)r[0]]; string dist = (string)pair[0], name = (string)pair[1], id = Key(dist) + "|" + Key(name); MandiMarket m;
+      if (!ms.TryGetValue(id, out m)) ms[id] = m = new MandiMarket { District = dist, Name = name };
+      Put(m, new MandiRow { C = (string)c[(int)r[1]], V = (string)v[(int)r[2]], Grade = "", Lo = Convert.ToDouble(r[3]), Hi = Convert.ToDouble(r[4]), Mid = Convert.ToDouble(r[5]), D = d });
+    }
+  }
+  static void Put(MandiMarket m, MandiRow x) {
+    string k = x.C.ToLowerInvariant() + "|" + Regex.Replace(x.V.ToLowerInvariant(), "[^a-z0-9]", ""); MandiRow old;
+    if (!m.Rows.TryGetValue(k, out old) || x.D > old.D || x.D == old.D && old.Grade != "FAQ" && x.Grade == "FAQ") m.Rows[k] = x;
   }
   async Task Pages(HttpClient http, SemaphoreSlim gate, string url, string label, bool prices, int size) {
     try {
@@ -87,8 +110,7 @@ tamil-nadu/Thirupur=Thiruppur;tamil-nadu/Thirunelveli=Tirunelveli;tamil-nadu/Ten
       DateTime d; if (mid <= 0 || !DateTime.TryParseExact(S(r, "Arrival_Date"), "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out d)) { Skipped++; continue; }
       int seen; PerDay.TryGetValue(d, out seen); PerDay[d] = seen + 1;
       var x = new MandiRow { C = Regex.Replace(S(r, "Commodity"), @" \(", "("), V = S(r, "Variety"), Grade = S(r, "Grade"), Lo = Math.Round(N(S(r, "Min_Price"))), Hi = Math.Round(N(S(r, "Max_Price"))), Mid = Math.Round(mid), D = d };
-      string k = x.C.ToLowerInvariant() + "|" + Regex.Replace(x.V.ToLowerInvariant(), "[^a-z0-9]", ""); MandiRow old;
-      if (!m.Rows.TryGetValue(k, out old) || x.D > old.D || x.D == old.D && old.Grade != "FAQ" && x.Grade == "FAQ") m.Rows[k] = x;
+      Put(m, x);
     }
   }
   static int Ix(Dictionary<string, int> map, string s) { int i; if (!map.TryGetValue(s, out i)) map[s] = i = map.Count; return i; }
@@ -118,8 +140,6 @@ $NameDays | ForEach-Object { $want[(Get-Date).AddDays(-$_).ToString('dd/MM/yyyy'
 $job = New-Object MandiJob
 $job.Run((($api -f '35985678-0d79-46b4-9ed6-6f13308a1d24') + $order), (($api -f '9ef84268-d588-465a-a308-a864a43d0070') + $orderToday), $want)
 
-$job.Tidy()
-
 # Too many days missing would hide newer prices, so nothing is replaced then
 $lost = @($job.Failed | Where-Object { $_ -eq 'today' -or $want[$_] })
 if ($lost.Count -gt 3 -or $job.States.Count -lt 10) {
@@ -131,6 +151,10 @@ $known = Get-ChildItem (Join-Path $PSScriptRoot 'data') -Filter *.js | Where-Obj
 $out = Join-Path $PSScriptRoot 'mandi'
 New-Item -ItemType Directory -Force $out | Out-Null
 $utf8 = New-Object Text.UTF8Encoding $false
+if ($lost.Count) {
+    foreach ($f in $known) { $path = Join-Path $out "$f.js"; if (Test-Path $path) { $job.Keep($f, [IO.File]::ReadAllText($path, $utf8), (Get-Date).Date.AddDays(1 - $Days)) } }
+}
+$job.Tidy()
 $written = 0; $states = 0
 foreach ($f in $known) {
     $path = Join-Path $out "$f.js"
@@ -141,7 +165,7 @@ foreach ($f in $known) {
 }
 [IO.File]::WriteAllText((Join-Path $out 'index.js'), $job.Index([string[]]$known), $utf8)
 Write-Output "$written bhav likhe, $states rajya. Padhe: $($job.Read), bina daam wale chhode: $($job.Skipped)."
-# Rows received per price date, today's feed included: shows by what time a day's prices are complete
+# Rows received per price date, today's feed included (a day asked for again counts twice): shows by what time a day's prices are complete
 Write-Output "Tareekh ke hisaab se: $(($job.PerDay.GetEnumerator() | ForEach-Object { $_.Key.ToString('dd/MM') + '=' + $_.Value }) -join ', ')"
 if ($job.Failed.Count) { Write-Output "Ye din nahi mile: $($job.Failed -join ', ')" }
 $unknown = @($job.States.Keys | Where-Object { $known -notcontains $_ })
