@@ -65,7 +65,7 @@ const BOLI={};`भाव=भाव भाउ भा भाऊ भावो प�
 गुड़=गुळ गुल गुला गुलाचा गुळा गूल गोळ गोल गोले गोला गोल़ गोड़ गोड गोर गोरे गुर गूर गुडे गूड गुडो बेल्लम बेलम वेल्लम वेलम बेल्ला शर्करा सर्करा शरकरा शक्करा सरकरा
 भारत=भारत
 महिला=महिलान महिलां महिलानों महिलांसाठी महिलानसाठी महिले महिलेर
-x=मार्केट मार्किट मार्केटचा मध्ये मध्धे मध्ये मधे मद्धे मां माँ मा विच विचे विच्च विचों दा दी दे नो नी ना नु नू एर र ते तो काय काया कायाहे काई शु छे छो आहे है हे कत कतो कौतो कोतो कोतौ की कि कितना किती केटलो केटला एनु एनू इनु यष्टु एष्टु एष्टू एंता एंत एन्ना एन्न एंदा एंद एत्र एत्रा उल्ल कति हो छ लागी लाई साथी साठी साटी साठि जन्य जोन्नो जोन्ने जोन्यो माटे माटें लय लई लइ लिये लिए लिग कीमान किमान केते केतेक विकली विकले विकतात बेख बिक विक वेचाय किलो केजी टका टाका टोंका रुपये रुपए रुपया रूपये रुपयांना दस्सू दस्सो दस अज आज आजी आजि आजचा आजनो आजदा आजको आजकेर आखन एखन अत्ता चोलछे चोली चले चाले चालू चल रहा रही रहे रहेनी रहिको इष्टिदे येष्टु एव्वळवु`.split("\n").forEach(l=>{const[h,w]=l.split("=");for(const x of w.split(" "))BOLI[x.normalize("NFC")]??=h==="x"?"":h});
+x=ఉంది వుంది ఎంతవుంది కిమాన్ কিমান কিমন कीमान किमान ਮਂਡੀ ਮਂਡਿ ਵੀਚ ਵੀਚਕ मण्डि ಮಾರು ಕಟ್ಟೆಯಲ್ಲಿ மாறு கட்டையல்லி मार्केट मार्किट मार्केटचा मध्ये मध्धे मध्ये मधे मद्धे मां माँ मा विच विचे विच्च विचों दा दी दे नो नी ना नु नू एर र ते तो काय काया कायाहे काई शु छे छो आहे है हे कत कतो कौतो कोतो कोतौ की कि कितना किती केटलो केटला एनु एनू इनु यष्टु एष्टु एष्टू एंता एंत एन्ना एन्न एंदा एंद एत्र एत्रा उल्ल कति हो छ लागी लाई साथी साठी साटी साठि जन्य जोन्नो जोन्ने जोन्यो माटे माटें लय लई लइ लिये लिए लिग कीमान किमान केते केतेक विकली विकले विकतात बेख बिक विक वेचाय किलो केजी टका टाका टोंका रुपये रुपए रुपया रूपये रुपयांना दस्सू दस्सो दस अज आज आजी आजि आजचा आजनो आजदा आजको आजकेर आखन एखन अत्ता चोलछे चोली चले चाले चालू चल रहा रही रहे रहेनी रहिको इष्टिदे येष्टु एव्वळवु`.split("\n").forEach(l=>{const[h,w]=l.split("=");for(const x of w.split(" "))BOLI[x.normalize("NFC")]??=h==="x"?"":h});
 // SUNI: फ़सल के वे नाम जो अलग-अलग भाषाओं में बोले जाते हैं, रोमन में आवाज़ के हिसाब से। सिर्फ़ सुनी हुई बात से मिलान के लिए (milte, app.js), स्क्रीन पर नहीं दिखते।
 const SUNI=`Arecanut(Betelnut/Supari)=adike,adakka,adakkai,pakku,vakka,supari,sopari,gua,tamul
 Tapioca=kappa,maravalli,maracheeni,karrapendalam,kasava,simalu alu
@@ -79,12 +79,12 @@ Papaya=amita,omita,pepe,papita,pappali,boppayi,parangi,omaykka,papaya,mewa,amrut
 Papaya(Raw)=amita,omita,pepe,kacha papaya
 Ginger(Green)=ada,aada,adar,aduva,adrak,ale,allam,inji,shunti,inchi,aduwa,adarakh
 Bhindi(Ladies Finger)=bhindi,bhendi,dheros,bhindo,bhinda,vendakkai,bendakaya,bendekayi,venda,bhendir,ramtoroi,pindi
-Turmeric=haldi,halad,haldar,halud,halodhi,manjal,pasupu,arishina,manjappal,besar
+Turmeric=haldi,halad,haldar,halud,halodhi,manjal,manjam,pasupu,arishina,manjappal,besar
 Garlic=lasun,lahsun,lasan,roshun,rosun,rasun,naharu,poondu,vellulli,bellulli,veluthulli,lasoon
 Onion=kanda,kandyacha,dungli,dungri,peyaj,piyaj,vengayam,ullipaya,erulli,irulli,ulli,savala,pyaj,ganda
 Potato=alu,batata,bateta,urulaikilangu,urulakizhangu,bangaladumpa,alugadde,aloo
 Tomato=tamatar,tameta,takkali,tamata,golbheda,bilahi,tomato
-Brinjal=baingan,vangi,vange,ringan,ringna,begun,bengena,kathirikai,vankaya,badanekayi,vazhuthana,bhanta,baigan,vatau
+Brinjal=baingan,bendan,bendran,vangi,vange,ringan,ringna,begun,bengena,kathirikai,vankaya,badanekayi,vazhuthana,bhanta,baigan,vatau
 Banana=kela,keli,kera,kola,kol,vazhaipazham,vazhakka,arati,balehannu,bale,ethakka,kadali
 Banana - Green=kaccha kela,kanchkola,vazhakkai,balekayi
 Coconut=nariyal,naral,nariyer,narikel,narkel,tenginakayi,tengina,thengai,kobbari,kobbarikaya,thenga,nadia
@@ -95,7 +95,7 @@ Kinnow=kinnu,kinoo
 Drumstick=shevga,saragvo,sajna,sojne,murungakkai,munagakaya,nuggekayi,muringakka,muringakkaya,sahjan,sojina
 Groundnut=mungfali,magfali,shengdana,bhuimug,badam,chinabadam,verkadalai,nilakkadalai,verusenaga,kadalekayi,kadale,nilakkadala,mungphali,badam
 Cotton=kapas,kapus,kapashi,patti,pathi,paruthi,hatti,panju,narma,tula,kopah
-Gur(Jaggery)=gud,gur,gul,gulacha,gol,bellam,vellam,bella,sarkkara,gurer,guda,bheli
+Gur(Jaggery)=gud,gur,gul,gulacha,bulacha,gol,bellam,vellam,bella,sarkkara,gurer,guda,bheli
 Pomegranate=anar,dalimb,dalimba,dadam,dalim,mathulai,danimma,dalimbe,mathalam,darim
 Lentil(Masur)(Whole)=masur,mosur,musuri,masoor
 Capsicum=shimla mirch,dhobli mirchi,bhopli mirchi,capsicum,kudamilagai,donne menasinakai

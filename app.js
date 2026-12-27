@@ -1110,34 +1110,55 @@ function doori(k,w,had){// k: असली नाम, w: सुना हुआ 
  return m/Math.max(4,k.length)+(k.length<4?.04:0);
 }
 let naamSuchi;
+const DAKSHIN=new Set(["Karnataka","Kerala","Tamil Nadu","Andhra Pradesh","Telangana","Puducherry"]);
 function milte(said){
  if(!naamSuchi){
-  const crops=new Map(),places=new Map(),put=(m,x,n)=>{const k=fold(x).replace(/[^a-z]/g,"");if(k.length>1&&!m.has(k+"|"+n))m.set(k+"|"+n,[ank(k),n,k])};
+  const crops=new Map(),places=new Map(),put=(m,x,n,l)=>{const k=fold(x).replace(/[^a-z]/g,"");if(k.length>1&&!m.has(k+"|"+n))m.set(k+"|"+n,[ank(k),n,k,[]]);if(l)m.get(k+"|"+n)?.[3].push(l)};
   const say=n=>((CROPS[n]||[])[0]||n).replace(/\s*\(.*$/,"");
-  for(const n in CROPS)for(const x of [n,...CROPS[n]])for(const v of variants(x||""))put(crops,v,say(n));
+  for(const n in CROPS)[n,...CROPS[n]].forEach((x,i)=>{for(const v of variants(x||""))put(crops,v,say(n),CROPLANG[i-1])});
   for(const l of SUNI.split("\n")){const i=l.lastIndexOf("=");for(const x of l.slice(i+1).split(","))put(crops,x,say(l.slice(0,i)))}
   const naam=new Map(Object.keys(STATES).map(k=>[slug(k),k]));
-  for(const s0 in INDEX)for(const d in INDEX[s0])for(const m of [d,...INDEX[s0][d]]){const s=naam.get(s0)||s0;const n=bare(m).replace(/^(The )?APMC\s+|\s*[(,].*$/gi,"");if(n&&n.length<26)for(const x of [n,hindiName(n)])if(x){put(places,x,(hindiName(n)||n)+"|"+s);const y=x.split(" ").pop();if(y!==x&&y.length>5)put(places,y,(hindiName(n)||n)+"|"+s)}}
+  for(const s0 in INDEX)for(const d in INDEX[s0])for(const m of [d,...INDEX[s0][d]]){const s=naam.get(s0)||s0;const n=bare(m).replace(/^(The )?APMC\s+|\s*[(,].*$/gi,"");if(n&&n.length<26)for(const x of [n,hindiName(n)])if(x){put(places,x,(hindiName(n)||n)+"|"+s);const y=x.split(" ").pop();if(y!==x&&y.length>5&&y!=="Market")put(places,y,(hindiName(n)||n)+"|"+s)}}
   naamSuchi={crops:[...crops.values()],places:[...places.values()]};
  }
- const wins=new Set();
- for(const s of said){
-  const w=s.normalize("NFC").toLowerCase().split(/[\s,.?!।;:"“”-]+/).filter(x=>x&&!PRICE.has(x)&&!PRICE2.test(x)&&BOLI[x]!=="भाव").map(x=>[fold(x).replace(/[^a-z]/g,""),STOP.has(x)||BOLI[x]===""]).filter(x=>x[0]);
+ let bhav=false;const wins=new Map();// टुकड़ा: [कौन-सा अंदाज़ा, पहला शब्द, आख़िरी शब्द]
+ for(const [ki,s] of said.entries()){
+  const w=s.normalize("NFC").toLowerCase().split(/[\s,.?!।;:"“”-]+/).filter(x=>{const y=PRICE.has(x)||BOLI[x]==="भाव"||PRICE2.test(x)&&!/^(ભાવ|ভাব|ਭਾਵ).{3}/.test(x);if(y)bhav=true;return x&&!y}).map(x=>[fold(x).replace(/[^a-z]/g,""),STOP.has(x)||BOLI[x]===""]).filter(x=>x[0]);
   // "को", "में" जैसे शब्द अकेले नहीं, पर टूटे हुए नाम का हिस्सा हो सकते हैं ("अब बोर" = अबोहर)
-  for(let i=0;i<w.length;i++)for(let n=1;n<4&&i+n<=w.length;n++){const p=w.slice(i,i+n),g=p.map(x=>x[0]).join("").replace(/(.)\1+/g,"$1");if(g.length>1&&g.length<17&&!p.every(x=>x[1]))wins.add(g)}
+  for(let i=0;i<w.length;i++)for(let n=1;n<4&&i+n<=w.length;n++){const p=w.slice(i,i+n),g=p.map(x=>x[0]).join("").replace(/(.)\1+/g,"$1");if(g.length>1&&g.length<17&&!p.every(x=>x[1])&&!wins.has(g))wins.set(g,[ki,i,i+n])}
  }
- const suna=[...wins].map(w=>[ank(w),w]),cur=$("state").value;
+ const south=/[\u0b80-\u0d7f]/.test(said.join("")),st0=$("state").value,cur=STATES[st0][1]==="hi"||south&&!DAKSHIN.has(st0)?"":st0;
+ // हिंदी वाले राज्य को बढ़ावा नहीं: यूपी पहले से चुना रहता है, और मराठी "पुण्यात" पुवायां बन जाता
+ // "आज मकई" जुड़कर "आजमाके" सुनाई देता है
+ for(const [w,at] of [...wins])if(/^aja...+/.test(w)&&!wins.has(w.slice(3)))wins.set(w.slice(3),at);
+ // "में" वाला दक्षिणी प्रत्यय हटाकर भी: "हासनदल्लि" = हासन, "कोल्लत्तु" = कोल्लम
+ if(south)for(const [w,at] of [...wins]){const x=w.replace(/([dt]?ali|t?il|atu)$/,"");if(x.length>3&&!wins.has(x))wins.set(x,at)}
+ if(south)wins.delete("til");// "ईरो टिल" में "टिल" = में, तिल नहीं
+ const suna=[...wins].map(([w,at])=>[ank(w),w,at]);
+ // जिस भाषा की लिपि में सुना गया, उसी भाषा का नाम पहले: मलयालम "कप्प" कसावा है, कपास नहीं
+ const lipi=[["ta","\u0b80-\u0bff"],["te","\u0c00-\u0c7f"],["kn","\u0c80-\u0cff"],["ml","\u0d00-\u0d7f"],["gu","\u0a80-\u0aff"],["pa","\u0a00-\u0a7f"],["ur","\u0600-\u06ff"]].filter(([,r])=>new RegExp("["+r+"]").test(said.join(""))).map(x=>x[0]).concat($("lang").value);
+ // एक जैसे नाम कई राज्यों में हैं (हासन, हसनपुर): चुना हुआ राज्य पहले, और दक्षिणी लिपि में सुना गया हो तो दक्षिण के राज्य
+ const paas=x=>{const s=x.split("|")[1];return s===cur?.08:south&&DAKSHIN.has(s)?.06:s===st0?.02:0};
  // हर नाम के साथ वह बोली वाला शब्द और सुना हुआ टुकड़ा भी जाता है, ताकि मॉडल देख सके कि नाम क्यों सुझाया गया। छोटे नाम तुक्के से मिलते हैं, इसलिए पीछे
- const top=(list,n)=>{
+ const nikat=list=>{
   const m=new Map();
-  for(const [k,x,word] of list){
-   let d=.3,hit;for(const [w,g] of suna)if(w.length>=k.length-2&&w.length<k.length+6){const v=doori(k,w,d);if(v<d){d=v;hit=g}}
+  for(const [k,x,word,l] of list){
+   let d=.3,hit,at;for(const [w,g,a] of suna)if(w.length>=k.length-2&&w.length<k.length+6){const v=doori(k,w,d);if(v<d){d=v;hit=g;at=a}}
    if(!hit)continue;
-   d+=.3/k.length-(x.endsWith("|"+cur)?.02:0);if(!(m.get(x)?.[0]<=d))m.set(x,[d,word+"~"+hit]);
+   d+=.3/k.length-paas(x)-(l.some(y=>lipi.includes(y))?.04:0);if(!(m.get(x)?.[0]<=d))m.set(x,[d,word+"~"+hit,at]);
   }
-  return[...m].sort((x,y)=>x[1][0]-y[1][0]).slice(0,n).map(([x,[,why]])=>{const[name,st]=x.split("|");return name+" ("+(st?st+": ":"")+why+")"});
+  return[...m].sort((x,y)=>x[1][0]-y[1][0]);
  };
- return{crops:top(naamSuchi.crops,8),places:top(naamSuchi.places,12)};
+ const fasal=nikat(naamSuchi.crops),jagah=nikat(naamSuchi.places);
+ // एक ही शब्द फ़सल और जगह दोनों नहीं हो सकता: जिससे वह पक्का मिलता है उसी का, दूसरी सूची में वह पीछे जाता है
+ const f0=fasal[0]?.[1],j0=jagah[0]?.[1],takra=(a,b)=>a[2][0]===b[2][0]&&a[2][1]<b[2][2]&&b[2][1]<a[2][2]||b[1].split("~")[1].startsWith(a[1].split("~")[1].slice(0,5))&&a[1].split("~")[1].length>3;
+ const hatao=(list,p)=>{for(const [,v] of list)if(p&&p[0]<.1&&v[0]>p[0]&&takra(v,p))v[0]+=.15;return list.sort((x,y)=>x[1][0]-y[1][0])};
+ if(f0&&j0){const f=[...f0],j=[...j0];hatao(fasal,j);hatao(jagah,f)}
+ const top=(list,n)=>list.slice(0,n).map(([x,[d,why]])=>{const[name,st]=x.split("|");return name+(d<.08?"✓":"")+" ("+(st?st+": ":"")+why+")"});
+ // दोनों पक्के हों और दूसरा कोई पास न हो तो भाषा मॉडल से पूछने की ज़रूरत नहीं
+ const naam=x=>x[0].split("|")[0],akela=(l,had,door)=>{const a=l[0],b=l.find(x=>a&&naam(x)!==naam(a)&&x[1][1]!==a[1][1]);return a&&a[1][0]<had&&(!b||b[1][0]-a[1][0]>=door)};
+ const pakka=bhav&&!PLAN.test(said.join(" "))&&akela(fasal,.1,.06)&&akela(jagah,.08,.04)?naam(jagah[0])+" में "+naam(fasal[0])+" का भाव":"";
+ return{crops:top(fasal,8),places:top(jagah,12),rajya:cur,pakka};
 }
 // माइक कई अंदाज़े देता है: जिसमें फ़सल, जगह या योजना का विषय पहचान में आए वह, बराबरी में पहला।
 // saaf: हर शब्द समझ में आया, यानी worker.js से दोबारा पूछने की ज़रूरत नहीं
@@ -1212,13 +1233,15 @@ async function record(){
  $("ans").hidden=true;$("ask").value="";note("load");mic.setAttribute("aria-pressed","true");
  names().catch(()=>{});// बोलने के दौरान ही नामों की सूची तैयार, ताकि जवाब के समय इंतज़ार न हो
  let ctx,stream,blob,spoke=false,early=null;
- // deep: worker.js आवाज़ को हर भाषा मानकर सुनता है और मतलब एक हिंदी लाइन में लौटाता है ("शामली में गुड़ का भाव"); सवाल न हो तो ख़ाली
+ // aur: worker.js आवाज़ को बाकी भाषाएँ मानकर भी सुनता है। deep: सुने हुए शब्दों का मतलब एक हिंदी लाइन में लौटाता है ("शामली में गुड़ का भाव"); सवाल न हो तो ख़ाली
  let said,paas;
- const send=async(deep,body=blob,cut=new AbortController())=>{
-  const late=setTimeout(()=>cut.abort(),15000),k=$("state").value;
+ const send=async(kaam,body=blob,cut=new AbortController())=>{
+  const late=setTimeout(()=>cut.abort(),15000),k=$("state").value,p=new URLSearchParams({lang:$("lang").value,own:STATES[k][1]});
+  if(kaam==="aur")p.set("aur",said.join(" ").slice(0,200));
+  if(kaam==="deep"){for(const[x,y]of Object.entries({deep:1,crops:paas.crops.join("; "),places:paas.places.join("; "),rajya:paas.rajya,heard:said.slice(0,6).map(x=>x.slice(0,200)).join("\n")}))p.set(x,y);body="-"}
   try{
-   const r=await fetch("suno?lang="+$("lang").value+"&own="+STATES[k][1]+(deep?"&deep="+encodeURIComponent(k)+"&crops="+encodeURIComponent(paas.crops.join("; "))+"&places="+encodeURIComponent(paas.places.join("; "))+"&heard="+encodeURIComponent(said.slice(0,3).map(x=>x.slice(0,200)).join("\n")):""),{method:"POST",body,signal:cut.signal});
-   if(!r.ok){if(!deep&&body===blob)sunoOff=true;throw 0}
+   const r=await fetch("suno?"+p,{method:"POST",body,signal:cut.signal});
+   if(!r.ok){if(!kaam&&body===blob)sunoOff=true;throw 0}
    return(await r.json()).text;
   }finally{clearTimeout(late)}
  };
@@ -1234,7 +1257,7 @@ async function record(){
   const part=[];
   if(jaldi){
    jaldi.ondataavailable=e=>{if(e.data.size)part.push(e.data)};
-   jaldi.onstop=()=>{if(early&&part.length)early.said=send(false,new Blob(part,{type:jaldi.mimeType}),early.cut).then(x=>x.length?x:null,()=>null)};
+   jaldi.onstop=()=>{if(early&&part.length)early.said=send("",new Blob(part,{type:jaldi.mimeType}),early.cut).then(x=>x.length?x:null,()=>null)};
   }
   const see=ctx.createAnalyser(),wave=new Float32Array(see.fftSize=2048);ctx.createMediaStreamSource(stream).connect(see);
   await new Promise((ok,no)=>{
@@ -1263,9 +1286,11 @@ async function record(){
  if(!spoke){drop();note("micfail");return}
  note("load");
  try{said=early&&await early.said||await send()}catch{if(arun===asked)plain();else drop();return}
- said=said.map(x=>x.replace(/([a-z])([A-Z])/g,"$1 $2").replace(/\bmandy\b/gi,"mandi"));
+ const theek=x=>x.replace(/([a-z])([A-Z])/g,"$1 $2").replace(/\bmandy\b/gi,"mandi");
+ said=said.map(theek);
  let got=said.length?await best(said[0],said):{};
- if(said.length&&!got.saaf&&arun===asked)try{await names();paas=milte(said);const t=await send(true);got=t[0]?await best(t[0],t):{}}catch{}
+ if(said.length&&!got.saaf&&arun===asked&&/^(hi|en)$/.test($("lang").value))try{const x=(await send("aur")).map(theek).filter(x=>!said.includes(x));if(x.length){said.push(...x);const g=await best(said[0],said);if(g.saaf)got=g}}catch{}
+ if(said.length&&!got.saaf&&arun===asked)try{await names();paas=milte(said);const t=paas.pakka?[paas.pakka]:await send("deep");got=t[0]?await best(t[0],t):{}}catch{}
  drop();
  if(arun!==asked)return;// इस बीच लिखकर पूछ लिया
  if(got.q)ask(got.q);
