@@ -23,6 +23,7 @@ public class MandiJob {
     {"Orissa","Odisha"},{"Andaman and Nicobar","Andaman and Nicobar Islands"},{"Jammu & Kashmir","Jammu and Kashmir"} };
   public SortedDictionary<string, Dictionary<string, MandiMarket>> States = new SortedDictionary<string, Dictionary<string, MandiMarket>>(StringComparer.Ordinal);
   public List<string> Failed = new List<string>(); public int Skipped, Read;
+  public SortedDictionary<DateTime, int> PerDay = new SortedDictionary<DateTime, int>();
   static string S(Dictionary<string, object> r, string k) { object v; if (!r.TryGetValue(k, out v) && !r.TryGetValue(k.ToLowerInvariant(), out v)) return ""; return Regex.Replace(Convert.ToString(v, CultureInfo.InvariantCulture) ?? "", @"\s+", " ").Trim(); }
   static double N(string s) { double d; return double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out d) ? d : 0; }
   // Old and new spellings of the same district, as the data itself uses them
@@ -84,6 +85,7 @@ tamil-nadu/Thirupur=Thiruppur;tamil-nadu/Thirunelveli=Tirunelveli;tamil-nadu/Ten
       if (!m.Name.Contains("APMC") && mk.Contains("APMC")) m.Name = mk;
       if (!prices) continue;
       DateTime d; if (mid <= 0 || !DateTime.TryParseExact(S(r, "Arrival_Date"), "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out d)) { Skipped++; continue; }
+      int seen; PerDay.TryGetValue(d, out seen); PerDay[d] = seen + 1;
       var x = new MandiRow { C = Regex.Replace(S(r, "Commodity"), @" \(", "("), V = S(r, "Variety"), Grade = S(r, "Grade"), Lo = Math.Round(N(S(r, "Min_Price"))), Hi = Math.Round(N(S(r, "Max_Price"))), Mid = Math.Round(mid), D = d };
       string k = x.C.ToLowerInvariant() + "|" + Regex.Replace(x.V.ToLowerInvariant(), "[^a-z0-9]", ""); MandiRow old;
       if (!m.Rows.TryGetValue(k, out old) || x.D > old.D || x.D == old.D && old.Grade != "FAQ" && x.Grade == "FAQ") m.Rows[k] = x;
@@ -139,6 +141,8 @@ foreach ($f in $known) {
 }
 [IO.File]::WriteAllText((Join-Path $out 'index.js'), $job.Index([string[]]$known), $utf8)
 Write-Output "$written bhav likhe, $states rajya. Padhe: $($job.Read), bina daam wale chhode: $($job.Skipped)."
+# Rows received per price date, today's feed included: shows by what time a day's prices are complete
+Write-Output "Tareekh ke hisaab se: $(($job.PerDay.GetEnumerator() | ForEach-Object { $_.Key.ToString('dd/MM') + '=' + $_.Value }) -join ', ')"
 if ($job.Failed.Count) { Write-Output "Ye din nahi mile: $($job.Failed -join ', ')" }
 $unknown = @($job.States.Keys | Where-Object { $known -notcontains $_ })
 if ($unknown) { Write-Output "Ye rajya app mein nahi mile: $($unknown -join ', ')" }
