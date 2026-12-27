@@ -51,7 +51,7 @@ export default {
   if(!b.length||b.length>MAX)return no(413);
   let s="";for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));
   const audio=btoa(s),run=language=>env.AI.run(MODEL,{audio,task:"transcribe",...(language&&{language,initial_prompt:SUCHI[language],condition_on_previous_text:false})});
-  const sab=async langs=>(await within(langs.map(l=>run(l)),RUKO)).map((x,i)=>saaf(x,langs[i]));
+  const sab=async(langs,ms=RUKO)=>(await within(langs.map(l=>ms>RUKO?tez(()=>run(l),1500):run(l)),ms)).map((x,i)=>saaf(x,langs[i]));
   const json=text=>Response.json({text},{headers:{"cache-control":"no-store"}}),deep=u.searchParams.get("deep");
   // ओड़िया Whisper नहीं जानता, बांग्ला सबसे पास है
   const chuni=[...new Set([u.searchParams.get("lang"),u.searchParams.get("own")].map(l=>l==="or"?"bn":l))].filter(l=>OURS.has(l)&&SUCHI[l]);
@@ -71,7 +71,7 @@ export default {
     return json(/^नहीं/.test(line)?[]:[line]);
    }
    // भाषा खुद पहचानकर, और साथ ही चुनी हुई भाषा और राज्य की भाषा मानकर भी; ऐप वह चुनता है जिसमें फ़सल, जगह या योजना मिले
-   const jaldi=sab(chuni),r=await tez(()=>run(),1500),i=r.transcription_info||{},khud=(r.text||"").trim();
+   const jaldi=sab(chuni,4000),r=await tez(()=>run(),1500),i=r.transcription_info||{},khud=(r.text||"").trim();
    if(!khud)return json([]);
    const got=await jaldi,text=OURS.has(i.language)&&i.language_probability>=.7?[khud,...got]:[...got,khud];
    return json([...new Set(text.filter(Boolean))]);

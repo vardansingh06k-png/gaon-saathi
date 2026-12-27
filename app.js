@@ -1131,6 +1131,8 @@ function milte(said){
  // हिंदी वाले राज्य को बढ़ावा नहीं: यूपी पहले से चुना रहता है, और मराठी "पुण्यात" पुवायां बन जाता
  // "आज मकई" जुड़कर "आजमाके" सुनाई देता है
  for(const [w,at] of [...wins])if(/^aja...+/.test(w)&&!wins.has(w.slice(3)))wins.set(w.slice(3),at);
+ // "विच आलू" = "विचालू", "मा गोलभेडा" = "मागोल बेडा"
+ for(const [w,at] of [...wins]){const x=/^[bv]ic...+/.test(w)?w.slice(3):/^ma.{6,}/.test(w)?w.slice(2):"";if(x&&!wins.has(x))wins.set(x,at)}
  // "में" वाला दक्षिणी प्रत्यय हटाकर भी: "हासनदल्लि" = हासन, "कोल्लत्तु" = कोल्लम
  if(south)for(const [w,at] of [...wins]){const x=w.replace(/([dt]?ali|t?il|atu)$/,"");if(x.length>3&&!wins.has(x))wins.set(x,at)}
  if(south)wins.delete("til");// "ईरो टिल" में "टिल" = में, तिल नहीं
@@ -1153,7 +1155,13 @@ function milte(said){
  // एक ही शब्द फ़सल और जगह दोनों नहीं हो सकता: जिससे वह पक्का मिलता है उसी का, दूसरी सूची में वह पीछे जाता है
  const f0=fasal[0]?.[1],j0=jagah[0]?.[1],takra=(a,b)=>a[2][0]===b[2][0]&&a[2][1]<b[2][2]&&b[2][1]<a[2][2]||b[1].split("~")[1].startsWith(a[1].split("~")[1].slice(0,5))&&a[1].split("~")[1].length>3;
  const hatao=(list,p)=>{for(const [,v] of list)if(p&&p[0]<.1&&v[0]>p[0]&&takra(v,p))v[0]+=.15;return list.sort((x,y)=>x[1][0]-y[1][0])};
- if(f0&&j0){const f=[...f0],j=[...j0];hatao(fasal,j);hatao(jagah,f)}
+ if(f0&&j0){
+  // "आलूर दाम" में आलू है, आंध्र का आलूर नहीं: दूसरे राज्य की जगह से पहले वही शब्द फ़सल माना जाता है
+  const wahi=cur&&!jagah[0][0].endsWith("|"+cur)&&fasal.find(([,v])=>v[0]<.2&&v[1].split("~")[1]===j0[1].split("~")[1]),f=[...(wahi?wahi[1]:f0)],j=[...j0];
+  if(wahi){f[0]=Math.min(f[0],j[0]-.01);hatao(jagah,f)}else{hatao(fasal,j);hatao(jagah,f)}
+ }
+ // बड़े मेल के भीतर का छोटा टुकड़ा ("बैगन" में "गन") अलग फ़सल नहीं
+ if(fasal[0]){const g=fasal[0][1][1].split("~")[1];for(const [,v] of fasal.slice(1)){const h=v[1].split("~")[1];if(h.length<g.length&&g.includes(h))v[0]+=.06}fasal.sort((x,y)=>x[1][0]-y[1][0])}
  const top=(list,n)=>list.slice(0,n).map(([x,[d,why]])=>{const[name,st]=x.split("|");return name+(d<.08?"✓":"")+" ("+(st?st+": ":"")+why+")"});
  // दोनों पक्के हों और दूसरा कोई पास न हो तो भाषा मॉडल से पूछने की ज़रूरत नहीं
  const naam=x=>x[0].split("|")[0],akela=(l,had,door)=>{const a=l[0],b=l.find(x=>a&&naam(x)!==naam(a)&&x[1][1]!==a[1][1]);return a&&a[1][0]<had&&(!b||b[1][0]-a[1][0]>=door)};
@@ -1161,12 +1169,12 @@ function milte(said){
  return{crops:top(fasal,8),places:top(jagah,12),rajya:cur,pakka};
 }
 // माइक कई अंदाज़े देता है: जिसमें फ़सल, जगह या योजना का विषय पहचान में आए वह, बराबरी में पहला।
-// saaf: हर शब्द समझ में आया, यानी worker.js से दोबारा पूछने की ज़रूरत नहीं
+// saaf: हर शब्द समझ में आया और जगह एक ही राज्य की है, यानी worker.js से दोबारा पूछने की ज़रूरत नहीं
 async function best(said,alts){
  let b;try{b=await names()}catch{return{q:said,saaf:false}}
  const mark=(q,sure)=>{
-  const u=understand(q,b),odd=u.rest.filter(w=>!topic(w)).length,plan=!u.price&&(popular(q).length||u.rest.some(topic));
-  return{q,n:(u.crops.length?2:0)+(u.spots.length?2:0)+(u.price?1:0)+(plan?2:0)-odd*.3,saaf:sure&&(Object.keys(about(q).o).length>0||!!langAsked(q)||/(^|\s)(मेरी|मुझे|meri|mujhe|my)(\s|$)/i.test(q)&&!u.price&&!plan&&PLAN.test(q)||(plan?planWords(q).every(topic):!odd&&u.crops.length+u.spots.length>0))};
+  const u=understand(q,b),odd=u.rest.filter(w=>(u.crops.length||u.spots.length)&&!PLAN.test(q)&&!popular(q).length||!topic(w)).length,plan=!u.price&&(popular(q).length||u.rest.some(topic));
+  return{q,n:(u.crops.length?2:0)+(u.spots.length?2:0)+(u.price?1:0)+(plan?2:0)-odd*.3,saaf:sure&&!(new Set(u.spots.map(x=>x.k)).size>1&&!u.state)&&!(plan&&!PLAN.test(q)&&(u.crops.length||q.split(/\s+/).some(x=>PRICE2.test(x))))&&(Object.keys(about(q).o).length>0||!!langAsked(q)||/(^|\s)(मेरी|मुझे|meri|mujhe|my)(\s|$)/i.test(q)&&!u.price&&!plan&&PLAN.test(q)||(plan?planWords(q).every(topic):!odd&&u.crops.length+u.spots.length>0))};
  };
  const all=[];
  for(const q of new Set([said,...alts])){all.push(mark(q,true));const s=suno(q,b);if(s)all.push(mark(s,!andaza))}
