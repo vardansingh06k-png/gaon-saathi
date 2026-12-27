@@ -91,6 +91,12 @@ Pull request 7 combined pull requests 5 and 6 and branch `yojana-hindi-voice`.
 - In `answer()`, text between `PART` marks becomes its own element, so the widget translates only that and leaves mandi names alone.
 - The "किस्म चुनें", "सभी किस्में" and "अन्य किस्म" labels in 13 languages and the Hindi variety names were not checked by native speakers.
 
+### Daily price update (`update-mandi.ps1`, `mandi-bhav.yml`)
+
+- Runs three times a day: about 00:40, 6:07 and 16:37 IST (GitHub often starts late). The log line "Tareekh ke hisaab se" shows how many rows of each date came, to tune the times.
+- The history feed shuffles rows on every call, so both feeds are asked for a fixed order. Do not remove the `sort` parts: prices get lost without them. The today feed needs `.keyword` in the field names.
+- Failed days are asked for again twice. If one is still missing, `Keep` leaves the previous price in place instead of going back to an older one.
+
 ### Help and feedback
 
 - The "मदद और सुझाव" card asks its questions in the chosen language and posts to the owner's Google Form (`MADAD`, `PARTS` in `app.js`). The form mails the owner about new answers. The owner's address is not in the app and must stay out.
