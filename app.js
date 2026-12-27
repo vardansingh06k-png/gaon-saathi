@@ -741,7 +741,8 @@ function roman(w){
 }
 const folded={};
 function fold(w){return folded[w]??=roman(w.toLowerCase()).replace(/[^a-z0-9]/g,"").replace(/ch+/g,"C").replace(/ck|c|q/g,"k").replace(/C/g,"c").replace(/ph/g,"f").replace(/([ksgjtdbr])h/g,"$1").replace(/z/g,"j").replace(/w/g,"v").replace(/x/g,"ks").replace(/aa+/g,"a").replace(/ee+/g,"i").replace(/oo+/g,"u").replace(/a[iy](?!a)/g,"e").replace(/au|ou/g,"o").replace(/y/g,"i").replace(/m(?=[pb])/g,"n").replace(/(.)\1+/g,"$1")}
-const loose=s=>s.replace(/(?!^)[ah]/g,"").replace(/(.)\1+/g,"$1");
+const loosed={};
+function loose(s){return loosed[s]??=s.replace(/(?!^)[ah]/g,"").replace(/(.)\1+/g,"$1")}
 function near1(a,b){// एक अक्षर तक का फ़र्क
  if(Math.abs(a.length-b.length)>1||a[0]!==b[0])return false;
  let i=0;while(i<a.length&&a[i]===b[i])i++;
@@ -754,9 +755,14 @@ window.GS_INDEX=x=>{INDEX=x};
 window.GS_ASK=(...a)=>{ASKED=a.map(x=>x.normalize("NFC").trim().split("\n"))};
 const STATESAY={"Uttar Pradesh":"यूपी,उप्र,UP,U.P.","Madhya Pradesh":"एमपी,MP","Himachal Pradesh":"हिमाचल,Himachal,HP","Andhra Pradesh":"आंध्र,Andhra","West Bengal":"बंगाल,Bengal,Bangal","Tamil Nadu":"Tamilnadu,तमिल नाडु","Odisha":"उड़ीसा,Orissa,ओडिसा","Jammu and Kashmir":"जम्मू कश्मीर,कश्मीर,Kashmir,Jammu Kashmir","Uttarakhand":"Uttaranchal,उत्तरांचल","Puducherry":"Pondicherry,पांडिचेरी","Arunachal Pradesh":"अरुणाचल,Arunachal","Chhattisgarh":"Chattisgarh","Andaman and Nicobar Islands":"अंडमान,Andaman","Delhi":"Dilli"};
 let book=null;const books={};
+// बन रही सूची दूसरी बार नहीं बनती
+const making={};
 async function names(){
  const lang=$("lang").value;
- if(books[lang])return book=books[lang];
+ if(!books[lang])await(making[lang]??=makeNames(lang).finally(()=>delete making[lang]));
+ return book=books[lang];
+}
+async function makeNames(lang){
  await Promise.all([CROPS.Wheat||script("lang/crops.js",()=>CROPS.Wheat),PLACES.Agra||script("lang/places.js",()=>PLACES.Agra),INDEX||script("mandi/index.js",()=>INDEX),ASKED||script("lang/ask.js",()=>ASKED)]);
  const states=new Map(),crops=new Map(),other=new Map(),places=[],bySlug={};
  for(const k in STATES){bySlug[slug(k)]=k;for(const n of [k,STATES[k][0],HISTATE[k]||"",...(STATESAY[k]||"").split(",")])if(n)states.set(fold(n),k)}
@@ -775,7 +781,7 @@ async function names(){
  const add=(m,n,x)=>{for(const v of variants(x||""))for(const f of [fold(v),fold(plain(v))])if(f.length>2&&!/^(same|sam|other|whole|leaves)$/.test(f))put(m,f,same(n))};
  for(const pass of [n=>CROPS[n][mine],n=>CROPS[n][0],n=>n])for(const n in CROPS)add(crops,n,pass(n));
  for(const n in CROPS)CROPS[n].forEach((x,i)=>{if(i&&i!==mine&&!/mr|ne/.test(CROPLANG[i]))add(other,n,x)});
- return book=books[lang]={states,crops,places,bySlug,all:new Map([...crops,...other])};
+ books[lang]={states,crops,places,bySlug,all:new Map([...crops,...other])};
 }
 
 const set=s=>new Set(s.normalize("NFC").split(/\s+/));
@@ -1147,18 +1153,36 @@ async function record(){
  const me=rec={tap(){}},asked=arun,mic=$("mic"),note=k=>{$("micmsg").textContent=t(k)};
  const n=shuru(),drop=()=>{if(rec===me)rec=null;khatam(n);mic.setAttribute("aria-pressed","false")},plain=()=>{drop();listen(earCode())};
  $("ans").hidden=true;$("ask").value="";note("load");mic.setAttribute("aria-pressed","true");
- let ctx,stream,blob,spoke=false;
+ names().catch(()=>{});// बोलने के दौरान ही नामों की सूची तैयार, ताकि जवाब के समय इंतज़ार न हो
+ let ctx,stream,blob,spoke=false,early=null;
+ // deep: worker.js आवाज़ को हर भाषा मानकर सुनता है और मतलब एक हिंदी लाइन में लौटाता है ("शामली में गुड़ का भाव"); सवाल न हो तो ख़ाली
+ let said;
+ const send=async(deep,body=blob,cut=new AbortController())=>{
+  const late=setTimeout(()=>cut.abort(),15000),k=$("state").value;
+  try{
+   const r=await fetch("suno?lang="+$("lang").value+"&own="+STATES[k][1]+(deep?"&deep="+encodeURIComponent(k)+"&near="+encodeURIComponent(Object.keys(INDEX?.[slug(k)]||{}).join(", ").slice(0,1400))+"&heard="+encodeURIComponent(said[0].slice(0,200)):""),{method:"POST",body,signal:cut.signal});
+   if(!r.ok){if(!deep&&body===blob)sunoOff=true;throw 0}
+   return(await r.json()).text;
+  }finally{clearTimeout(late)}
+ };
  try{
   ctx=new SUNO();ctx.resume().catch(()=>{});
   stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
  }catch(e){if(ctx)ctx.close();if(/NotAllowed|Security/.test(e.name)){drop();note("micdeny")}else plain();return}
  try{
   const type=["audio/webm;codecs=opus","audio/mp4"].find(x=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(x));
-  const m=new MediaRecorder(stream,{...(type&&{mimeType:type}),audioBitsPerSecond:24000}),bits=[];
+  const opt={...(type&&{mimeType:type}),audioBitsPerSecond:24000},m=new MediaRecorder(stream,opt),bits=[];
+  // jaldi: दूसरी रिकॉर्डिंग, जो 0.6 सेकंड की चुप्पी पर ही भेज दी जाती है। चुप्पी बनी रही तो यही जवाब चलता है; फिर से बोले तो इसे छोड़कर पूरी रिकॉर्डिंग जाती है
+  let jaldi=null;try{jaldi=new MediaRecorder(stream,opt)}catch{}
+  const part=[];
+  if(jaldi){
+   jaldi.ondataavailable=e=>{if(e.data.size)part.push(e.data)};
+   jaldi.onstop=()=>{if(early&&part.length)early.said=send(false,new Blob(part,{type:jaldi.mimeType}),early.cut).catch(()=>null)};
+  }
   const see=ctx.createAnalyser(),wave=new Float32Array(see.fftSize=2048);ctx.createMediaStreamSource(stream).connect(see);
   await new Promise((ok,no)=>{
    let floor=1,last=0,loud=0;const from=Date.now();
-   const stop=()=>{clearInterval(tick);if(m.state!=="inactive")m.stop()};
+   const stop=()=>{clearInterval(tick);if(jaldi&&jaldi.state!=="inactive")jaldi.stop();if(m.state!=="inactive")m.stop()};
    // चुप होते ही रुकना: आवाज़ कमरे के शोर से काफ़ी ऊपर हो तभी बोलना माना जाता है
    const tick=setInterval(()=>{
     const now=Date.now();
@@ -1166,29 +1190,22 @@ async function record(){
     see.getFloatTimeDomainData(wave);
     const v=Math.sqrt(wave.reduce((a,x)=>a+x*x,0)/wave.length);
     if(v>0)floor=Math.min(floor*1.01,v);
-    if(v>Math.max(.008,floor*2.5)){last=now;if(++loud>1)spoke=true}
+    if(v>Math.max(.008,floor*2.5)){last=now;if(++loud>1)spoke=true;if(early){early.cut.abort();early=null}}
+    else if(spoke&&jaldi&&jaldi.state==="recording"&&now-last>600){early={cut:new AbortController()};jaldi.stop()}
     if(spoke?now-last>1500||now-from>15000:now-from>8000)stop();
    },100);
    m.ondataavailable=e=>{if(e.data.size)bits.push(e.data)};
    m.onerror=e=>{clearInterval(tick);no(e.error)};
    m.onstop=()=>{clearInterval(tick);blob=new Blob(bits,{type:m.mimeType});ok()};
    me.tap=()=>{me.tap=()=>{};spoke=spoke||Date.now()-from>1000;stop()};
-   m.start();note("hear");
+   m.start();try{jaldi&&jaldi.start()}catch{jaldi=null}
+   note("hear");
   });
  }catch{plain();return}finally{stream.getTracks().forEach(x=>x.stop());ctx.close()}
  me.tap=()=>{};mic.setAttribute("aria-pressed","false");
  if(!spoke){drop();note("micfail");return}
  note("load");
- // deep: worker.js आवाज़ को हर भाषा मानकर सुनता है और मतलब एक हिंदी लाइन में लौटाता है ("शामली में गुड़ का भाव"); सवाल न हो तो ख़ाली
- const send=async deep=>{
-  const cut=new AbortController(),late=setTimeout(()=>cut.abort(),15000),k=$("state").value;
-  try{
-   const r=await fetch("suno?lang="+$("lang").value+"&own="+STATES[k][1]+(deep?"&deep="+encodeURIComponent(k)+"&near="+encodeURIComponent(Object.keys(INDEX?.[slug(k)]||{}).join(", ").slice(0,1400))+"&heard="+encodeURIComponent(said[0].slice(0,200)):""),{method:"POST",body:blob,signal:cut.signal});
-   if(!r.ok){if(!deep)sunoOff=true;throw 0}
-   return(await r.json()).text;
-  }finally{clearTimeout(late)}
- };
- let said;try{said=await send()}catch{if(arun===asked)plain();else drop();return}
+ try{said=early&&await early.said||await send()}catch{if(arun===asked)plain();else drop();return}
  said=said.map(x=>x.replace(/([a-z])([A-Z])/g,"$1 $2").replace(/\bmandy\b/gi,"mandi"));
  let got=said.length?await best(said[0],said):{};
  if(said.length&&!got.saaf&&arun===asked)try{const t=await send(true);got={q:t[0]}}catch{}

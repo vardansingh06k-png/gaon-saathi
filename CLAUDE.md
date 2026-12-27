@@ -34,6 +34,7 @@ Pull request 7 combined pull requests 5 and 6 and branch `yojana-hindi-voice`.
 - `best` picks the version in which a crop, place or scheme is found. `suno` turns words heard by sound into Hindi ones (`BOLI` in `lang/khoj.js`).
 - If a word is still unknown (`saaf` is false), the recording goes again with `deep`: Whisper also assumes Telugu and Malayalam and Gemma returns one Hindi line, or "नहीं" when it is not a question. Its prompt is `KAAM`.
 - Free limit: 10,000 neurons a day for the account. Whisper takes about 4 for five seconds, so a clear question uses about 4 and a deep one about 20. At the limit, offline, on `file://` or old phones the app falls back to the browser mic (`listen`), which hears one language at a time (`ears`).
+- Speed (the user found the wait too long): `record` runs a second recorder, `jaldi`, which is sent after 0.6 s of silence while the main one still waits 1.5 s; if the speaker goes on, it is dropped and the full recording is sent. In `worker.js`, `tez` starts a second Whisper run when the first takes over 1.5 s, and `within` stops waiting for a language guess after 2.5 s, because Whisper gets stuck for 5 to 10 s on the wrong language. A slow or paused question therefore costs up to twice the neurons above.
 - Odia is unknown to Whisper. Nothing is stored. Rate limit: 20 requests a minute per address.
 - Tested with synthetic speech in 11 languages, not with real speakers.
 
