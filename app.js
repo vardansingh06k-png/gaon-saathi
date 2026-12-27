@@ -1110,6 +1110,7 @@ function doori(k,w,had){// k: असली नाम, w: सुना हुआ 
  return m/Math.max(4,k.length)+(k.length<4?.04:0);
 }
 let naamSuchi;
+const DAKSHIN=new Set(["Karnataka","Kerala","Tamil Nadu","Andhra Pradesh","Telangana","Puducherry"]);
 function milte(said){
  if(!naamSuchi){
   const crops=new Map(),places=new Map(),put=(m,x,n)=>{const k=fold(x).replace(/[^a-z]/g,"");if(k.length>1&&!m.has(k+"|"+n))m.set(k+"|"+n,[ank(k),n,k])};
@@ -1117,7 +1118,7 @@ function milte(said){
   for(const n in CROPS)for(const x of [n,...CROPS[n]])for(const v of variants(x||""))put(crops,v,say(n));
   for(const l of SUNI.split("\n")){const i=l.lastIndexOf("=");for(const x of l.slice(i+1).split(","))put(crops,x,say(l.slice(0,i)))}
   const naam=new Map(Object.keys(STATES).map(k=>[slug(k),k]));
-  for(const s0 in INDEX)for(const d in INDEX[s0])for(const m of [d,...INDEX[s0][d]]){const s=naam.get(s0)||s0;const n=bare(m).replace(/^(The )?APMC\s+|\s*[(,].*$/gi,"");if(n&&n.length<26)for(const x of [n,hindiName(n)])if(x){put(places,x,(hindiName(n)||n)+"|"+s);const y=x.split(" ").pop();if(y!==x&&y.length>5)put(places,y,(hindiName(n)||n)+"|"+s)}}
+  for(const s0 in INDEX)for(const d in INDEX[s0])for(const m of [d,...INDEX[s0][d]]){const s=naam.get(s0)||s0;const n=bare(m).replace(/^(The )?APMC\s+|\s*[(,].*$/gi,"");if(n&&n.length<26)for(const x of [n,hindiName(n)])if(x){put(places,x,(hindiName(n)||n)+"|"+s);const y=x.split(" ").pop();if(y!==x&&y.length>5&&y!=="Market")put(places,y,(hindiName(n)||n)+"|"+s)}}
   naamSuchi={crops:[...crops.values()],places:[...places.values()]};
  }
  const wins=new Set();
@@ -1126,18 +1127,27 @@ function milte(said){
   // "को", "में" जैसे शब्द अकेले नहीं, पर टूटे हुए नाम का हिस्सा हो सकते हैं ("अब बोर" = अबोहर)
   for(let i=0;i<w.length;i++)for(let n=1;n<4&&i+n<=w.length;n++){const p=w.slice(i,i+n),g=p.map(x=>x[0]).join("").replace(/(.)\1+/g,"$1");if(g.length>1&&g.length<17&&!p.every(x=>x[1]))wins.add(g)}
  }
- const suna=[...wins].map(w=>[ank(w),w]),cur=$("state").value;
+ const south=/[\u0b80-\u0d7f]/.test(said.join("")),st0=$("state").value,cur=STATES[st0][1]==="hi"||south&&!DAKSHIN.has(st0)?"":st0;
+ // हिंदी वाले राज्य को बढ़ावा नहीं: यूपी पहले से चुना रहता है, और मराठी "पुण्यात" पुवायां बन जाता
+ // "आज मकई" जुड़कर "आजमाके" सुनाई देता है
+ for(const w of [...wins])if(/^aja...+/.test(w))wins.add(w.slice(3));
+ // "में" वाला दक्षिणी प्रत्यय हटाकर भी: "हासनदल्लि" = हासन, "कोल्लत्तु" = कोल्लम
+ if(south)for(const w of [...wins]){const x=w.replace(/([dt]?ali|t?il|atu)$/,"");if(x.length>3)wins.add(x)}
+ if(south)wins.delete("til");// "ईरो टिल" में "टिल" = में, तिल नहीं
+ const suna=[...wins].map(w=>[ank(w),w]);
+ // एक जैसे नाम कई राज्यों में हैं (हासन, हसनपुर): चुना हुआ राज्य पहले, और दक्षिणी लिपि में सुना गया हो तो दक्षिण के राज्य
+ const paas=x=>{const s=x.split("|")[1];return s===cur?.08:south&&DAKSHIN.has(s)?.06:s===st0?.02:0};
  // हर नाम के साथ वह बोली वाला शब्द और सुना हुआ टुकड़ा भी जाता है, ताकि मॉडल देख सके कि नाम क्यों सुझाया गया। छोटे नाम तुक्के से मिलते हैं, इसलिए पीछे
  const top=(list,n)=>{
   const m=new Map();
   for(const [k,x,word] of list){
    let d=.3,hit;for(const [w,g] of suna)if(w.length>=k.length-2&&w.length<k.length+6){const v=doori(k,w,d);if(v<d){d=v;hit=g}}
    if(!hit)continue;
-   d+=.3/k.length-(x.endsWith("|"+cur)?.02:0);if(!(m.get(x)?.[0]<=d))m.set(x,[d,word+"~"+hit]);
+   d+=.3/k.length-paas(x);if(!(m.get(x)?.[0]<=d))m.set(x,[d,word+"~"+hit]);
   }
   return[...m].sort((x,y)=>x[1][0]-y[1][0]).slice(0,n).map(([x,[,why]])=>{const[name,st]=x.split("|");return name+" ("+(st?st+": ":"")+why+")"});
  };
- return{crops:top(naamSuchi.crops,8),places:top(naamSuchi.places,12)};
+ return{crops:top(naamSuchi.crops,8),places:top(naamSuchi.places,12),rajya:cur};
 }
 // माइक कई अंदाज़े देता है: जिसमें फ़सल, जगह या योजना का विषय पहचान में आए वह, बराबरी में पहला।
 // saaf: हर शब्द समझ में आया, यानी worker.js से दोबारा पूछने की ज़रूरत नहीं
@@ -1217,7 +1227,7 @@ async function record(){
  const send=async(deep,body=blob,cut=new AbortController())=>{
   const late=setTimeout(()=>cut.abort(),15000),k=$("state").value;
   try{
-   const r=await fetch("suno?lang="+$("lang").value+"&own="+STATES[k][1]+(deep?"&deep="+encodeURIComponent(k)+"&crops="+encodeURIComponent(paas.crops.join("; "))+"&places="+encodeURIComponent(paas.places.join("; "))+"&heard="+encodeURIComponent(said.slice(0,3).map(x=>x.slice(0,200)).join("\n")):""),{method:"POST",body,signal:cut.signal});
+   const r=await fetch("suno?lang="+$("lang").value+"&own="+STATES[k][1]+(deep?"&deep="+encodeURIComponent(k)+"&crops="+encodeURIComponent(paas.crops.join("; "))+"&places="+encodeURIComponent(paas.places.join("; "))+"&rajya="+encodeURIComponent(paas.rajya)+"&heard="+encodeURIComponent(said.slice(0,3).map(x=>x.slice(0,200)).join("\n")):""),{method:"POST",body,signal:cut.signal});
    if(!r.ok){if(!deep&&body===blob)sunoOff=true;throw 0}
    return(await r.json()).text;
   }finally{clearTimeout(late)}
