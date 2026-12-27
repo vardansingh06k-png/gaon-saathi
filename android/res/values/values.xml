@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">गाँव साथी</string>
+  <color name="hara">#17613f</color>
+  <style name="App" parent="@android:style/Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@color/hara</item>
+    <item name="android:statusBarColor">@color/hara</item>
+    <item name="android:navigationBarColor">@color/hara</item>
+  </style>
+</resources>
