@@ -29,9 +29,10 @@ async function connect(){
 }
 const js=async code=>{const id=++seq,r=await Promise.race([new Promise(ok=>{calls.set(id,ok);ws.send(JSON.stringify({id,method:"Runtime.evaluate",params:{expression:`(async()=>{${code}})()`,awaitPromise:true,returnByValue:true,userGesture:true}}))}),wait(60000).then(()=>({late:1}))]);return r.late?"TIMEOUT":r.result?.exceptionDetails?"ERR "+JSON.stringify(r.result.exceptionDetails.exception?.description):r.result?.result?.value};
 const until=async(code,n=40)=>{for(let i=0;i<n;i++){const v=await js(code);if(v&&!/^(ERR|TIMEOUT)/.test(v))return v;await wait(500)}return ""};
-const open=async()=>{sh(`am start -W -n ${PKG}/.MainActivity`);await connect();return until(`return document.readyState==="complete"&&(document.title||document.links.length+"")`,80)};
+const open=async()=>{sh(`am start -W -n ${PKG}/.MainActivity`);await connect();return until(`return document.readyState==="complete"&&(location.href!=="about:blank"||document.links.length)&&(document.title||"apna panna")`,80)};
 
 for(let i=0;i<60&&!/ 0% packet loss/.test(sh("ping -c1 -W2 8.8.8.8"))&&!/VALIDATED/.test(sh("dumpsys connectivity | grep -m1 VALIDATED"));i++)await wait(2000);// phone ka internet
+sh("settings put global hide_error_dialogs 1");// dheeme emulator mein doosre app ke sandesh beech mein na aayen
 adb("install","-r",apk);
 const naam=await open();
 if(+(await js("return navigator.userAgent")).match(/Chrome\/(\d+)/)[1]<92){// बहुत पुराना WebView: अपडेट का पन्ना
