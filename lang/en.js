@@ -232,4 +232,5 @@ Could not send. Check the internet and try again.
 Choose variety
 All varieties
 Other variety
-Stop listening`);
+Stop listening
+Loading, please wait…`);

@@ -37,6 +37,13 @@ Pull request 7 combined pull requests 5 and 6 and branch `yojana-hindi-voice`.
 - Odia is unknown to Whisper. Nothing is stored. Rate limit: 20 requests a minute per address.
 - Tested with synthetic speech in 11 languages, not with real speakers.
 
+### Loading sign and asking from any tab
+
+- From the tap on the mic until the answer is complete, `shuru` puts class `ruko` on the body: `#micmsg` becomes a large box with a spinner, and schemes, prices and the old answer are hidden (the user asked for this). `khatam` removes it. Each start takes a number, so an older job cannot remove a newer sign. Every new way out of `record` or `listen` must call `khatam`.
+- The answer does not depend on the open tab (the user asked for this). Only a bare state name keeps the tab, and an age, income or reply to "also tell us" fills the form on the first tab (`puchha`).
+- Enter in the scheme search box (`#q`) with a price question, or with no scheme found, goes to `ask`.
+- The loading text in 13 languages was not checked by native speakers.
+
 ### Automatic translation (`anuvaad.js`), went live with pull request 7
 
 - Order: our own files first, then place names written in the chosen script (`lang/lipi.js`), then the Google Translate website widget for text that is still English.

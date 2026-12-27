@@ -7,7 +7,7 @@ function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textCont
 const KEYS=`app sub state lang t1 t2 t3 h1 priv choose yes no age sex f m o income i1 i2 i3 i4 widow dis d0 d1 d2 d3 land l1 l2 preg gas toilet craft house girl work go found nomatch ok may papers listen site seeall novoice enhint search about all forwhom whose both onlyst onlyc more none loading fail center open b e d seesite credit m1 m2 foot
 c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 c13 c14 c15 women old_ dis_ sc lab
 photo aadhaar agep inc bank_ death discert bpl landp leasep jobc sow birth affi mcp ration family mobile
-vay.n vay.g old.n wid.n dis.n up.g wid.w1 dis.w1 old.g wid.g dis.g topup old.w wid.w dis.w kis.n kis.g kis.w awas.n awas.g awas.w kanya.n kanya.g kanya.w job.n job.g job.h kcc.n kcc.g kcc.w fas.n fas.g fas.w mat.n mat.g mat.h mat.w ujj.n ujj.g ujj.h ujj.w rat.n rat.g rat.h rat.w toi.n toi.g toi.w vis.n vis.g vis.w sym.n sym.g sym.w apy.n apy.g apy.w sur.n sur.g jee.n jee.g bank gp csc help mdist alld mcrop allc usual range perq asof msrc nomk nocr map ask askeg speak askgo hear micnote micno micdeny micfail noprice others which tell notgot items perkg unitno theme th1 th2 th3 th4 th5 visits today apply howap offl formpg noap aboutapp privnote source madad madadt madadb fbq fbpart fbother fbdist fbphone fbsend fbok fbfail vari allv kother stop`.split(/\s+/);
+vay.n vay.g old.n wid.n dis.n up.g wid.w1 dis.w1 old.g wid.g dis.g topup old.w wid.w dis.w kis.n kis.g kis.w awas.n awas.g awas.w kanya.n kanya.g kanya.w job.n job.g job.h kcc.n kcc.g kcc.w fas.n fas.g fas.w mat.n mat.g mat.h mat.w ujj.n ujj.g ujj.h ujj.w rat.n rat.g rat.h rat.w toi.n toi.g toi.w vis.n vis.g vis.w sym.n sym.g sym.w apy.n apy.g apy.w sur.n sur.g jee.n jee.g bank gp csc help mdist alld mcrop allc usual range perq asof msrc nomk nocr map ask askeg speak askgo hear micnote micno micdeny micfail noprice others which tell notgot items perkg unitno theme th1 th2 th3 th4 th5 visits today apply howap offl formpg noap aboutapp privnote source madad madadt madadb fbq fbpart fbother fbdist fbphone fbsend fbok fbfail vari allv kother stop load`.split(/\s+/);
 const LANGS={hi:"हिन्दी",en:"English",as:"অসমীয়া",bn:"বাংলা",gu:"ગુજરાતી",kn:"ಕನ್ನಡ",ml:"മലയാളം",mr:"मराठी",ne:"नेपाली",or:"ଓଡ଼ିଆ",pa:"ਪੰਜਾਬੀ",ta:"தமிழ்",te:"తెలుగు",ur:"اردو"};
 const TEXT={};
 window.GS_LANG=(code,text)=>{const a=text.trim().split("\n");if(a.length!==KEYS.length)throw Error(code+": "+a.length+" lines, expected "+KEYS.length);TEXT[code]=Object.fromEntries(KEYS.map((k,i)=>[k,a[i].trim()]))};
@@ -245,7 +245,8 @@ GS_LANG("hi",`गाँव साथी
 किस्म चुनें
 सभी किस्में
 अन्य किस्म
-सुनना बंद करें`);
+सुनना बंद करें
+लोड हो रहा है, ज़रा रुकिए…`);
 let L=TEXT.hi;
 const t=k=>L[k]??TEXT.hi[k];
 
@@ -476,6 +477,8 @@ function more(){
 }
 $("more").onclick=more;
 let timer;$("q").oninput=()=>{clearTimeout(timer);timer=setTimeout(search,250)};
+// योजना खोजने वाले डिब्बे में भाव पूछ लिया ("गुड़ का भाव") या कोई योजना न मिली: Enter दबाने पर वही जवाब जो ऊपर वाला डिब्बा देता है
+$("q").onchange=async()=>{const q=$("q").value.trim();if(!q||!$("q").offsetParent)return;clearTimeout(timer);const b=await names().catch(()=>null);if(!b)return;if(!understand(q,b).price){await search();if(hits.length||$("q").value.trim()!==q)return}ask(q)};
 ["cat","who","lvl"].forEach(k=>$(k).onchange=search);
 
 // ---------- मंडी भाव ----------
@@ -655,8 +658,8 @@ function moreMandi(){
  pshown=Math.min(pshown+20,prices.length);$("mmore").hidden=pshown>=prices.length;
 }
 $("mmore").onclick=moreMandi;
-// खाने बदलने पर पुराने सवाल का जवाब नतीजों के ऊपर नहीं रहता
-for(const id of ["sform","mform","varibox"])for(const e of ["input","change"])$(id).addEventListener(e,()=>{if(!$("ans").hidden){$("ans").hidden=true;hush()}});
+// खाने बदलने पर पुराने सवाल का जवाब नतीजों के ऊपर नहीं रहता। Chrome छिपते हुए डिब्बे पर भी change भेजता है, वह नहीं गिनते
+for(const id of ["sform","mform","varibox"])for(const e of ["input","change"])$(id).addEventListener(e,x=>{if(x.target.offsetParent&&!$("ans").hidden){$("ans").hidden=true;hush()}});
 $("dist").onchange=showMandi;
 // खाने ऊपर हैं और भाव नीचे: फ़सल या किस्म चुनते ही भाव सामने लाते हैं। एक से ज़्यादा किस्में हों तो "किस्म चुनें" भी सामने रहता है
 $("crop").onchange=async()=>{await showMandi();if($("crop").value)front($($("varibox").hidden?"mmsg":"varibox"))};
@@ -676,7 +679,7 @@ function show(tab){
 const front=e=>e.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
 // बटन सबसे ऊपर हैं और उनका पन्ना नीचे, इसलिए दबाने पर पन्ना सामने लाते हैं
 document.querySelectorAll("nav button").forEach(b=>b.onclick=async()=>{
- $("ans").hidden=true;const tab=b.dataset.tab,done=show(tab);
+ khatam(kaam);$("ans").hidden=true;const tab=b.dataset.tab,done=show(tab);
  if(tab!=="mandi"){front($(tab==="all"?"sform":tab));return}
  await done;
  if(!$("mandi").hidden)front($($("mform").hidden?"mandi":"mform"));
@@ -894,7 +897,7 @@ function askedKind(u,rows){
  return best.n?best:null;
 }
 async function priceAnswer(u){
- let spots=u.spots;const onMandi=!$("mandi").hidden;
+ let spots=u.spots;
  if(u.state&&spots.some(p=>p.k===u.state))spots=spots.filter(p=>p.k===u.state);
  let ks=[...new Set(spots.map(p=>p.k))];
  if(ks.length>1&&ks.includes($("state").value))ks=[$("state").value];
@@ -905,11 +908,11 @@ async function priceAnswer(u){
  const ask=askedKind(u,MANDI[s]||[]);
  if(ask&&!u.crops.length)u={...u,crops:ask.crops};
  // माइक "गुड़" को "Gudu", "guru" या "गुण" भी सुनता है: उस जगह बिकने वाली एक ही चीज़ का नाम एक अक्षर तक मिले तो वही
- if((u.price||onMandi)&&p&&!u.crops.length){
+ if(p&&!u.crops.length){
   const here=new Set((MANDI[s]||[]).filter(r=>r[0]===p.d).map(r=>r[2]));
   for(const w of u.rest){const f=fold(w),c=f.length>2?[...new Set([...book.crops].filter(([x])=>x[0]!=="="&&x.length>2&&near1(x,f)).flatMap(x=>x[1]).filter(x=>here.has(x)))]:[];if(c.length&&new Set(c.map(crop)).size===1){u={...u,crops:c,rest:u.rest.filter(x=>x!==w)};break}}
  }
- const lost=(u.price||onMandi)&&!u.crops.length?u.rest.filter(w=>w.length>2&&!/^(the|what|what's|for|per|please|tell|today|today's|show|give|much|how|are|and)$/.test(w)).join(" "):"";
+ const lost=!u.crops.length?u.rest.filter(w=>w.length>2&&!/^(the|what|what's|for|per|please|tell|today|today's|show|give|much|how|are|and)$/.test(w)).join(" "):"";
  if(lost)missed=true;
  want={dist:p?p.d:"",crops:u.crops,kind:ask?.kind};
  await show("mandi");
@@ -945,26 +948,25 @@ async function planAnswer(u,text){
  const ks=[...new Set(u.spots.map(p=>p.k))],st=u.state||(ks.length===1?ks[0]:"");
  if(st)toState(st);
  for(const id of ["cat","who","lvl"])$(id).value="";
- $("micmsg").textContent=t("loading");
  // जगह का नाम (जैसे "शामली") understand() पहचान चुका है, उसे योजनाओं में नहीं खोजते
  const rest=new Set(u.rest),words=planWords(text).filter(w=>!u.spots.length||rest.has(w)||topic(w)),known=words.filter(topic);
  // पहले सारे शब्द साथ, फिर पहचाने हुए विषय; नाम में मिलने वाली योजना को पहले मानते हैं
  const pins=popular(text),tries=[words,known,...known.map(w=>[w]),...words.filter(w=>!topic(w)&&w.length>2).map(w=>[w])].filter((q,i)=>q.length||!i);let best=null;
  for(const q of tries){$("q").value=q.join(" ");spokenPins=[$("q").value,pins];await show("all");if(hits.length&&(!q.length||hits[0].score)){best=q;break}if(hits.length&&!best)best=q}
  if(best&&$("q").value!==best.join(" ")){$("q").value=best.join(" ");spokenPins=[$("q").value,pins];await search()}
- $("micmsg").textContent=t("micnote");
  const head=[stateName($("state").value),(best||words).join(" ")].filter(Boolean).join(" · ");
  if(!hits.length){missed=true;answer(head,[$("count").textContent]);return}
  const top=hits.slice(0,4).map(h=>{const x=hindiScheme(h.s);return{name:x?x[0]:h.s.n,ben:x?x[1]:"",slug:h.s.s}});
  answer(head,[$("count").textContent,...top.map(x=>x.name+(x.ben?": "+bolShort(x.ben):""))],[],bolPlans(hits.length,top));
 }
 const FIELD={age:"age",sex:"sex",income:"income"};
+let puchha=false;// ऐप ने अभी उम्र, कमाई वगैरह पूछी है, तो अगली बात उसी का जवाब है
 async function selfAnswer(o){
  await show("yojana");
  if(o.sex){$("sex").value=o.sex;$("sex").onchange()}
  for(const k in o)$(k).value=o[k];
  const miss=Object.keys(FIELD).filter(k=>!$(k).value);
- if(miss.length){answer("",[t("tell")+": "+miss.map(k=>t(FIELD[k])).join(", ")],[],isHi()?"सही योजना बताने के लिए थोड़ी और जानकारी चाहिए। ये भी बता दीजिए: "+bolAnd(miss.map(k=>({age:"आपकी उम्र कितनी है",sex:"आप महिला हैं या पुरुष",income:"परिवार की साल भर की कमाई कितनी है"})[k]))+"।":"");return}
+ if(miss.length){puchha=true;answer("",[t("tell")+": "+miss.map(k=>t(FIELD[k])).join(", ")],[],isHi()?"सही योजना बताने के लिए थोड़ी और जानकारी चाहिए। ये भी बता दीजिए: "+bolAnd(miss.map(k=>({age:"आपकी उम्र कितनी है",sex:"आप महिला हैं या पुरुष",income:"परिवार की साल भर की कमाई कितनी है"})[k]))+"।":"");return}
  $("form").requestSubmit();
  const n=[...$("out").querySelectorAll("h3")];
  answer($("out").querySelector("h2").textContent,[...$("out").querySelectorAll("h3")].slice(0,5).map(x=>x.textContent),[],n.length?bolFound(n.length,n.slice(0,5).map(x=>x.textContent),true):"");
@@ -984,17 +986,28 @@ async function named(text){
 }
 // missed: पिछला सवाल समझ नहीं आया या कुछ नहीं मिला
 let missed=false;
+// जवाब पूरा आने तक सिर्फ़ "लोड हो रहा है" दिखता है: class "ruko" नीचे की योजनाएँ, भाव और पुराना जवाब छिपाती है (gaon-saathi.html)।
+// हर काम अपना नंबर लेता है, ताकि पिछला काम ख़त्म होने पर नए का निशान न हटे
+let kaam=0;
+function shuru(){document.body.classList.add("ruko");$("micmsg").scrollIntoView({block:"nearest"});return ++kaam}
+function khatam(n){if(n===kaam)document.body.classList.remove("ruko")}
 async function ask(text){
  text=text.trim();if(!text)return;
+ const n=shuru();
+ try{await reply(text)}finally{if(n===kaam){if($("micmsg").textContent===t("load"))$("micmsg").textContent=t("micnote");khatam(n);if(!$("ans").hidden)$("ans").scrollIntoView({block:"nearest"})}}
+}
+async function reply(text){
  // जवाब अपने आप नहीं बोला जाता, सिर्फ़ "सुनें" दबाने पर; नया सवाल पिछली आवाज़ रोकता है
  hush();
- const me=++arun;$("ask").value=text;$("micmsg").textContent=t("loading");
+ const me=++arun;$("ask").value=text;$("ans").hidden=true;$("micmsg").textContent=t("load");
  let b;try{b=await names()}catch{$("micmsg").textContent=t("fail");return}
  if(me!==arun)return;
- $("micmsg").textContent=t("micnote");
- const l=langAsked(text),u=understand(text,b);
+ const l=langAsked(text);let u=understand(text,b);
+ // जगह के नाम में जुड़ा प्रत्यय ("शामलीमध्ये"): बोली वाले तरीके से दोबारा
+ if(u.price&&!u.spots.length&&u.rest.length){const v=understand(suno(text,b),b);if(v.spots.length&&(v.crops.length||!u.crops.length))u=v}
  if(l&&!u.price&&!u.crops.length&&!PLAN.test(text)){await setLang(l);$("ask").value="";return}
- const {o,self}=about(text),plan=PLAN.test(text)||HELP.test(text),mine=!$("yojana").hidden;
+ const {o,self}=about(text),plan=PLAN.test(text)||HELP.test(text),mine=!$("yojana").hidden&&(puchha||!!(o.age||o.income));
+ puchha=false;
  if(Object.keys(o).length&&!u.price&&(self||mine&&!plan)&&!(plan&&!(o.age&&o.sex&&o.income)&&u.rest.some(w=>/disab/.test((topic(w)||[])[1]))))return selfAnswer(o);
  if(PLAN.test(text)&&!HELP.test(text)&&!u.rest.length&&!u.crops.length&&/(^|\s)(मेरी|मुझे|meri|mujhe|my)(\s|$)/i.test(text))return selfAnswer({});
  // "शामली में विकलांग के लिए मदद": विषय योजना का है और भाव नहीं पूछा, तो मंडी नहीं, योजनाएँ
@@ -1080,7 +1093,7 @@ async function listen(code,again){
  if(rec){rec.tap();return}
  if(!SR){note("micno");return}
  hush();
- let said="",alts=[],bad="",done=false,tapped=false,timer;
+ let said="",alts=[],bad="",done=false,tapped=false,timer,n;
  const r=new SR(),me=rec={};
  r.over=new Promise(ok=>r.shut=ok);
  const after=(ms,f)=>{clearTimeout(timer);timer=setTimeout(f,ms)};
@@ -1089,9 +1102,11 @@ async function listen(code,again){
   // अपने आप ख़त्म न हो तो थोड़ी देर बाद माइक बंद
   if(session===r)setTimeout(()=>{if(session===r)try{r.abort()}catch{}},4000);
   if(said){
+   note("load");
    (async()=>{const{q}=await best(said,alts);missed=false;await ask(q);if(missed&&$("ask").value===q&&!rec){ear++;note("micfail")}})();
    return;
   }
+  khatam(n);
   if(bad==="language-not-supported"&&code!=="hi-IN"){listen("hi-IN");return}
   // iPhone का माइक कभी-कभी चालू दिखकर भी कुछ नहीं सुनता: एक बार अपने आप नए सिरे से
   if(IOS&&!again&&!tapped&&!/not-allowed|service|language/.test(bad)){listen(code,true);return}
@@ -1105,8 +1120,9 @@ async function listen(code,again){
  r.onerror=e=>{bad=e.error;after(500,finish)};
  r.onend=()=>{if(session===r)session=null;r.shut();finish()};
  $("ans").hidden=true;$("ask").value="";$("mic").setAttribute("aria-pressed","true");
+ n=shuru();
  if(IOS){
-  $("micmsg").textContent=t("loading");
+  $("micmsg").textContent=t("load");
   if(session){const o=session;await Promise.race([o.over,pause(again?0:2500)]);if(session===o)try{o.abort()}catch{}}
   if(started||uttered.length)await cue();
   if(done)return;
@@ -1129,8 +1145,8 @@ let sunoOff=false;
 async function record(){
  hush();
  const me=rec={tap(){}},asked=arun,mic=$("mic"),note=k=>{$("micmsg").textContent=t(k)};
- const drop=()=>{if(rec===me)rec=null;mic.setAttribute("aria-pressed","false")},plain=()=>{drop();listen(earCode())};
- $("ans").hidden=true;$("ask").value="";note("loading");mic.setAttribute("aria-pressed","true");
+ const n=shuru(),drop=()=>{if(rec===me)rec=null;khatam(n);mic.setAttribute("aria-pressed","false")},plain=()=>{drop();listen(earCode())};
+ $("ans").hidden=true;$("ask").value="";note("load");mic.setAttribute("aria-pressed","true");
  let ctx,stream,blob,spoke=false;
  try{
   ctx=new SUNO();ctx.resume().catch(()=>{});
@@ -1162,7 +1178,7 @@ async function record(){
  }catch{plain();return}finally{stream.getTracks().forEach(x=>x.stop());ctx.close()}
  me.tap=()=>{};mic.setAttribute("aria-pressed","false");
  if(!spoke){drop();note("micfail");return}
- note("loading");
+ note("load");
  // deep: worker.js आवाज़ को हर भाषा मानकर सुनता है और मतलब एक हिंदी लाइन में लौटाता है ("शामली में गुड़ का भाव"); सवाल न हो तो ख़ाली
  const send=async deep=>{
   const cut=new AbortController(),late=setTimeout(()=>cut.abort(),15000),k=$("state").value;

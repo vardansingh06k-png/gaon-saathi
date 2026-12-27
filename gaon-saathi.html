@@ -139,6 +139,12 @@ h3 .pic,h4 .pic{display:inline-grid;margin-right:12px;vertical-align:middle}
 #mic[aria-pressed=true]{background:#9b1c1c;border-color:#9b1c1c;color:#fff}
 .solid{background:var(--fill);color:#fff}
 #ans p{margin:6px 0}
+/* बोलते समय और जवाब आने तक (app.js: shuru): बड़ा निशान, और नीचे की योजनाएँ, भाव, पुराना जवाब छिपे */
+.ruko #sform,.ruko #varibox,.ruko #ans,.ruko #voice,.ruko #egs,.ruko section{display:none}
+.ruko #micmsg{display:flex;align-items:center;gap:14px;margin:14px 0;padding:20px 16px;border:2px solid var(--main);border-radius:12px;background:var(--card);color:var(--ink);font-size:1.15rem;font-weight:700}
+.ruko #micmsg::before{content:"";flex:none;width:34px;height:34px;box-sizing:border-box;border:5px solid var(--line);border-top-color:var(--main);border-radius:50%;animation:ghoom .9s linear infinite}
+@keyframes ghoom{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ruko #micmsg::before{animation-duration:3s}}
 .small{font-size:16px;margin:6px 0 0}
 .price{font-size:28px;color:var(--main)}
 .note{background:var(--maybebg);border-radius:10px;padding:12px 14px;margin-top:16px}
