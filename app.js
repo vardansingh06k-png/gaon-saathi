@@ -257,7 +257,7 @@ if(STATES[store.get("state")])$("state").value=store.get("state");
 for(const k in LANGS)$("lang").append(new Option(LANGS[k],k));
 
 // ---------- हिंदी में नाम ----------
-const HISTATE={"Andhra Pradesh":"आंध्र प्रदेश","Arunachal Pradesh":"अरुणाचल प्रदेश","Assam":"असम","Dadra & Nagar Haveli and Daman & Diu":"दादरा नगर हवेली और दमन दीव","Gujarat":"गुजरात","Jammu and Kashmir":"जम्मू और कश्मीर","Karnataka":"कर्नाटक","Kerala":"केरल","Lakshadweep":"लक्षद्वीप","Manipur":"मणिपुर","Meghalaya":"मेघालय","Mizoram":"मिज़ोरम","Nagaland":"नागालैंड","Odisha":"ओडिशा","Puducherry":"पुडुचेरी","Punjab":"पंजाब","Tamil Nadu":"तमिलनाडु","Telangana":"तेलंगाना","Tripura":"त्रिपुरा","West Bengal":"पश्चिम बंगाल"};
+const HISTATE={"Goa":"गोवा","Maharashtra":"महाराष्ट्र","Sikkim":"सिक्किम","Andhra Pradesh":"आंध्र प्रदेश","Arunachal Pradesh":"अरुणाचल प्रदेश","Assam":"असम","Dadra & Nagar Haveli and Daman & Diu":"दादरा नगर हवेली और दमन दीव","Gujarat":"गुजरात","Jammu and Kashmir":"जम्मू और कश्मीर","Karnataka":"कर्नाटक","Kerala":"केरल","Lakshadweep":"लक्षद्वीप","Manipur":"मणिपुर","Meghalaya":"मेघालय","Mizoram":"मिज़ोरम","Nagaland":"नागालैंड","Odisha":"ओडिशा","Puducherry":"पुडुचेरी","Punjab":"पंजाब","Tamil Nadu":"तमिलनाडु","Telangana":"तेलंगाना","Tripura":"त्रिपुरा","West Bengal":"पश्चिम बंगाल"};
 const HILANG={en:"अंग्रेज़ी",as:"असमिया",bn:"बांग्ला",gu:"गुजराती",kn:"कन्नड़",ml:"मलयालम",mr:"मराठी",ne:"नेपाली",or:"ओड़िया",pa:"पंजाबी",ta:"तमिल",te:"तेलुगु",ur:"उर्दू"};
 const isHi=()=>$("lang").value==="hi";
 // राज्य का नाम चुनी हुई भाषा में
@@ -365,7 +365,7 @@ const popular=q=>[...new Set(POPULAR.flatMap(([r,s])=>r.test(soft(q.trim()))||r.
 // हिंदी में बोला नाम अंग्रेज़ी में लिखे नाम से मिलाना: "आयुष्मान" और "Ayushman"
 const nameFold={};
 const heard=(name,w)=>{const f=fold(w);return f.length>3&&(nameFold[name]??=name.split(/[^\p{L}\p{M}\p{N}]+/u).map(fold).filter(x=>x.length>3)).some(n=>n===f||f.length>4&&loose(n)===loose(f)&&loose(f).length>2||f.length>5&&n.length>5&&near1(n,f))};
-let spokenPins=["",[]];
+let spokenPins=["",[]];// [खोज के शब्द, केंद्र की योजनाओं के slug, दूसरे राज्य में मिली योजना के नाम]
 function terms(q){return q.trim().toLowerCase().split(/\s+/).filter(Boolean).map(w=>{const m=topic(w);const own=w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");return new RegExp(m?m[1]+"|"+own:own,"i")})}
 
 // भाव आने तक हेडर में बैलगाड़ी चलती है (scene.js; न हो तो कुछ नहीं)
@@ -394,6 +394,7 @@ window.GS_LAABH=text=>text.trim().split("\n").forEach(l=>{const i=l.indexOf("|")
 const hindiScheme=s=>{const h=isHi()&&HINDI[s.s];return h&&!h[1]?[h[0],LAABH[s.s]||""]:h};
 const inHindi=h=>!!h&&h.length>2;
 let hits=[],shown=0,run=0;
+let rajyaPucha=null;// सवाल में राज्य बोला गया हो तो खोज के वे शब्द जिनमें उस राज्य की योजनाएँ केंद्र वाली से पहले आती हैं
 async function search(){
  const me=++run,st=$("state").value,lvl=$("lvl").value,need=lvl==="state"?[st]:lvl==="central"?["Central"]:[st,"Central"];
  if(need.some(k=>!DATA[k])){$("count").textContent=t("loading");$("list").replaceChildren();$("more").hidden=true}
@@ -407,13 +408,17 @@ async function search(){
  }
  await (isHi()&&wait["hi "+st]||Promise.resolve()).catch(()=>{delete wait["hi "+st]});
  if(me!==run)return;
- const typed=$("q").value,said=typed.trim().split(/\s+/),q=terms(typed),c=$("cat").value,w=$("who").value,pins=[...popular(typed),...(spokenPins[0]===typed?spokenPins[1]:[])];
+ let typed=$("q").value,naam="";
+ // डिब्बे में राज्य का नाम भी लिखा हो तो वह योजना के नाम में नहीं खोजा जाता: राज्य ऊपर चुना जा चुका है
+ if(book&&rajyaMein(shabd(typed),book)){naam=st;typed=planWords(typed).join(" ")}
+ if(rajyaPucha===typed)naam=st;
+ const said=typed.trim().split(/\s+/),q=terms(typed),c=$("cat").value,w=$("who").value,pins=[...popular(typed),...(spokenPins[0]===typed?spokenPins[1]:[])];
  hits=[];
  for(const k of need)for(const s of DATA[k]||[]){
   if(c&&!s.c.includes(c)||w&&!WHO[w](s))continue;
-  let score=0;
-  if(q.length){const x=hindiScheme(s)||["","",""],name=s.n+" "+x[0],all=name+" "+s.b+" "+s.e+" "+x[1]+" "+(x[2]||""),pin=k==="Central"?pins.indexOf(s.s):-1,inName=q.map((r,i)=>r.test(name)||heard(name,said[i]));if(pin<0&&!q.every((r,i)=>inName[i]||r.test(all)))continue;score=inName.filter(Boolean).length+(pin<0?0:100-pin)}
-  hits.push({s,central:k==="Central",score});
+  let score=0,sirf=false;// sirf: सिर्फ़ मशहूर नाम (popular) से मिली, सारे शब्द इसमें नहीं हैं
+  if(q.length){const x=hindiScheme(s)||["","",""],name=s.n+" "+x[0],all=name+" "+s.b+" "+s.e+" "+x[1]+" "+(x[2]||""),pin=k==="Central"?pins.indexOf(s.s):-1,mera=naam&&k===naam?200:0,yahi=mera&&spokenPins[0]===$("q").value&&spokenPins[2]?.includes(s.n),inName=q.map((r,i)=>r.test(name)||heard(name,said[i]));if(pin<0&&!yahi&&!q.every((r,i)=>inName[i]||r.test(all)))continue;score=inName.filter(Boolean).length+(pin<0?0:100-pin);score+=mera*(yahi?2:score?1:.7);sirf=pin>=0&&!q.every((r,i)=>inName[i]||r.test(all))}
+  hits.push({s,central:k==="Central",score,sirf});
  }
  // एक जैसे मेल में पहले वे जो पूरी हिंदी में हैं
  const ready=h=>+inHindi(hindiScheme(h.s));
@@ -476,9 +481,11 @@ function more(){
  shown=Math.min(shown+20,hits.length);$("more").hidden=shown>=hits.length;
 }
 $("more").onclick=more;
-let timer;$("q").oninput=()=>{clearTimeout(timer);timer=setTimeout(search,250)};
+// लिखते-लिखते राज्य का नाम पूरा हो (उसके बाद और कुछ लिखा हो) तो वही राज्य चुना जाता है; "goa" से "goat" भी बन सकता है, इसलिए आख़िरी शब्द पर नहीं
+async function rajyaChuno(q){const b=book||await names().catch(()=>null),x=b&&rajyaMein(shabd(q),b);if(x&&x.k!==$("state").value)toState(x.k)}
+let timer;$("q").oninput=()=>{clearTimeout(timer);timer=setTimeout(async()=>{const q=$("q").value;if(/\S\s+\S/.test(q.trim()))await rajyaChuno(q.trim().replace(/\s+\S+$/,""));if($("q").value===q)search()},250)};
 // योजना खोजने वाले डिब्बे में भाव पूछ लिया ("गुड़ का भाव") या कोई योजना न मिली: Enter दबाने पर वही जवाब जो ऊपर वाला डिब्बा देता है
-$("q").onchange=async()=>{const q=$("q").value.trim();if(!q||!$("q").offsetParent)return;clearTimeout(timer);const b=await names().catch(()=>null);if(!b)return;if(!understand(q,b).price){await search();if(hits.length||$("q").value.trim()!==q)return}ask(q)};
+$("q").onchange=async()=>{const q=$("q").value.trim();if(!q||!$("q").offsetParent)return;clearTimeout(timer);const b=await names().catch(()=>null);if(!b)return;if(!understand(q,b).price){await rajyaChuno(q);await search();if(hits.length||$("q").value.trim()!==q)return}ask(q)};
 ["cat","who","lvl"].forEach(k=>$(k).onchange=search);
 
 // ---------- मंडी भाव ----------
@@ -703,8 +710,11 @@ $("fb").onsubmit=async e=>{
  $("fbsend").disabled=false;
 };
 
+let bhashaBaari=0;
 async function setLang(code){
+ const me=++bhashaBaari;
  if(!TEXT[code])try{await script("lang/"+code+".js",()=>TEXT[code])}catch{code="hi"}
+ if(me!==bhashaBaari)return;// इस बीच दूसरी भाषा चुन ली
  hush();
  L=TEXT[code];$("lang").value=code;store.set("lang",code);$("voice").hidden=true;
  document.documentElement.lang=code;document.documentElement.dir=code==="ur"?"rtl":"ltr";document.title=t("app");
@@ -713,8 +723,9 @@ async function setLang(code){
  fill("fbpart",[["","choose"],...PARTS]);$("fbout").textContent="";
  fill("cat",[["","all"],...CATS.map((c,i)=>[c,"c"+i])]);
  fill("who",[["","all"],...Object.keys(WHO).map(k=>[k,k])]);
- results();if(!$("all").hidden)await search();if(!$("mandi").hidden)await showMandi();
+ await taaza();
 }
+async function taaza(){results();if(!$("all").hidden)await search();if(!$("mandi").hidden)await showMandi()}
 // ---------- बोलकर या लिखकर पूछना ----------
 // शब्दों को एक जैसे रोमन रूप में बदलते हैं, ताकि "शामली", "Shamli" और दूसरी लिपियाँ मिल सकें।
 const CONS="k kh g gh n ch ch j jh n t th d dh n t th d dh n n p ph b bh m y r r l l l v sh sh s h".split(" ");
@@ -753,7 +764,9 @@ const variants=n=>[...new Set([n,n.replace(/\(.*$/,""),...n.split(/[(),\/]/)])].
 let INDEX=null,ASKED=null;
 window.GS_INDEX=x=>{INDEX=x};
 window.GS_ASK=(...a)=>{ASKED=a.map(x=>x.normalize("NFC").trim().split("\n"))};
-const STATESAY={"Uttar Pradesh":"यूपी,उप्र,UP,U.P.","Madhya Pradesh":"एमपी,MP","Himachal Pradesh":"हिमाचल,Himachal,HP","Andhra Pradesh":"आंध्र,Andhra","West Bengal":"बंगाल,Bengal,Bangal","Tamil Nadu":"Tamilnadu,तमिल नाडु","Odisha":"उड़ीसा,Orissa,ओडिसा","Jammu and Kashmir":"जम्मू कश्मीर,कश्मीर,Kashmir,Jammu Kashmir","Uttarakhand":"Uttaranchal,उत्तरांचल","Puducherry":"Pondicherry,पांडिचेरी","Arunachal Pradesh":"अरुणाचल,Arunachal","Chhattisgarh":"Chattisgarh","Andaman and Nicobar Islands":"अंडमान,Andaman","Delhi":"Dilli"};
+// बाकी लिपियों की आम वर्तनी, जो आवाज़ के मिलान (rajyaKa) से नहीं पकड़ी जाती
+const RAJYALIPI={"Uttar Pradesh":"உத்தர பிரதேசம்,உத்தரப் பிரதேசம்,உத்தரபிரதேச,اتر پردیش,یوپی","Madhya Pradesh":"மத்திய பிரதேசம்,மத்தியப் பிரதேசம்,ମଧ୍ୟ ପ୍ରଦେଶ,ਮੱਧ ਪ੍ਰਦੇਸ਼,مدھیہ پردیش","Himachal Pradesh":"இமாச்சலப் பிரதேசம்,இமாச்சல பிரதேசம்,ஹிமாச்சல பிரதேசம்,ہماچل پردیش,ہماچل","Arunachal Pradesh":"اروناچل پردیش,اروناچل","Andhra Pradesh":"ஆந்திரப் பிரதேசம்,ஆந்திர பிரதேசம்,ஆந்திரா,آندھرا پردیش,آندھرا","Bihar":"பீகார்,بہار","Punjab":"پنجاب","Haryana":"ਹਰਿਆਣੇ,ஹரியானா,ہریانہ","Rajasthan":"راجستھان","Gujarat":"گجرات","Maharashtra":"மகாராஷ்டிரா,மகாராஷ்டிர,مہاراشٹر,مہاراشٹرا","Delhi":"ഡൽഹി,دہلی,دلی","Goa":"گوا,கோவா,గోవా,ಗೋವಾ,ഗോവ,গোয়া,গোৱা,ଗୋଆ,ਗੋਆ,ગોવા","Kerala":"کیرالہ,کیرلا,கேரளா,కేరళ,ಕೇರಳ,কেরালা,কেৰালা","Karnataka":"کرناٹک","Tamil Nadu":"ತಮಿಳುನಾಡ,தமிழ்நாட்,தமிழக,ತಮಿಳುನಾಡು,തമിഴ്നാട്,তামিলনাড়ু,তামিলনাডু,تمل ناڈو,تامل ناڈو","Telangana":"তেলেঙ্গানা,ତେଲେଙ୍ଗାନା,తెలంగాణ,تلنگانہ","West Bengal":"ਪੱਛਮੀ ਬੰਗਾਲ,مغربی بنگال,بنگال,மேற்கு வங்காளம்,மேற்கு வங்கம்,పశ్చిమ బెంగాల్,ಪಶ್ಚಿಮ ಬಂಗಾಳ,പശ്ചിമ ബംഗാൾ,বাংলা","Odisha":"ਉੜੀਸਾ,ओड़िशा,اڑیسہ,اوڈیشہ,ஒடிசா,ఒడిశా,ఒరిస్సా,ಒಡಿಶಾ,ഒഡീഷ,ওড়িশা,উড়িষ্যা","Assam":"آسام,அசாம்,அஸ்ஸாம்,అస్సాం,ಅಸ್ಸಾಂ,അസം,ଆସାମ,ਅਸਾਮ,આસામ,আসাম","Jharkhand":"جھارکھنڈ","Chhattisgarh":"چھتیس گڑھ,छत्तीसगढ,சத்தீஸ்கர்,ఛత్తీస్గఢ్,ಛತ್ತೀಸ್ಗಢ,ഛത്തീസ്ഗഢ്,છત્તીસગઢ,ਛੱਤੀਸਗੜ੍ਹ,ଛତିଶଗଡ଼","Chandigarh":"چنڈی گڑھ,चंडीगढ,சண்டிகர்,చండీగఢ్,ಚಂಡೀಗಢ,ചണ്ഡീഗഢ്,ચંડીગઢ,ਚੰਡੀਗੜ੍ਹ,ଚଣ୍ଡିଗଡ଼","Uttarakhand":"اتراکھنڈ","Jammu and Kashmir":"جموں و کشمیر,جموں کشمیر,کشمیر","Ladakh":"لداخ","Lakshadweep":"لکشدیپ,ଲକ୍ଷଦ୍ୱୀପ","Puducherry":"پڈوچیری,புதுவை","Sikkim":"سکم","Manipur":"منی پور","Meghalaya":"میگھالیہ","Mizoram":"میزورم","Nagaland":"ناگالینڈ","Tripura":"تریپورہ","Dadra & Nagar Haveli and Daman & Diu":"दादरा नगर हवेली,दादरा और नगर हवेली,दमन दीव,दमन और दीव,दमन दीउ,दादरा,दमण,Dadra Nagar Haveli,Daman Diu,Dadra,Daman"};
+const STATESAY={"Uttar Pradesh":"यूपी,उप्र,UP,U.P.","Madhya Pradesh":"एमपी,MP","Himachal Pradesh":"हिमाचल,Himachal,HP","Andhra Pradesh":"आंध्र,Andhra","West Bengal":"बंगाल,Bengal,Bangal","Tamil Nadu":"Tamilnadu,तमिल नाडु","Odisha":"उड़ीसा,Orissa,ओडिसा","Kerala":"Kerla","Gujarat":"Gujrat","Lakshadweep":"Lakshdweep,Lakshadeep","Jammu and Kashmir":"J&K,जम्मू कश्मीर,कश्मीर,Kashmir,Jammu Kashmir","Uttarakhand":"Uttrakhand,Uttarkhand,Uttaranchal,उत्तरांचल","Puducherry":"Pondicherry,पांडिचेरी","Arunachal Pradesh":"अरुणाचल,Arunachal","Chhattisgarh":"Chattisgarh","Andaman and Nicobar Islands":"अंडमान,Andaman","Delhi":"Dilli"};
 let book=null;const books={};
 // बन रही सूची दूसरी बार नहीं बनती
 const making={};
@@ -765,7 +778,7 @@ async function names(){
 async function makeNames(lang){
  await Promise.all([CROPS.Wheat||script("lang/crops.js",()=>CROPS.Wheat),PLACES.Agra||script("lang/places.js",()=>PLACES.Agra),INDEX||script("mandi/index.js",()=>INDEX),ASKED||script("lang/ask.js",()=>ASKED)]);
  const states=new Map(),crops=new Map(),other=new Map(),places=[],bySlug={};
- for(const k in STATES){bySlug[slug(k)]=k;for(const n of [k,STATES[k][0],HISTATE[k]||"",...(STATESAY[k]||"").split(",")])if(n)states.set(fold(n),k)}
+ for(const k in STATES){bySlug[slug(k)]=k;for(const n of [k,STATES[k][0],HISTATE[k]||"",...(STATESAY[k]||"").split(","),...(RAJYALIPI[k]||"").split(",")])if(fold(n).length>1)states.set(fold(n),k)}
  const spot=(k,d,m,text)=>{for(const v of variants(text)){const f=fold(v);if(f.length>1&&!(m&&/^(north|south|east|west|grain|new mandi|f&v|sub yard|main|old)$/i.test(v)))places.push({k,d,m,f,l:loose(f)})}};
  for(const s in INDEX)for(const d in INDEX[s]){
   for(const n of [d,hindiName(d)])if(n)spot(bySlug[s],d,null,n);
@@ -785,7 +798,7 @@ async function makeNames(lang){
 }
 
 const set=s=>new Set(s.normalize("NFC").split(/\s+/));
-const STOP=set("how much does cost किया किन्ना कतो सांगा सांग दस्सो इन ऑफ ऑफ़ द व्हाट वॉट इज इज़ टेल मी शो टुडे प्लीज किस्म किस्में किस्मों वैरायटी variety varieties kism का की के को में से पर है हैं हो था क्या कितना कितने कितनी बता बताओ बताइए बताएं बतादो दो दे दीजिए दिखाओ दिखाइए दिखा निकालो निकाल मुझे मुझको मेरा मेरे मेरी हम हमारे हमें आज कल अभी जो तो भी और या ये यह वो वह कौन कौनसी सी सा कहाँ कहां चाहिए लिए बारे वाला वाली वाले सब सबसे सारी सारे सभी चल रहा रही करो कर मिलेगी मिलेगा मिलती कृपया ज़रा जरा जिला ज़िला जिले ज़िले राज्य ka ki ke ko mein me mai se par hai hain ho kya kitna kitne kitni bata batao bataiye do de dijiye dikhao dikha nikalo mujhe mera mere meri aaj kal abhi jo toh to bhi aur ya ye yeh wo woh kaun kaunsi konsi si chahiye liye bare wala wali wale sab sabse sari sare sabhi chal raha rahi karo kar milegi milega zila jila district state rajya the of in for is what tell show please today a an and my i ஆகும் என்ன எவ்வளவு ఎంత ఏమిటి ఎలా ಎಷ್ಟು ಏನು എത്ര എന്ത് কত কি আজকের কতো કેટલો કેટલા શું છે ਕੀ ਕਿੰਨਾ ਦਾ ਦੀ ਦੇ ਵਿੱਚ ਹੈ काय किती आहे चा ची चे कति हो छ کا کی کے میں ہے کیا کتنا");
+const STOP=set("कैसे चलती चलाई are there which any schemes has બતાવો જણાવો કઈ છે માટે చెప్పండి ప్రభుత్వ ఏ ఉంది ఏమిటి அரசின் அரசு என்ன உள்ளது சொல்லுங்கள் بتاؤ بتائیں کون سی کے کی کا لیے ہے میں ਸਰਕਾਰ ਦੱਸੋ ਮੈਨੂੰ ਲਈ ਕਿਹੜੀ ਕਿਹੜੀਆਂ ਹੈ ਹਨ সরকারের জন্য কী আছে বলুন কোন दाखवा कोणती कोणत्या आहे आहेत ಹೇಳಿ ಯಾವ ಇದೆ എന്ത് ഏത് ਦੀਆਂ ਦੇ ਦੀ ਦਾ how much does cost किया किन्ना कतो सांगा सांग दस्सो इन ऑफ ऑफ़ द व्हाट वॉट इज इज़ टेल मी शो टुडे प्लीज किस्म किस्में किस्मों वैरायटी variety varieties kism का की के को में से पर है हैं हो था क्या कितना कितने कितनी बता बताओ बताइए बताएं बतादो दो दे दीजिए दिखाओ दिखाइए दिखा निकालो निकाल मुझे मुझको मेरा मेरे मेरी हम हमारे हमें आज कल अभी जो तो भी और या ये यह वो वह कौन कौनसी सी सा कहाँ कहां चाहिए लिए बारे वाला वाली वाले सब सबसे सारी सारे सभी चल रहा रही करो कर मिलेगी मिलेगा मिलती कृपया ज़रा जरा जिला ज़िला जिले ज़िले राज्य ka ki ke ko mein me mai se par hai hain ho kya kitna kitne kitni bata batao bataiye do de dijiye dikhao dikha nikalo mujhe mera mere meri aaj kal abhi jo toh to bhi aur ya ye yeh wo woh kaun kaunsi konsi si chahiye liye bare wala wali wale sab sabse sari sare sabhi chal raha rahi karo kar milegi milega zila jila district state rajya the of in for is what tell show please today a an and my i ஆகும் என்ன எவ்வளவு ఎంత ఏమిటి ఎలా ಎಷ್ಟು ಏನು എത്ര എന്ത് কত কি আজকের কতো કેટલો કેટલા શું છે ਕੀ ਕਿੰਨਾ ਦਾ ਦੀ ਦੇ ਵਿੱਚ ਹੈ काय किती आहे चा ची चे कति हो छ کا کی کے میں ہے کیا کتنا");
 const PRICE=set("प्राइस प्राइज प्राइज़ prize prise भाव भावों भाउ रेट दाम कीमत क़ीमत मूल्य दर मंडी मण्डी मंडियों मंडियाँ बाज़ार बाजार बाजारभाव किंमत bhav bhaav bhao bhaw bhau rate rates daam dam price prices kimat keemat qeemat mandi mandiyon market markets bazar bazaar दर");
 const PRICE2=/^(দাম|দর|মূল্য|বাজার|বজাৰ|ভাব|ભાવ(?!નગર)|બજાર|ਭਾਅ|ਭਾਵ|ਮੰਡੀ|ਰੇਟ|விலை|சந்தை|ధర|మార్కెట్|ಬೆಲೆ|ದರ|ಮಾರುಕಟ್ಟೆ|വില|ചന്ത|ଦର|ଦାମ|ବଜାର|بھاؤ|بھاو|دام|قیمت|منڈی|ریٹ)/;
 const PLAN=RegExp("योजना|yojana|yojna|yojnaa|scheme|स्कीम|পরিকল্পনা|প্রকল্প|আঁচনি|યોજના|ಯೋಜನೆ|പദ്ധതി|ଯୋଜନା|ਯੋਜਨਾ|ਸਕੀਮ|திட்ட|పథక|اسکیم|یوجنا".normalize("NFC"),"i");
@@ -793,6 +806,36 @@ const HELP=RegExp("पालन|(^|\\s)palan|पेंशन|पेन्शन|
 // आम बोलचाल के शब्द जो जगह के नाम भी हैं: तभी जगह मानें जब आगे "में", "का" जैसा शब्द हो या वाक्य इन्हीं से शुरू हो
 const DOUBT=set("gaia gaya puri kair salon mon una basti anand asan ait moth man sakti nirmal modi");
 const AFTER=set("में का की के से जिला ज़िला जिले मंडी mein me ka ki ke zila jila district mandi");
+// राज्य का नाम किसी भी लिपि में और प्रत्यय के साथ: "பஞ்சாப்", "पंजाबमधील", "পাঞ্জাবের"। तमिल लिपि में ब/प, द/त, ग/क, ज/च एक ही अक्षर हैं, इसलिए यहाँ भी एक माने जाते हैं
+const dhwani=f=>loose(f.replace(/[bvf]/g,"p").replace(/d/g,"t").replace(/g/g,"k").replace(/j/g,"c"));
+const rajyaYaad=new Map();
+function rajyaKa(w,b){
+ const f=fold(w);if(b.states.has(f))return b.states.get(f);
+ if(!/[^\x00-\x7f]/.test(w)||f.length<4||b.crops.has("="+w)||b.crops.has(f)||khoj(w)!==w||b.places.some(p=>p.f===f))return null;
+ if(rajyaYaad.has(w))return rajyaYaad.get(w);
+ const suchi=/[\u0900-\u097f]/.test(w)?"rajyaDev":"rajya",milao=suchi==="rajya"?dhwani:loose;
+ b[suchi]??=[...b.states].map(([x,k])=>[milao(x),k]).filter(([x])=>x.length>3).sort((x,y)=>y[0].length-x[0].length);
+ const mool=[w];for(let i=0;i<2;i++)for(const x of [...mool])for(const j of [...Object.values(JUDA),/तील$|യിലെ$|ിലെ$|ിന്റെ$|ಿನ$/])mool.push(x.replace(j,""));
+ if(/्या/.test(w))mool.push(w.replace(/्या(त|चा|ची|चे|च्या|ला|तील)?$/,"ा"));// "गोव्यातील" = गोवा
+ if(f.length>6)mool.push(w.replace(/[\u0940\u093f\u0a40\u0ac0\u09c0]$/,""));// "पंजाबी" = पंजाब; "लाडकी" लद्दाख नहीं
+ // छोटे नाम (गोवा, बिहार) सिर्फ़ प्रत्यय हटाकर हूबहू; लंबे मिलती आवाज़ से भी
+ const saf=mool.map(fold).find(x=>b.states.has(x)),ds=mool.map(x=>milao(fold(x))),d=ds[0];
+ const k=saf?b.states.get(saf):(b[suchi].find(([x])=>ds.includes(x))||b[suchi].find(([x])=>x.length>4&&d.startsWith(x)&&d.length-x.length<6)||[])[1]||null;
+ rajyaYaad.set(w,k);return k;
+}
+// शब्दों की सूची में राज्य का नाम ("उत्तर प्रदेश" दो शब्द है): {k: राज्य, i: कहाँ से, n: कितने शब्द}
+function rajyaMein(ws,b){
+ ws=ws.map(x=>x.replace(/['’]s$/,""));
+ // पहले हूबहू नाम, लंबे से छोटा; फिर मिलती आवाज़, छोटे से लंबा ("मध्य प्रदेश लाडली" में तीसरा शब्द राज्य का नहीं)
+ for(const n of [3,2,1,-1,-2,-3])for(let i=0,m=Math.abs(n);i+m<=ws.length;i++){
+  if(m===1&&ws[i]==="up"&&/^(start|stand|set|scale)$/.test(ws[i-1]))continue;
+  const w=ws.slice(i,i+m).join(""),k=n>0?b.states.get(fold(w)):rajyaKa(w,b);if(!k)continue;
+  // "पश्चिम बंगालमधील": पहला शब्द भी राज्य के नाम का है
+  if(m===1&&i&&rajyaKa(ws[i-1]+w,b)===k&&!rajyaKa(ws[i-1],b))return{k,i:i-1,n:2};
+  return{k,i,n:m};
+ }
+ return null;
+}
 const digits=s=>s.replace(/[०-९০-৯੦-੯૦-૯୦-୯௦-௯౦-౯೦-೯൦-൯]/g,c=>(c.codePointAt(0)-0x966)%128).replace(/[۰-۹]/g,c=>c.codePointAt(0)-0x6F0);
 
 // वाक्य से राज्य, जगह और फ़सल निकालना
@@ -827,7 +870,7 @@ function understand(text,b){
  const exact=(p,f)=>p.f===f||f.length>4&&p.l.length>3&&p.l===loose(f);
  const close=(p,f)=>f.length>5&&p.f.length>5&&near1(p.l,loose(f))&&p.l.length>4;
  for(let n=4;n>1&&!spots.length;n--)pick(n,(p,f)=>p.f===f);
- for(let n=3;n&&!state;n--)for(const g of grams(n))if(b.states.has(g.f)){state=b.states.get(g.f);eat(g);break}
+ const kahan=rajyaMein(words.map(x=>x.w),b);if(kahan){state=kahan.k;eat(kahan)}
  // "कानपुर अरहर" "कानपुर शहर" जैसा सुनाई देता है: जिस टुकड़े में फ़सल का पूरा नाम हो वह मिलती-जुलती जगह नहीं
  for(let n=4;n>1&&!spots.length;n--)pick(n,exact,null,true);
  const crop1=test=>{for(let n=3;n;n--)for(const g of grams(n)){const c=test(g.f,g.w);if(c){crops.push(...c);eat(g);return true}}};
@@ -953,26 +996,44 @@ async function priceAnswer(u){
 }
 // योजना के सवाल में ये शब्द खोज के काम के नहीं
 const FILLER=set("साल वर्ष उम्र saal umar भाव पैसा पैसे रुपये paisa मैं हूँ हूं लोग लोगों लोगो आदमी व्यक्ति व्यक्तियों इंसान कोई कुछ उनके उनका उनको उसके उसका इनके इसके अपने अपना अपनी वालों जन मदद सहायता फायदा फ़ायदा लाभ जानकारी बोलो बोल सुनाओ समझाओ देखो ढूंढो ढूँढो खोजो सर्च मिले मिलता मिलते सकता सकती सकते सरकारी सरकार नाम पापा पिता मम्मी माता भाई बहन पति पत्नी main mai hun hoon log logon logo aadmi koi kuch unke uske apne madad sahayata fayda labh jankari sarkari sarkar government naam milta milti search");
+const shabd=text=>digits(text.normalize("NFC")).toLowerCase().split(/[\s,.?!।"“”-]+/).filter(Boolean);
 function planWords(text){
- let w=digits(text.normalize("NFC")).toLowerCase().split(/[\s,.?!।"“”-]+/).filter(Boolean);
+ const w=shabd(text);
  // राज्य का नाम ("उत्तर प्रदेश" दो शब्द है) खोज में नहीं, राज्य के डिब्बे में जाता है
- for(let n=3;n;n--)for(let i=0;i+n<=w.length;)if(book.states.has(fold(w.slice(i,i+n).join(""))))w.splice(i,n);else i++;
+ for(let x;x=rajyaMein(w,book);)w.splice(x.i,x.n);
  return w.filter(x=>!STOP.has(x)&&!FILLER.has(x)&&!FILLER.has(khoj(x))&&khoj(x)!=="लिए"&&!/^\d+$/.test(x)&&!PLAN.test(x));
 }
+// ks: [[राज्य, योजना के नाम]] (kiskiYojana)। एक राज्य हो तो वही, ज़्यादा हों तो पूछते हैं
+function kisRajya(ks,u,words,text){
+ const jao=([k,naam])=>planAnswer({...u,state:k,naam},text);
+ if(ks.length===1)return jao(ks[0]);
+ answer(words.join(" "),[t("which")],ks.map(x=>[stateName(x[0]),()=>jao(x)]));
+}
 async function planAnswer(u,text){
- const ks=[...new Set(u.spots.map(p=>p.k))],st=u.state||(ks.length===1?ks[0]:"");
+ // छोटी मंडी का नाम तभी जगह है जब आगे "में" हो: "मध्य वर्ग" गुजरात की मढी मंडी नहीं
+ const ks=[...new Set(u.spots.filter(p=>!p.m||/\s(में|mein|me)(\s|$)/.test(text)).map(p=>p.k))],st=u.state||(ks.length===1?ks[0]:"");
  if(st)toState(st);
+ const naam=q=>{rajyaPucha=u.state?q:null;$("q").value=q;spokenPins=[q,pins,u.naam]};
  for(const id of ["cat","who","lvl"])$(id).value="";
  // जगह का नाम (जैसे "शामली") understand() पहचान चुका है, उसे योजनाओं में नहीं खोजते
  const rest=new Set(u.rest),words=planWords(text).filter(w=>!u.spots.length||rest.has(w)||topic(w)),known=words.filter(topic);
  // पहले सारे शब्द साथ, फिर पहचाने हुए विषय; नाम में मिलने वाली योजना को पहले मानते हैं
  const pins=popular(text),tries=[words,known,...known.map(w=>[w]),...words.filter(w=>!topic(w)&&w.length>2).map(w=>[w])].filter((q,i)=>q.length||!i);let best=null;
- for(const q of tries){$("q").value=q.join(" ");spokenPins=[$("q").value,pins];await show("all");if(hits.length&&(!q.length||hits[0].score)){best=q;break}if(hits.length&&!best)best=q}
- if(best&&$("q").value!==best.join(" ")){$("q").value=best.join(" ");spokenPins=[$("q").value,pins];await search()}
+ if(u.state&&!u.naam&&words.length){const x=await kiskiYojana(words,u.state);if(x.length)u={...u,naam:x[0][1]}}
+ for(const q of tries){naam(q.join(" "));await show("all");if(hits.length&&(!q.length||hits[0].score)&&(!u.state||hits.some(h=>!h.central||!h.sirf))){best=q;break}if(hits.length&&!best)best=q}
+ // राज्य समझ आया पर बाकी शब्द उसकी किसी योजना में नहीं: उस राज्य की पूरी सूची, और जो शब्द नहीं मिला वह बताया जाता है
+ let chhuta="";
+ if(u.state&&words.length&&!known.length&&!pins.length&&(!best||best!==words&&!hits.some(h=>!h.central))){chhuta='"'+words.join(" ")+'": '+t("none");best=[]}
+ if(best&&$("q").value!==best.join(" ")){naam(best.join(" "));await search()}
+ // राज्य न बोला हो और यह नाम चुने हुए राज्य या केंद्र में न हो, पर किसी दूसरे राज्य की योजना का हो ("लाडली बहना"): वही राज्य
+ if(!st&&!pins.length&&!(hits[0]?.score>=words.length&&best===words)){
+  const ks=await kiskiYojana(words);
+  if(ks.length&&ks.length<9)return kisRajya(ks,u,words,text);
+ }
  const head=[stateName($("state").value),(best||words).join(" ")].filter(Boolean).join(" · ");
  if(!hits.length){missed=true;answer(head,[$("count").textContent]);return}
  const top=hits.slice(0,4).map(h=>{const x=hindiScheme(h.s);return{name:x?x[0]:h.s.n,ben:x?x[1]:"",slug:h.s.s}});
- answer(head,[$("count").textContent,...top.map(x=>x.name+(x.ben?": "+bolShort(x.ben):""))],[],bolPlans(hits.length,top));
+ answer(head,[chhuta,$("count").textContent,...top.map(x=>x.name+(x.ben?": "+bolShort(x.ben):""))],[],bolPlans(hits.length,top));
 }
 const FIELD={age:"age",sex:"sex",income:"income"};
 let puchha=false;// ऐप ने अभी उम्र, कमाई वगैरह पूछी है, तो अगली बात उसी का जवाब है
@@ -993,8 +1054,22 @@ function langAsked(text){
  return Object.keys(LANGS).find(k=>RegExp("(^|\\s)("+[en[k],hi[k]||HILANG[k],LANGS[k].toLowerCase()].join("|").normalize("NFC")+")(\\s|$)").test(s))||null;
 }
 let arun=0;
-async function named(text){
- const w=planWords(text).filter(x=>x.length>2),st=$("state").value;
+// data/naam.js (build-naam.py): हर राज्य की योजनाओं के सिर्फ़ नाम, तभी खुलती है जब योजना चुने हुए राज्य में न मिले
+let NAAM=null;window.GS_NAAM=x=>{NAAM=x};
+const AAM=/^(कार्ड|पानी|बिजली|सड़क|वर्ग|पैसा|पैसे|नौकरी|गन्ना|बैंक|card|paani|pani|bijli|sadak|paisa|naukri|ganna|bank)$/;// इतने आम शब्द कि इनसे दूसरे राज्य पर नहीं जाते
+async function kiskiYojana(words,sirf){
+ const w=words.map(soft);if(w.some(x=>x.length<3)||!w.some(x=>!topic(x)&&!AAM.test(x)&&fold(x).length>3))return[];
+ if(!NAAM)await script("data/naam.js",()=>NAAM).catch(()=>{});
+ // तीन दर्जे: हूबहू नाम, मिलती आवाज़, और कई शब्द हों तो सिर्फ़ व्यंजन ("लाडली बहना" = "Ladli Behna", "लक्ष्मी" = "Lakshmir")
+ const hal=x=>fold(x).replace(/(?!^)[aeiou]/g,""),lambi=w.length>1&&w.map(hal).join("").length>5;
+ const milan=[(n,x)=>n.f.includes(fold(x)),(n,x)=>n.f.includes(fold(x))||heard(n.n,x)||!!topic(x)&&terms(x)[0].test(n.n),(n,x)=>lambi&&hal(x).length>1&&n.h.some(y=>y===hal(x)||y.length===hal(x).length+1&&y.startsWith(hal(x)))];
+ const sab=Object.entries(NAAM||{}).filter(([k])=>!sirf||k===sirf).map(([k,v])=>[k,v.split("\n").map(n=>{const f=n.split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);return{n,f:f.map(fold),h:f.map(hal)}})]);
+ for(const m of milan){const o=sab.map(([k,v])=>[k,v.filter(n=>w.every(x=>m(n,x))).map(n=>n.n)]).filter(x=>x[1].length);if(o.length)return o}
+ return[];
+}
+async function named(text,rajya){
+ const st=rajya||$("state").value;
+ const w=planWords(text).filter(x=>x.length>2);
  if(w.length<2)return false;
  await Promise.allSettled([load(st),load("Central")]);
  return[st,"Central"].some(k=>(DATA[k]||[]).some(s=>{const n=s.n+" "+(hindiScheme(s)||[""])[0];return w.every(x=>heard(n,x))}));
@@ -1009,7 +1084,8 @@ function khatam(n){if(n===kaam)document.body.classList.remove("ruko")}
 async function ask(text){
  text=text.trim();if(!text)return;
  const n=shuru();
- try{await reply(text)}finally{if(n===kaam){if($("micmsg").textContent===t("load"))$("micmsg").textContent=t("micnote");khatam(n);if(!$("ans").hidden)$("ans").scrollIntoView({block:"nearest"})}}
+ let mine;try{const p=reply(text);mine=arun;await p}finally{if(n===kaam&&mine!==arun)$("ans").hidden=true;// इस बीच राज्य बदल दिया
+  if(n===kaam){if($("micmsg").textContent===t("load"))$("micmsg").textContent=t("micnote");khatam(n);if(!$("ans").hidden)$("ans").scrollIntoView({block:"nearest"})}}
 }
 async function reply(text){
  // जवाब अपने आप नहीं बोला जाता, सिर्फ़ "सुनें" दबाने पर; नया सवाल पिछली आवाज़ रोकता है
@@ -1023,12 +1099,15 @@ async function reply(text){
  if(l&&!u.price&&!u.crops.length&&!PLAN.test(text)){await setLang(l);$("ask").value="";return}
  const {o,self}=about(text),plan=PLAN.test(text)||HELP.test(text),mine=!$("yojana").hidden&&(puchha||!!(o.age||o.income));
  puchha=false;
- if(Object.keys(o).length&&!u.price&&(self||mine&&!plan)&&!(plan&&!(o.age&&o.sex&&o.income)&&u.rest.some(w=>/disab/.test((topic(w)||[])[1]))))return selfAnswer(o);
- if(PLAN.test(text)&&!HELP.test(text)&&!u.rest.length&&!u.crops.length&&/(^|\s)(मेरी|मुझे|meri|mujhe|my)(\s|$)/i.test(text))return selfAnswer({});
+ if(Object.keys(o).length&&!u.price&&(self||mine&&!plan)&&!(plan&&!(o.age&&o.sex&&o.income)&&u.rest.some(w=>/disab/.test((topic(w)||[])[1])))){if(u.state)toState(u.state);return selfAnswer(o)}
+ if(PLAN.test(text)&&!HELP.test(text)&&!u.rest.length&&!u.crops.length&&!u.state&&!u.spots.length&&/(^|\s)(मेरी|मुझे|meri|mujhe|my)(\s|$)/i.test(text))return selfAnswer({});
  // "शामली में विकलांग के लिए मदद": विषय योजना का है और भाव नहीं पूछा, तो मंडी नहीं, योजनाएँ
  const isTopic=u.rest.some(topic)||popular(text).length>0;
  // "लाडली बहना", "লক্ষ্মীর ভাণ্ডার": सारे शब्द किसी योजना के नाम में हों और भाव न पूछा हो, तो वह योजना है, फ़सल या मंडी नहीं
- if(!plan&&!isTopic&&!u.price&&(u.crops.length||u.spots.length)&&await named(text)&&me===arun)return planAnswer({...u,spots:[],rest:planWords(text)},text);
+ if(!plan&&!isTopic&&!u.price&&(u.crops.length||u.spots.length)&&await named(text,u.state)&&me===arun)return planAnswer({...u,spots:[],rest:planWords(text)},text);
+ // "लक्ष्मी भंडार योजना": भंडारा ज़िला नहीं, बंगाल की योजना
+ const kaccha=u.spots.length&&!u.crops.length&&!u.raw.some(w=>u.spots.some(p=>p.f===fold(w)));// जगह सिर्फ़ मिलती आवाज़ से ("राजश्री" = राजौरी)
+ if(!u.price&&!u.state&&(kaccha||PLAN.test(text)&&!isTopic&&(u.crops.length||u.spots.length))){const w=planWords(text),ks=w.length>1||kaccha?await kiskiYojana(w):[];if(me!==arun)return;if(ks.length&&(ks.length===1||kaccha&&ks.length<9))return kisRajya(ks,{...u,spots:[],rest:w},w,text)}
  const tag=u.raw.some(w=>/^(भाव|भाउ|रेट|दाम|कीमत|bhav|bhaav|rate|daam|price)$/.test(w));
  if(tag&&!PLAN.test(text)||!plan&&!(isTopic&&!u.price)&&(u.price||u.crops.length||u.spots.length))return priceAnswer(u);
  if(!plan&&u.state&&!u.rest.length){toState(u.state);const tab=document.querySelector("nav [aria-pressed=true]").dataset.tab;await show(tab);answer(stateName(u.state),[tab==="mandi"?$("mmsg").textContent:tab==="all"?$("count").textContent:t("tell")+": "+Object.keys(FIELD).map(k=>t(FIELD[k])).join(", ")]);return}
@@ -1074,7 +1153,7 @@ function suno(text,b){
  const say=c=>(CROPS[c[0]]||[])[0]||c[0],price=w.some(x=>BOLI[x]==="भाव"||PRICE.has(x)||PRICE2.test(x));
  return w.map(x=>{
   const f=fold(x);
-  if(b.states.has(f)||b.crops.has("="+x)||b.crops.has(f)||f.length>3&&place(f)||STOP.has(x)||khoj(x)!==x)return x;
+  if(rajyaKa(x,b)||b.crops.has("="+x)||b.crops.has(f)||f.length>3&&place(f)||STOP.has(x)||khoj(x)!==x)return x;
   if(x in BOLI)return BOLI[x];
   const stems=[x];for(let s=x,m;(m=s.match(PRATYAY))&&s.length-m[0].length>1;)stems.push(s=s.slice(0,-m[0].length));
   for(const s of stems){
@@ -1175,7 +1254,7 @@ function milte(said,bhasha){
 }
 // भाषा पक्की पता हो और लिखा साफ़ हो (Sarvam): प्रत्यय हटाकर उसी भाषा के फ़सल के नाम और उसी के राज्यों की जगहें। "മദുരയിൽ", "বর্ধমানে", "तुरीचा"
 const JUDA={mr:/(मध्ये|मधील|मधे|ातील|च्या|चा|ची|चे|ात|त|ला)$/,ne:/(मा|को|का|की)$/,bn:/(য়ের|ের|য়|তে|ে|র)$/,as:/(ৰ|ত)$/,gu:/(માં|નો|ની|નું|ના)$/,or:/(ରେ|ର)$/,pa:/(ਵਿੱਚ|ਚ)$/,
-ta:/(யில்|த்தில்|ில்|ின்|யின்|த்தின்)$/,te:/(లో|లోని|ల)$/,kn:/(ದಲ್ಲಿ|ಯಲ್ಲಿ|ನಲ್ಲಿ|ಿನಲ್ಲಿ|ಲ್ಲಿ|ದ|ಯ|ನ)$/,ml:/(യിൽ|ത്തിൽ|ത്ത്|ിൽ|യുടെ|ന്റെ|ിന്റെ|ുടെ)$/};
+ta:/(யில்|வில்|த்தில்|ில்|ின்|யின்|த்தின்)$/,te:/(లో|లోని|ల)$/,kn:/(ದಲ್ಲಿ|ಯಲ್ಲಿ|ನಲ್ಲಿ|ಿನಲ್ಲಿ|ಲ್ಲಿ|ದ|ಯ|ನ)$/,ml:/(യിൽ|ത്തിൽ|ത്ത്|ിൽ|യുടെ|ന്റെ|ിന്റെ|ുടെ)$/};
 const PADOS={ne:["West Bengal","Assam"],bn:["Assam"],ta:["Puducherry"],te:["Puducherry"],kn:[],ur:["Telangana","Uttar Pradesh","Bihar"]};
 function usiBhasha(text,l){
  if(!JUDA[l]&&l!=="ur")return"";
@@ -1205,6 +1284,8 @@ async function best(said,alts){
  let b;try{b=await names()}catch{return{q:said,saaf:false}}
  const mark=(q,sure)=>{
   const u=understand(q,b),odd=u.rest.filter(w=>(u.crops.length||u.spots.length)&&!PLAN.test(q)&&!popular(q).length||!topic(w)).length,plan=!u.price&&(popular(q).length||u.rest.some(topic));
+  // "पंजाब की योजना", "पंजाब की आशीर्वाद योजना": राज्य समझ में आ गया, तो बात पूरी है
+  if(u.state&&!u.price&&(PLAN.test(q)||!u.rest.length&&!u.crops.length&&!u.spots.length))return{q,poora:true,n:3+(plan?2:0)-odd*.3,saaf:sure};
   return{q,poora:u.crops.length>0&&u.spots.length>0||plan&&PLAN.test(q),n:(u.crops.length?2:0)+(u.spots.length?2:0)+(u.price?1:0)+(plan?2:0)-odd*.3,saaf:sure&&!(new Set(u.spots.map(x=>x.k)).size>1&&!u.state)&&!(plan&&!PLAN.test(q)&&(u.crops.length||q.split(/\s+/).some(x=>PRICE2.test(x))))&&(Object.keys(about(q).o).length>0||!!langAsked(q)||/(^|\s)(मेरी|मुझे|meri|mujhe|my)(\s|$)/i.test(q)&&!u.price&&!plan&&PLAN.test(q)||(plan?planWords(q).every(topic):!odd&&u.crops.length+u.spots.length>0))};
  };
  const all=[];
@@ -1350,7 +1431,7 @@ async function record(){
  said=said.map(theek);
  let got=said.length?await best(said[0],said):{};
  // Sarvam: भाषा पक्की है, तो उसी भाषा के नाम सबसे पहले ("கடலூரில்" कडलूर है, चना (कडलै) नहीं)
- if(lc&&said.length&&arun===asked)try{await names();const p=milte(said,lc).pakka;if(p)got=await best(p,[p]);else if(!got.saaf&&(popular(said[0]).length||PLAN.test(said[0])&&planWords(said[0]).some(topic)))got={q:said[0],saaf:true}}catch{}
+ if(lc&&said.length&&arun===asked)try{await names();const p=milte(said,lc).pakka;if(p)got=await best(p,[p]);else if(!got.saaf&&(popular(said[0]).length||PLAN.test(said[0])&&planWords(said[0]).length))got={q:said[0],saaf:true}}catch{}
  // फ़सल और जगह दोनों की आवाज़ पक्की मिल जाए तो न दूसरी भाषाओं में दोबारा सुनना, न भाषा मॉडल से पूछना
  if(said.length&&!lc&&!got.saaf&&arun===asked)try{await names();const p=milte(said).pakka;if(p)got=await best(p,[p])}catch{}
  if(said.length&&!lc&&!got.saaf&&arun===asked&&/^(hi|en)$/.test($("lang").value))try{const x=(await send("aur")).map(theek).filter(x=>!said.includes(x));if(x.length){said.push(...x);const g=await best(said[0],said);if(g.saaf)got=g}}catch{}
@@ -1364,7 +1445,8 @@ async function record(){
 $("mic").onclick=()=>{if(rec)rec.tap();else if(SUNO&&!sunoOff&&navigator.onLine)record();else listen(earCode())};
 
 $("lang").onchange=()=>setLang($("lang").value);
-$("state").onchange=()=>{store.set("state",$("state").value);return setLang(STATES[$("state").value][1])};
+// राज्य बदलने से भाषा नहीं बदलती: भाषा सिर्फ़ लोग खुद बदलते हैं
+$("state").onchange=()=>{hush();arun++;store.set("state",$("state").value);$("ans").hidden=true;return taaza()};
 // ---------- रंग ----------
 // रंग gaon-saathi.html की CSS में [data-theme] से आते हैं; यहाँ सिर्फ़ चुनना और याद रखना है
 function setTheme(name){
@@ -1376,7 +1458,7 @@ document.querySelectorAll("#themes button").forEach(b=>b.onclick=()=>{setTheme(b
 $("paint").onclick=()=>{const p=$("themes"),open=p.hidden;p.hidden=!open;$("paint").setAttribute("aria-expanded",open)};
 setTheme(store.get("theme"));
 
-Promise.resolve(setLang(LANGS[store.get("lang")]?store.get("lang"):STATES[$("state").value][1])).finally(()=>document.documentElement.classList.remove("wait"));
+Promise.resolve(setLang(LANGS[store.get("lang")]?store.get("lang"):"hi")).finally(()=>document.documentElement.classList.remove("wait"));
 
 // ---------- विज़िट की गिनती ----------
 // सिर्फ़ पब्लिक साइट पर, Abacus (abacus.jasoncameron.dev) से। नाम, जगह या जवाब नहीं भेजे जाते; Abacus को IP पता दिख सकता है।
