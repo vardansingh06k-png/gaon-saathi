@@ -1174,7 +1174,7 @@ async function best(said,alts){
  let b;try{b=await names()}catch{return{q:said,saaf:false}}
  const mark=(q,sure)=>{
   const u=understand(q,b),odd=u.rest.filter(w=>(u.crops.length||u.spots.length)&&!PLAN.test(q)&&!popular(q).length||!topic(w)).length,plan=!u.price&&(popular(q).length||u.rest.some(topic));
-  return{q,n:(u.crops.length?2:0)+(u.spots.length?2:0)+(u.price?1:0)+(plan?2:0)-odd*.3,saaf:sure&&!(new Set(u.spots.map(x=>x.k)).size>1&&!u.state)&&!(plan&&!PLAN.test(q)&&(u.crops.length||q.split(/\s+/).some(x=>PRICE2.test(x))))&&(Object.keys(about(q).o).length>0||!!langAsked(q)||/(^|\s)(मेरी|मुझे|meri|mujhe|my)(\s|$)/i.test(q)&&!u.price&&!plan&&PLAN.test(q)||(plan?planWords(q).every(topic):!odd&&u.crops.length+u.spots.length>0))};
+  return{q,poora:u.crops.length>0&&u.spots.length>0||plan&&PLAN.test(q),n:(u.crops.length?2:0)+(u.spots.length?2:0)+(u.price?1:0)+(plan?2:0)-odd*.3,saaf:sure&&!(new Set(u.spots.map(x=>x.k)).size>1&&!u.state)&&!(plan&&!PLAN.test(q)&&(u.crops.length||q.split(/\s+/).some(x=>PRICE2.test(x))))&&(Object.keys(about(q).o).length>0||!!langAsked(q)||/(^|\s)(मेरी|मुझे|meri|mujhe|my)(\s|$)/i.test(q)&&!u.price&&!plan&&PLAN.test(q)||(plan?planWords(q).every(topic):!odd&&u.crops.length+u.spots.length>0))};
  };
  const all=[];
  for(const q of new Set([said,...alts])){all.push(mark(q,true));const s=suno(q,b);if(s)all.push(mark(s,!andaza))}
@@ -1234,23 +1234,44 @@ function earCode(){const a=ears(),k=a.join();if(k!==earFor){earFor=k;ear=0}retur
 // वह न मिले (इंटरनेट, मुफ़्त सीमा, पुराना फ़ोन, file://) तो ऊपर वाला ब्राउज़र का तरीका
 const SUNO=/\.workers\.dev$|^localhost$/.test(location.hostname)&&window.MediaRecorder&&navigator.mediaDevices&&(window.AudioContext||window.webkitAudioContext);
 let sunoOff=false;
+// worker.js के अंदाज़े एक-एक करके आते हैं। जिस पहले अंदाज़े में सब साफ़ हो (फ़सल और जगह दोनों, या योजना), वही जवाब है; वरना पूरी सूची
+async function dhara(r){
+ const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
+ for(;;){
+  const {done,value}=await rd.read();buf+=done?"\n":dec.decode(value,{stream:true});
+  let i;while((i=buf.indexOf("\n"))>=0){
+   const l=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!l)continue;
+   const x=JSON.parse(l);if(x.text)return x.text;if(!x.ek)throw 0;
+   const g=await best(x.ek,[x.ek]);if(g.saaf&&g.poora){rd.cancel().catch(()=>{});return[x.ek]}
+  }
+  if(done)throw 0;
+ }
+}
+// बोलने के दौरान ही चुने हुए राज्य के भाव और योजनाओं की फ़ाइलें खुलती हैं, सवाल के बाद नहीं। बहुत धीमे या कम डेटा वाले नेट पर नहीं
+function taiyaari(){
+ const n=navigator.connection||{},k=$("state").value,m=slug(k);if(n.saveData||/2g/.test(n.effectiveType||""))return;
+ Promise.resolve(MANDI[m]||script("mandi/"+m+".js",()=>MANDI[m])).catch(()=>{}).then(()=>Promise.allSettled([load(k),load("Central"),side("apply",k),side("apply","Central")]));
+}
 async function record(){
  hush();
  const me=rec={tap(){}},asked=arun,mic=$("mic"),note=k=>{$("micmsg").textContent=t(k)};
  const n=shuru(),drop=()=>{if(rec===me)rec=null;khatam(n);mic.setAttribute("aria-pressed","false")},plain=()=>{drop();listen(earCode())};
  $("ans").hidden=true;$("ask").value="";note("load");mic.setAttribute("aria-pressed","true");
  names().catch(()=>{});// बोलने के दौरान ही नामों की सूची तैयार, ताकि जवाब के समय इंतज़ार न हो
+ taiyaari();
  let ctx,stream,blob,spoke=false,early=null;
  // aur: worker.js आवाज़ को बाकी भाषाएँ मानकर भी सुनता है। deep: सुने हुए शब्दों का मतलब एक हिंदी लाइन में लौटाता है ("शामली में गुड़ का भाव"); सवाल न हो तो ख़ाली
  let said,paas;
  const send=async(kaam,body=blob,cut=new AbortController())=>{
   const late=setTimeout(()=>cut.abort(),15000),k=$("state").value,p=new URLSearchParams({lang:$("lang").value,own:STATES[k][1]});
+  if(!kaam)p.set("dhara",1);
   if(kaam==="aur")p.set("aur",said.join(" ").slice(0,200));
   if(kaam==="deep"){for(const[x,y]of Object.entries({deep:1,crops:paas.crops.join("; "),places:paas.places.join("; "),rajya:paas.rajya,heard:said.slice(0,6).map(x=>x.slice(0,200)).join("\n")}))p.set(x,y);body="-"}
   try{
    const r=await fetch("suno?"+p,{method:"POST",body,signal:cut.signal});
    if(!r.ok){if(!kaam&&body===blob)sunoOff=true;throw 0}
-   return(await r.json()).text;
+   if(kaam||!r.body)return JSON.parse((await r.text()).trim().split("\n").pop()).text;
+   try{return await dhara(r)}catch(e){if(body===blob&&!cut.signal.aborted)sunoOff=true;throw e}
   }finally{clearTimeout(late)}
  };
  try{
@@ -1297,6 +1318,8 @@ async function record(){
  const theek=x=>x.replace(/([a-z])([A-Z])/g,"$1 $2").replace(/\bmandy\b/gi,"mandi");
  said=said.map(theek);
  let got=said.length?await best(said[0],said):{};
+ // फ़सल और जगह दोनों की आवाज़ पक्की मिल जाए तो न दूसरी भाषाओं में दोबारा सुनना, न भाषा मॉडल से पूछना
+ if(said.length&&!got.saaf&&arun===asked)try{await names();const p=milte(said).pakka;if(p)got=await best(p,[p])}catch{}
  if(said.length&&!got.saaf&&arun===asked&&/^(hi|en)$/.test($("lang").value))try{const x=(await send("aur")).map(theek).filter(x=>!said.includes(x));if(x.length){said.push(...x);const g=await best(said[0],said);if(g.saaf)got=g}}catch{}
  if(said.length&&!got.saaf&&arun===asked)try{await names();paas=milte(said);const t=paas.pakka?[paas.pakka]:await send("deep");got=t[0]?await best(t[0],t):{}}catch{}
  drop();

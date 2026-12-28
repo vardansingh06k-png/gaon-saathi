@@ -43,6 +43,10 @@ Pull request 7 combined pull requests 5 and 6 and branch `yojana-hindi-voice`.
 - `milte` therefore puts places of the selected state first and sends it (`rajya`) to Gemma, which leaves out a place that fits neither the language nor that state. Not for Hindi states: Uttar Pradesh is the default, and Marathi "पुण्यात" would become Puwayan. Speech written in a southern script prefers southern states (`DAKSHIN`), also with their word endings cut off.
 - Free limit: 10,000 neurons a day for the account. Whisper takes about 2.6 per run and Gemma about 9, so a question uses about 6 to 25. At the limit, offline, on `file://` or old phones the app falls back to the browser mic (`listen`), which hears one language at a time (`ears`).
 - Speed (the user found the wait too long): `record` runs a second recorder, `jaldi`, which is sent after 0.6 s of silence while the main one still waits 1.5 s; if the speaker goes on, it is dropped and the full recording is sent. In `worker.js`, `tez` starts a second Whisper run when the first takes over 1.5 s, and `within` stops waiting for a language guess after 2.5 s, because Whisper gets stuck for 5 to 10 s on the wrong language. A slow or paused question therefore costs up to twice the neurons above.
+- The first request asks for `dhara=1`: the worker sends each transcript as its own line (`{"ek":…}`), then the full list (`{"text":[…]}`). `dhara` in `app.js` answers from the first transcript that is clean and complete (`saaf` and `poora`: crop and place, or a scheme) without waiting for the other. Without `dhara=1` the worker still answers with one JSON list, for pages opened before this change.
+- `milte` is tried before `aur`: when crop and place are certain (`pakka`), the recording is not heard again.
+- `taiyaari` loads the state's prices and the schemes (central file about 420 KB) while the person speaks, but not on 2G or with data saving on.
+- On 40 synthetic questions the old and new flow gave the same answers. About 25 of them, mostly not Hindi, still need Gemma (about 3 s), so other languages gain little.
 - Odia is unknown to Whisper. Nothing is stored. Rate limit: 20 requests a minute per address.
 - Tested with synthetic speech in 11 languages, not with real speakers.
 
@@ -74,7 +78,7 @@ Pull request 7 combined pull requests 5 and 6 and branch `yojana-hindi-voice`.
 ### Offline, install and slow phones
 
 - `sw.js` keeps every opened file on the phone: network first, saved copy if that fails. No version number to bump. `manifest.webmanifest` and the icons allow installing. A new root file must be added to `build-site.sh` and `serve.ps1`.
-- `scene.js` turns the 3D view off on very slow phones (8 frames in a row over 180 ms).
+- `scene.js` turns the 3D view off on very slow phones (8 frames in a row over 180 ms). The page adds it only after `load`, and `init` pauses between steps (`saans`), so the buttons work first.
 - The Google widget loads only if visible text is English (`needed()`), so plain Hindi use does not call Google.
 - The footer "ऐप के बारे में" states what is sent where, and the data sources.
 

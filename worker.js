@@ -40,7 +40,7 @@ const tez=(kaam,ms)=>new Promise((ok,fail)=>{
 const RUKO=2500,within=(jobs,ms)=>Promise.all(jobs.map(j=>Promise.race([j.then(x=>(x?.text||"").trim(),()=>""),new Promise(ok=>setTimeout(ok,ms,""))])));
 const no=status=>new Response(null,{status});
 export default {
- async fetch(req,env){
+ async fetch(req,env,ctx){
   const u=new URL(req.url);
   if(u.pathname!=="/suno")return env.ASSETS.fetch(req);
   if(req.method!=="POST")return no(405);
@@ -51,7 +51,7 @@ export default {
   if(!b.length||b.length>MAX)return no(413);
   let s="";for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));
   const audio=btoa(s),run=language=>env.AI.run(MODEL,{audio,task:"transcribe",...(language&&{language,initial_prompt:SUCHI[language],condition_on_previous_text:false})});
-  const sab=async(langs,ms=RUKO)=>(await within(langs.map(l=>ms>RUKO?tez(()=>run(l),1500):run(l)),ms)).map((x,i)=>saaf(x,langs[i]));
+  const sab=async(langs,ms=RUKO,mila)=>(await within(langs.map(l=>{const j=ms>RUKO?tez(()=>run(l),1500):run(l);if(mila)j.then(x=>mila(saaf((x.text||"").trim(),l)),()=>{});return j}),ms)).map((x,i)=>saaf(x,langs[i]));
   const json=text=>Response.json({text},{headers:{"cache-control":"no-store"}}),deep=u.searchParams.get("deep");
   // ओड़िया Whisper नहीं जानता, बांग्ला सबसे पास है
   const chuni=[...new Set([u.searchParams.get("lang"),u.searchParams.get("own")].map(l=>l==="or"?"bn":l))].filter(l=>OURS.has(l)&&SUCHI[l]);
@@ -71,10 +71,18 @@ export default {
     return json(/^नहीं/.test(line)?[]:[line]);
    }
    // भाषा खुद पहचानकर, और साथ ही चुनी हुई भाषा और राज्य की भाषा मानकर भी; ऐप वह चुनता है जिसमें फ़सल, जगह या योजना मिले
-   const jaldi=sab(chuni,4000),r=await tez(()=>run(),1500),i=r.transcription_info||{},khud=(r.text||"").trim();
-   if(!khud)return json([]);
-   const got=await jaldi,text=OURS.has(i.language)&&i.language_probability>=.7?[khud,...got]:[...got,khud];
-   return json([...new Set(text.filter(Boolean))]);
+   const poora=async mila=>{
+    const jaldi=sab(chuni,4000,mila),r=await tez(()=>run(),1500),i=r.transcription_info||{},khud=(r.text||"").trim();
+    if(!khud)return[];
+    mila?.(khud);
+    const got=await jaldi,text=OURS.has(i.language)&&i.language_probability>=.7?[khud,...got]:[...got,khud];
+    return[...new Set(text.filter(Boolean))];
+   };
+   if(!u.searchParams.has("dhara"))return json(await poora());// पहले से खुले पुराने पेज
+   // dhara: हर अंदाज़ा आते ही एक लाइन {"ek":…} में जाता है, ताकि साफ़ मिले तो ऐप बाकी का इंतज़ार न करे; आख़िर में पूरी सूची {"text":[…]}
+   const {readable,writable}=new TransformStream(),w=writable.getWriter(),enc=new TextEncoder(),line=o=>w.write(enc.encode(JSON.stringify(o)+"\n")).catch(()=>{});
+   ctx.waitUntil(poora(x=>{if(x)line({ek:x})}).then(text=>line({text}),()=>line({fail:1})).then(()=>w.close()).catch(()=>{}));
+   return new Response(readable,{headers:{"content-type":"application/x-ndjson","cache-control":"no-store"}});
   }catch{return no(503)}
  }
 };

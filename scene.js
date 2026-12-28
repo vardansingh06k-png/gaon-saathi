@@ -322,7 +322,9 @@ function program(vs, fs, attrs) {
   return {p, u};
 }
 const api = {}; let vbo, glowBuf, glowN = 0, main, dark, sky, glow, sign, rain, vao, vaoGlow, vaoSky, vaoSign, vaoRain, shTex, shFbo, signTex, SH;
-function init() {
+// हर टुकड़े के बीच पेज को साँस मिलती है, ताकि धीमे फ़ोन पर बटन अटकें नहीं
+const saans = () => new Promise(ok => setTimeout(ok));
+async function init() {
   main = program(`in vec3 p;in vec3 n;in vec4 c;uniform mat4 VP,SM;${MOVE}out vec3 W,N_,A;out float F;out vec4 Q;void main(){vec3 w=place(p,c.a);W=w;N_=mat3(M)*n;A=c.rgb;F=c.a;Q=SM*vec4(w+normalize(N_)*.05,1.);gl_Position=VP*vec4(w,1.);}`,
     `in vec3 W,N_,A;in float F;in vec4 Q;out vec4 o;uniform vec3 eye,L,sun,ambS,ambG,fog;uniform float night,dens;uniform highp sampler2DShadow sh;${TONE}
     void main(){vec3 v=normalize(eye-W),n=normalize(N_);if(dot(n,v)<0.)n=-n;float d=dot(n,L);
@@ -336,8 +338,8 @@ function init() {
     if(F>0.)c=mix(c*.9,vec3(1.9,.86,.2),night);
     float z=length(eye-W)*dens;float f=1.-exp(-z*z);f*=mix(1.,.72,clamp(W.y/16.,0.,1.));
     c=mix(c,fog,f);o=vec4(tone(c),1.);}`, ["p", "n", "c"]);
-  dark = program(`in vec3 p;in vec3 n;in vec4 c;uniform mat4 SM;${MOVE}void main(){gl_Position=SM*vec4(place(p,c.a),1.);}`, "void main(){}", ["p", "n", "c"]);
-  sky = program(`in vec2 p;out vec2 uv;void main(){uv=p;gl_Position=vec4(p,.9999,1.);}`,
+  await saans(); dark = program(`in vec3 p;in vec3 n;in vec4 c;uniform mat4 SM;${MOVE}void main(){gl_Position=SM*vec4(place(p,c.a),1.);}`, "void main(){}", ["p", "n", "c"]);
+  await saans(); sky = program(`in vec2 p;out vec2 uv;void main(){uv=p;gl_Position=vec4(p,.9999,1.);}`,
     `in vec2 uv;out vec4 o;uniform vec3 X,Y,Z,top,mid,hor,disc,sunC;uniform vec2 k;uniform float T,night,cloud;${TONE}
     float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
     float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.03+7.1;a*=.5;}return s;}
@@ -351,11 +353,12 @@ function init() {
     float f=fbm(vec2(g.x*5.+T*.012,g.y*17.))*.75+fbm(vec2(g.x*11.-T*.008,g.y*34.+3.))*.25;f=smoothstep(.56-cloud*.3,.86-cloud*.2,f)*smoothstep(.0,.07,d.y);
     c=mix(c,mix(mid,vec3(1.),.42)*(1.-night*.93)+sunC*.1*(1.-night)+hor*night*.6,f*(.62-.32*night));
     o=vec4(tone(c)+(hash(gl_FragCoord.xy)-.5)/200.,1.);}`, ["p"]);
-  glow = program(`in vec4 p;in float k;uniform mat4 VP;uniform float T,h,night;out float a;void main(){vec3 w=p.xyz;a=night;if(k>.5){float q=k*37.;w+=vec3(sin(T*.5+q),sin(T*.8+q*2.)*.4,cos(T*.4+q));a*=max(0.,sin(T*1.7+q*5.));}gl_Position=VP*vec4(w,1.);gl_Position.z-=.12;gl_PointSize=min(400.,h*p.w*(k>.5?1.:2.1)/gl_Position.w);}`,
+  await saans(); glow = program(`in vec4 p;in float k;uniform mat4 VP;uniform float T,h,night;out float a;void main(){vec3 w=p.xyz;a=night;if(k>.5){float q=k*37.;w+=vec3(sin(T*.5+q),sin(T*.8+q*2.)*.4,cos(T*.4+q));a*=max(0.,sin(T*1.7+q*5.));}gl_Position=VP*vec4(w,1.);gl_Position.z-=.12;gl_PointSize=min(400.,h*p.w*(k>.5?1.:2.1)/gl_Position.w);}`,
     `in float a;out vec4 o;void main(){float d=length(gl_PointCoord-.5)*2.;float f=max(0.,1.-d);o=vec4(vec3(1.,.62,.22)*(f*f*.42+pow(f,14.)*.5)*a,1.);}`, ["p", "k"]);
-  sign = program(`in vec3 p;in vec2 t;uniform mat4 VP;out vec2 uv;void main(){uv=t;gl_Position=VP*vec4(p,1.);}`, `in vec2 uv;out vec4 o;uniform sampler2D S;uniform vec3 lit;${TONE}void main(){float a=texture(S,uv).a;if(a<.04)discard;o=vec4(tone(vec3(1.,.9,.62)*lit),a);}`, ["p", "t"]);
-  rain = program(`in vec4 p;uniform mat4 VP;uniform float T;uniform vec3 at;void main(){float y=mod(p.y-T*15.,16.);vec3 w=vec3(at.x+p.x+p.w*.12,y+p.w*.75,at.z+p.z);gl_Position=VP*vec4(w,1.);}`, `out vec4 o;uniform float a;void main(){o=vec4(.8,.88,.95,a);}`, ["p"]);
+  await saans(); sign = program(`in vec3 p;in vec2 t;uniform mat4 VP;out vec2 uv;void main(){uv=t;gl_Position=VP*vec4(p,1.);}`, `in vec2 uv;out vec4 o;uniform sampler2D S;uniform vec3 lit;${TONE}void main(){float a=texture(S,uv).a;if(a<.04)discard;o=vec4(tone(vec3(1.,.9,.62)*lit),a);}`, ["p", "t"]);
+  await saans(); rain = program(`in vec4 p;uniform mat4 VP;uniform float T;uniform vec3 at;void main(){float y=mod(p.y-T*15.,16.);vec3 w=vec3(at.x+p.x+p.w*.12,y+p.w*.75,at.z+p.z);gl_Position=VP*vec4(w,1.);}`, `out vec4 o;uniform float a;void main(){o=vec4(.8,.88,.95,a);}`, ["p"]);
 
+  await saans();
   const buf = (data, sizes, stride) => { const v = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, b); if (data) gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW); let o = 0; sizes.forEach((s, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, s, gl.FLOAT, false, stride * 4, o * 4); o += s; }); return [v, b]; };
   [vao, vbo] = buf(null, [3, 3, 4], 10); [vaoGlow, glowBuf] = buf(null, [4, 1], 5); [vaoSky] = buf([-1, -1, 3, -1, -1, 3], [2], 2);
   const q = (x, y, z, w, h, v0, v1) => [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]].flatMap(([a, b]) => [x + a * w / 2, y + b * h / 2, z, a * .5 + .5, b > 0 ? v0 : v1]);
@@ -367,7 +370,7 @@ function init() {
   shTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, shTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, SH, SH, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
   for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
   shFbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, shFbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shTex, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  build();
+  await saans(); build();
 }
 
 // ---------- दिन का समय: सुबह → दोपहर → शाम → रात ----------
@@ -493,13 +496,14 @@ api.load = on => { api.busy = on; if (on && state.load === null && !calm.matches
 api.season = i => { season = i; build(); stir(); }; // जाँच के लिए: 0 सरसों, 1 गेहूँ, 2 धान
 api.still = (scroll, vis, time) => { Object.assign(state, {scroll, fly: 1, intro: 0, time: time ?? state.time}); const f = head.getBoundingClientRect().height, d = min(devicePixelRatio || 1, 2); cv.width = Math.round(cv.clientWidth * d); cv.height = Math.round(f * d); paint(vis || f, f, d); };
 
-try { init(); } catch (e) { console.warn("3D दृश्य नहीं चला:", e.message); return; }
+init().then(() => {
 window.gsScene = api; head.classList.add("live");
 const on = document.querySelector("nav [aria-pressed=true]"); if (on && on.dataset.tab !== "yojana") api.tab(on.dataset.tab);
 addEventListener("scroll", () => stir(), {passive: true}); addEventListener("resize", () => stir()); for (const k of ["pointerdown", "keydown", "focus"]) addEventListener(k, () => stir(0), {passive: true});
 head.addEventListener("pointermove", e => { state.lookTo = e.clientX / innerWidth * 2 - 1; stir(); }); head.addEventListener("pointerleave", () => { state.lookTo = 0; stir(); });
 document.addEventListener("visibilitychange", () => document.hidden ? stop() : stir(0)); calm.addEventListener("change", start);
 cv.addEventListener("webglcontextlost", e => { e.preventDefault(); stop(); head.classList.remove("live"); });
-cv.addEventListener("webglcontextrestored", () => { init(); head.classList.add("live"); start(); });
+cv.addEventListener("webglcontextrestored", () => init().then(() => { head.classList.add("live"); start(); }, () => {}));
 start();
+}).catch(e => console.warn("3D दृश्य नहीं चला:", e.message));
 })();

@@ -292,6 +292,9 @@ html:lang(hi) .nothi,html:not(:lang(hi)) .inhi{display:none}
 <script src="data/aur.js"></script>
 <script src="app.js"></script>
 <script src="anuvaad.js"></script>
-<script src="scene.js"></script>
+<script>
+// ऊपर का 3D दृश्य सबसे बाद में: पहले पेज पूरा खुले और चलने लगे, तब तक सादा चित्र दिखता है
+addEventListener("load",()=>setTimeout(()=>{const s=document.createElement("script");s.src="scene.js";document.body.append(s)},300));
+</script>
 </body>
 </html>
