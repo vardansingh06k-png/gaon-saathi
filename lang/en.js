@@ -190,7 +190,7 @@ For example: gur price in Shamli
 Speak
 Ask
 Speak now, we are listening…
-When you speak, your voice goes to Cloudflare / the browser's company (such as Google) to be understood.
+When you speak, your voice goes to Sarvam AI / Cloudflare / the browser's company (such as Google) to be understood. Sarvam may keep the voice for up to 1 day.
 Speaking does not work here. Open in Chrome, or type your question.
 The microphone is not allowed. Allow it, or type your question.
 We could not understand. Please speak again.

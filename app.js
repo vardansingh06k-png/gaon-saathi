@@ -203,7 +203,7 @@ GS_LANG("hi",`गाँव साथी
 बोलें
 पूछें
 बोलिए, सुन रहे हैं…
-बोलने पर आपकी आवाज़ समझने के लिए Cloudflare / ब्राउज़र की कंपनी (जैसे गूगल) के पास जाती है।
+बोलने पर आपकी आवाज़ समझने के लिए Sarvam AI / Cloudflare / ब्राउज़र की कंपनी (जैसे गूगल) के पास जाती है। Sarvam आवाज़ को 1 दिन तक रख सकता है।
 यहाँ बोलना नहीं चल रहा। क्रोम में खोलें या लिखकर पूछें।
 माइक की इजाज़त नहीं मिली। इजाज़त दें या लिखकर पूछें।
 आवाज़ समझ नहीं आई। दोबारा बोलें।
@@ -787,7 +787,7 @@ async function makeNames(lang){
 const set=s=>new Set(s.normalize("NFC").split(/\s+/));
 const STOP=set("how much does cost किया किन्ना कतो सांगा सांग दस्सो इन ऑफ ऑफ़ द व्हाट वॉट इज इज़ टेल मी शो टुडे प्लीज किस्म किस्में किस्मों वैरायटी variety varieties kism का की के को में से पर है हैं हो था क्या कितना कितने कितनी बता बताओ बताइए बताएं बतादो दो दे दीजिए दिखाओ दिखाइए दिखा निकालो निकाल मुझे मुझको मेरा मेरे मेरी हम हमारे हमें आज कल अभी जो तो भी और या ये यह वो वह कौन कौनसी सी सा कहाँ कहां चाहिए लिए बारे वाला वाली वाले सब सबसे सारी सारे सभी चल रहा रही करो कर मिलेगी मिलेगा मिलती कृपया ज़रा जरा जिला ज़िला जिले ज़िले राज्य ka ki ke ko mein me mai se par hai hain ho kya kitna kitne kitni bata batao bataiye do de dijiye dikhao dikha nikalo mujhe mera mere meri aaj kal abhi jo toh to bhi aur ya ye yeh wo woh kaun kaunsi konsi si chahiye liye bare wala wali wale sab sabse sari sare sabhi chal raha rahi karo kar milegi milega zila jila district state rajya the of in for is what tell show please today a an and my i ஆகும் என்ன எவ்வளவு ఎంత ఏమిటి ఎలా ಎಷ್ಟು ಏನು എത്ര എന്ത് কত কি আজকের কতো કેટલો કેટલા શું છે ਕੀ ਕਿੰਨਾ ਦਾ ਦੀ ਦੇ ਵਿੱਚ ਹੈ काय किती आहे चा ची चे कति हो छ کا کی کے میں ہے کیا کتنا");
 const PRICE=set("प्राइस प्राइज प्राइज़ prize prise भाव भावों भाउ रेट दाम कीमत क़ीमत मूल्य दर मंडी मण्डी मंडियों मंडियाँ बाज़ार बाजार बाजारभाव किंमत bhav bhaav bhao bhaw bhau rate rates daam dam price prices kimat keemat qeemat mandi mandiyon market markets bazar bazaar दर");
-const PRICE2=/^(দাম|দর|মূল্য|বাজার|বজাৰ|ভাব|ભાવ|બજાર|ਭਾਅ|ਭਾਵ|ਮੰਡੀ|ਰੇਟ|விலை|சந்தை|ధర|మార్కెట్|ಬೆಲೆ|ದರ|ಮಾರುಕಟ್ಟೆ|വില|ചന്ത|ଦର|ଦାମ|ବଜାର|بھاؤ|بھاو|دام|قیمت|منڈی|ریٹ)/;
+const PRICE2=/^(দাম|দর|মূল্য|বাজার|বজাৰ|ভাব|ભાવ(?!નગર)|બજાર|ਭਾਅ|ਭਾਵ|ਮੰਡੀ|ਰੇਟ|விலை|சந்தை|ధర|మార్కెట్|ಬೆಲೆ|ದರ|ಮಾರುಕಟ್ಟೆ|വില|ചന്ത|ଦର|ଦାମ|ବଜାର|بھاؤ|بھاو|دام|قیمت|منڈی|ریٹ)/;
 const PLAN=RegExp("योजना|yojana|yojna|yojnaa|scheme|स्कीम|পরিকল্পনা|প্রকল্প|আঁচনি|યોજના|ಯೋಜನೆ|പദ്ധതി|ଯୋଜନା|ਯੋਜਨਾ|ਸਕੀਮ|திட்ட|పథక|اسکیم|یوجنا".normalize("NFC"),"i");
 const HELP=RegExp("पालन|(^|\\s)palan|पेंशन|पेन्शन|pension|छात्रवृत्ति|वज़ीफ़ा|वजीफा|scholarship|लोन|loan|कर्ज|karz|karj|ऋण|सब्सिडी|subsidy|अनुदान|बीमा|bima|insurance|राशन|ration|आवास|awas|शौचालय|toilet|शादी|shaadi|shadi|विवाह|इलाज|ilaj|पेंशन|সাহায্য|পেনশন|পেন্সন|પેન્શન|ಪಿಂಚಣಿ|പെൻഷൻ|ପେନସନ|ਪੈਨਸ਼ਨ|ஓய்வூதிய|పెన్షన్|پنشن".normalize("NFC"),"i");
 // आम बोलचाल के शब्द जो जगह के नाम भी हैं: तभी जगह मानें जब आगे "में", "का" जैसा शब्द हो या वाक्य इन्हीं से शुरू हो
@@ -808,8 +808,9 @@ function understand(text,b){
  const tail=/[\u0980-\u0D7F]/.test(text),C=(tail||/[\u0600-\u06FF]/.test(text))?b.all:b.crops;
  const eat=g=>{words=words.filter((_,i)=>i<g.i||i>=g.i+g.n)};
  let state=null,spots=[],crops=[];
- const pick=(n,test,only)=>{
+ const pick=(n,test,only,saf)=>{
   for(const g of grams(n)){
+   if(saf&&words.slice(g.i,g.i+n).some(x=>b.crops.has("="+x.w)||b.crops.has(fold(x.w))))continue;
    if(only&&!only.test(g.x.next))continue;
    if(n===1&&DOUBT.has(g.f)&&!(g.x.first||AFTER.has(g.x.next)))continue;
    let hit=b.places.filter(p=>test(p,g.f));
@@ -827,7 +828,8 @@ function understand(text,b){
  const close=(p,f)=>f.length>5&&p.f.length>5&&near1(p.l,loose(f))&&p.l.length>4;
  for(let n=4;n>1&&!spots.length;n--)pick(n,(p,f)=>p.f===f);
  for(let n=3;n&&!state;n--)for(const g of grams(n))if(b.states.has(g.f)){state=b.states.get(g.f);eat(g);break}
- for(let n=4;n>1&&!spots.length;n--)pick(n,exact);
+ // "कानपुर अरहर" "कानपुर शहर" जैसा सुनाई देता है: जिस टुकड़े में फ़सल का पूरा नाम हो वह मिलती-जुलती जगह नहीं
+ for(let n=4;n>1&&!spots.length;n--)pick(n,exact,null,true);
  const crop1=test=>{for(let n=3;n;n--)for(const g of grams(n)){const c=test(g.f,g.w);if(c){crops.push(...c);eat(g);return true}}};
  const stem=f=>f.length>3&&/[aeiou]$/.test(f)?f.slice(0,-1):f;
  // "आंवला में", "राठ में": फ़सल जैसा नाम भी यहाँ जगह है
@@ -840,7 +842,7 @@ function understand(text,b){
  // भाव पूछा हो तो पहले चुने हुए राज्य का मिलता-जुलता नाम: "श्यामली" या "चामली" यहाँ शामली है, गुजरात की कोई मंडी नहीं
  const alike=(p,f)=>p.k===(state||$("state").value)&&f.length>4&&p.f.length>4&&near1(p.f.replace(/^c/,"s"),f.replace(/^c/,"s"));
  if(!spots.length&&price)for(let n=2;n&&!spots.length;n--)pick(n,alike);
- if(!spots.length)for(let n=4;n&&!spots.length;n--)pick(n,close);
+ if(!spots.length)for(let n=4;n&&!spots.length;n--)pick(n,close,null,n>1);
  if(!spots.length&&tail)pick(1,(p,f)=>p.l.length>4&&loose(f).startsWith(p.l));
  // मिलता-जुलता नाम तभी फ़सल है जब भाव पूछा हो या बस वही शब्द बोला हो ("लाडली बहना" केला नहीं, "मौसम" मौसमी नहीं)
  if(!crops.length&&(price||words.length===1))crop1(f=>f.length>4&&[...C].find(([k])=>k.length>4&&near1(k,f))?.[1]);
@@ -1111,15 +1113,18 @@ function doori(k,w,had){// k: असली नाम, w: सुना हुआ 
 }
 let naamSuchi;
 const DAKSHIN=new Set(["Karnataka","Kerala","Tamil Nadu","Andhra Pradesh","Telangana","Puducherry"]);
-function milte(said){
+// bhasha: बोली गई भाषा पक्की पता हो तो पहले उसी भाषा के नाम और उसी के राज्यों की जगहें देखी जाती हैं
+function milte(said,bhasha){
  if(!naamSuchi){
   const crops=new Map(),places=new Map(),put=(m,x,n,l)=>{const k=fold(x).replace(/[^a-z]/g,"");if(k.length>1&&!m.has(k+"|"+n))m.set(k+"|"+n,[ank(k),n,k,[]]);if(l)m.get(k+"|"+n)?.[3].push(l)};
   const say=n=>((CROPS[n]||[])[0]||n).replace(/\s*\(.*$/,"");
   for(const n in CROPS)[n,...CROPS[n]].forEach((x,i)=>{for(const v of variants(x||""))put(crops,v,say(n),CROPLANG[i-1])});
-  for(const l of SUNI.split("\n")){const i=l.lastIndexOf("=");for(const x of l.slice(i+1).split(","))put(crops,x,say(l.slice(0,i)))}
+  for(const l of SUNI.split("\n")){const i=l.lastIndexOf("=");for(const x of l.slice(i+1).split(","))put(crops,x,say(l.slice(0,i)),"*")}
   const naam=new Map(Object.keys(STATES).map(k=>[slug(k),k]));
   for(const s0 in INDEX)for(const d in INDEX[s0])for(const m of [d,...INDEX[s0][d]]){const s=naam.get(s0)||s0;const n=bare(m).replace(/^(The )?APMC\s+|\s*[(,].*$/gi,"");if(n&&n.length<26)for(const x of [n,hindiName(n)])if(x){put(places,x,(hindiName(n)||n)+"|"+s);const y=x.split(" ").pop();if(y!==x&&y.length>5&&y!=="Market")put(places,y,(hindiName(n)||n)+"|"+s)}}
-  naamSuchi={crops:[...crops.values()],places:[...places.values()]};
+  // lang/ask.js के दूसरे नाम भी: "त्रिची" = Thiruchirappalli
+  for(const l of ASKED[1]){const i=l.indexOf("="),j=l.indexOf("/",i),to=l.slice(j+1),s=naam.get(l.slice(i+1,j));if(s)put(places,l.slice(0,i),(hindiName(to)||to)+"|"+s)}
+  naamSuchi={crops:[...crops.values()],places:[...places.values()],jile:new Set(Object.keys(INDEX).flatMap(s=>Object.keys(INDEX[s]).map(d=>(hindiName(d)||d)+"|"+(naam.get(s)||s))))};
  }
  let bhav=false;const wins=new Map();// टुकड़ा: [कौन-सा अंदाज़ा, पहला शब्द, आख़िरी शब्द]
  for(const [ki,s] of said.entries()){
@@ -1165,8 +1170,34 @@ function milte(said){
  const top=(list,n)=>list.slice(0,n).map(([x,[d,why]])=>{const[name,st]=x.split("|");return name+(d<.08?"✓":"")+" ("+(st?st+": ":"")+why+")"});
  // दोनों पक्के हों और दूसरा कोई पास न हो तो भाषा मॉडल से पूछने की ज़रूरत नहीं
  const naam=x=>x[0].split("|")[0],akela=(l,had,door)=>{const a=l[0],b=l.find(x=>a&&naam(x)!==naam(a)&&x[1][1]!==a[1][1]);return a&&a[1][0]<had&&(!b||b[1][0]-a[1][0]>=door)};
- const pakka=bhav&&!PLAN.test(said.join(" "))&&akela(fasal,.1,.06)&&akela(jagah,.08,.04)?naam(jagah[0])+" में "+naam(fasal[0])+" का भाव":"";
+ const bhavHi=bhav&&!PLAN.test(said.join(" ")),pakka=bhavHi&&bhasha&&usiBhasha(said[0],bhasha)||(bhavHi&&(!bhasha||bhasha!=="hi"&&bhasha!=="en")&&akela(fasal,.1,.06)&&akela(jagah,.08,.04)?naam(jagah[0])+" में "+naam(fasal[0])+" का भाव":"");
  return{crops:top(fasal,8),places:top(jagah,12),rajya:cur,pakka};
+}
+// भाषा पक्की पता हो और लिखा साफ़ हो (Sarvam): प्रत्यय हटाकर उसी भाषा के फ़सल के नाम और उसी के राज्यों की जगहें। "മദുരയിൽ", "বর্ধমানে", "तुरीचा"
+const JUDA={mr:/(मध्ये|मधील|मधे|ातील|च्या|चा|ची|चे|ात|त|ला)$/,ne:/(मा|को|का|की)$/,bn:/(য়ের|ের|য়|তে|ে|র)$/,as:/(ৰ|ত)$/,gu:/(માં|નો|ની|નું|ના)$/,or:/(ରେ|ର)$/,pa:/(ਵਿੱਚ|ਚ)$/,
+ta:/(யில்|த்தில்|ில்|ின்|யின்|த்தின்)$/,te:/(లో|లోని|ల)$/,kn:/(ದಲ್ಲಿ|ಯಲ್ಲಿ|ನಲ್ಲಿ|ಿನಲ್ಲಿ|ಲ್ಲಿ|ದ|ಯ|ನ)$/,ml:/(യിൽ|ത്തിൽ|ത്ത്|ിൽ|യുടെ|ന്റെ|ിന്റെ|ുടെ)$/};
+const PADOS={ne:["West Bengal","Assam"],bn:["Assam"],ta:["Puducherry"],te:["Puducherry"],kn:[],ur:["Telangana","Uttar Pradesh","Bihar"]};
+function usiBhasha(text,l){
+ if(!JUDA[l]&&l!=="ur")return"";
+ const rajya=new Set(Object.keys(STATES).filter(k=>STATES[k][1]===l).concat(PADOS[l]||[])),juda=JUDA[l]||/$^/;
+ const w=text.normalize("NFC").toLowerCase().split(/[\s,.?!।;:"“”-]+/).filter(x=>x&&!PRICE.has(x)&&BOLI[x]!=="भाव"&&!PRICE2.test(x)&&!STOP.has(x)&&BOLI[x]!=="");
+ // तमिल लिपि में ग/क, द/त, ब/प एक ही अक्षर हैं
+ const dhwani=f=>l==="ta"?f.replace(/g/g,"k").replace(/d/g,"t").replace(/b/g,"p"):f;
+ const tukde=[];for(let i=0;i<w.length;i++)for(let n=1;n<3&&i+n<=w.length;n++){const x=w.slice(i,i+n).join("");for(const y of new Set([x,x.replace(juda,""),x.replace(/த்தில்$/,"ம்").replace(/(ത്തിൽ|ത്ത്|ത്തിന്റെ)$/,"ം"),...l==="mr"?["े","ा"].map(y=>x.replace(/्या(त|चा|ची|चे|ला)?$/,y)):[]])){const f=dhwani(fold(y).replace(/[^a-z]/g,""));if(f.length>1)tukde.push([ank(f),i,i+n])}}
+ const khoje=(list,had,jile)=>{
+  const m=new Map();
+  for(let [k,x,naam]of list){if(l==="ta")k=ank(dhwani(naam));for(const [g,i,j]of tukde){if(Math.abs(g.length-k.length)>3)continue;const d=doori(k,g,had)+Math.abs(g.length-k.length)*.01+(jile&&!jile.has(x)?.035:0);if(d<had&&!(m.get(x)?.[0]<=d))m.set(x,[d,i,j])}}
+  return[...m].sort((a,b)=>a[1][0]-b[1][0]);
+ };
+ const alag=(a,b)=>a[1][2]<=b[1][1]||b[1][2]<=a[1][1];
+ // सबसे पास वाला नाम। कई बराबर मिलें तो तभी, जब आख़िरी शब्द साझा हो: "हरी मिर्च" और "सूखी मिर्च" = मिर्च
+ const ek=l=>{const n=[...new Set(l.filter(x=>x[1][0]-l[0][1][0]<.03).map(x=>x[0].split("|")[0]))],aam=(n[0]||"").split(" ").pop();return n.length<2?n[0]:n.every(x=>x===aam||x.endsWith(" "+aam))?aam:""};
+ const jagah=khoje(naamSuchi.places.filter(x=>rajya.has(x[1].split("|")[1])),.13,naamSuchi.jile);let fasal=khoje(naamSuchi.crops.filter(x=>x[3].includes("*")||x[3].includes(l)),.1);
+ // "নদিয়ায়" नदिया है, नारियल (नादिया) नहीं: फ़सल का नाम दूसरे शब्द में भी मिले तो वही
+ if(jagah[0]&&fasal.some(x=>alag(x,jagah[0])))fasal=fasal.filter(x=>alag(x,jagah[0]));
+ const f=ek(fasal);if(!f)return"";
+ const j=ek(jagah.filter(x=>alag(x,fasal[0])));
+ return j?j+" में "+f+" का भाव":"";
 }
 // माइक कई अंदाज़े देता है: जिसमें फ़सल, जगह या योजना का विषय पहचान में आए वह, बराबरी में पहला।
 // saaf: हर शब्द समझ में आया और जगह एक ही राज्य की है, यानी worker.js से दोबारा पूछने की ज़रूरत नहीं
@@ -1235,13 +1266,13 @@ function earCode(){const a=ears(),k=a.join();if(k!==earFor){earFor=k;ear=0}retur
 const SUNO=/\.workers\.dev$|^localhost$/.test(location.hostname)&&window.MediaRecorder&&navigator.mediaDevices&&(window.AudioContext||window.webkitAudioContext);
 let sunoOff=false;
 // worker.js के अंदाज़े एक-एक करके आते हैं। जिस पहले अंदाज़े में सब साफ़ हो (फ़सल और जगह दोनों, या योजना), वही जवाब है; वरना पूरी सूची
-async function dhara(r){
+async function dhara(r,boli){
  const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
  for(;;){
   const {done,value}=await rd.read();buf+=done?"\n":dec.decode(value,{stream:true});
   let i;while((i=buf.indexOf("\n"))>=0){
    const l=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!l)continue;
-   const x=JSON.parse(l);if(x.text)return x.text;if(!x.ek)throw 0;
+   const x=JSON.parse(l);if(x.text){boli(x.lc||"");return x.text}if(!x.ek)throw 0;
    const g=await best(x.ek,[x.ek]);if(g.saaf&&g.poora){rd.cancel().catch(()=>{});return[x.ek]}
   }
   if(done)throw 0;
@@ -1261,7 +1292,7 @@ async function record(){
  taiyaari();
  let ctx,stream,blob,spoke=false,early=null;
  // aur: worker.js आवाज़ को बाकी भाषाएँ मानकर भी सुनता है। deep: सुने हुए शब्दों का मतलब एक हिंदी लाइन में लौटाता है ("शामली में गुड़ का भाव"); सवाल न हो तो ख़ाली
- let said,paas;
+ let said,paas,lc="";// lc: Sarvam ने सुना हो तो बोली गई भाषा; उसका लिखा भरोसे लायक है, इसलिए दोबारा नहीं सुना जाता
  const send=async(kaam,body=blob,cut=new AbortController())=>{
   const late=setTimeout(()=>cut.abort(),15000),k=$("state").value,p=new URLSearchParams({lang:$("lang").value,own:STATES[k][1]});
   if(!kaam)p.set("dhara",1);
@@ -1271,7 +1302,7 @@ async function record(){
    const r=await fetch("suno?"+p,{method:"POST",body,signal:cut.signal});
    if(!r.ok){if(!kaam&&body===blob)sunoOff=true;throw 0}
    if(kaam||!r.body)return JSON.parse((await r.text()).trim().split("\n").pop()).text;
-   try{return await dhara(r)}catch(e){if(body===blob&&!cut.signal.aborted)sunoOff=true;throw e}
+   try{return await dhara(r,l=>lc=l)}catch(e){if(body===blob&&!cut.signal.aborted)sunoOff=true;throw e}
   }finally{clearTimeout(late)}
  };
  try{
@@ -1318,9 +1349,11 @@ async function record(){
  const theek=x=>x.replace(/([a-z])([A-Z])/g,"$1 $2").replace(/\bmandy\b/gi,"mandi");
  said=said.map(theek);
  let got=said.length?await best(said[0],said):{};
+ // Sarvam: भाषा पक्की है, तो उसी भाषा के नाम सबसे पहले ("கடலூரில்" कडलूर है, चना (कडलै) नहीं)
+ if(lc&&said.length&&arun===asked)try{await names();const p=milte(said,lc).pakka;if(p)got=await best(p,[p]);else if(!got.saaf&&(popular(said[0]).length||PLAN.test(said[0])&&planWords(said[0]).some(topic)))got={q:said[0],saaf:true}}catch{}
  // फ़सल और जगह दोनों की आवाज़ पक्की मिल जाए तो न दूसरी भाषाओं में दोबारा सुनना, न भाषा मॉडल से पूछना
- if(said.length&&!got.saaf&&arun===asked)try{await names();const p=milte(said).pakka;if(p)got=await best(p,[p])}catch{}
- if(said.length&&!got.saaf&&arun===asked&&/^(hi|en)$/.test($("lang").value))try{const x=(await send("aur")).map(theek).filter(x=>!said.includes(x));if(x.length){said.push(...x);const g=await best(said[0],said);if(g.saaf)got=g}}catch{}
+ if(said.length&&!lc&&!got.saaf&&arun===asked)try{await names();const p=milte(said).pakka;if(p)got=await best(p,[p])}catch{}
+ if(said.length&&!lc&&!got.saaf&&arun===asked&&/^(hi|en)$/.test($("lang").value))try{const x=(await send("aur")).map(theek).filter(x=>!said.includes(x));if(x.length){said.push(...x);const g=await best(said[0],said);if(g.saaf)got=g}}catch{}
  if(said.length&&!got.saaf&&arun===asked)try{await names();paas=milte(said);const t=paas.pakka?[paas.pakka]:await send("deep");got=t[0]?await best(t[0],t):{}}catch{}
  drop();
  if(arun!==asked)return;// इस बीच लिखकर पूछ लिया

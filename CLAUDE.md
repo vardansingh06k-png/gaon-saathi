@@ -47,7 +47,10 @@ Pull request 7 combined pull requests 5 and 6 and branch `yojana-hindi-voice`.
 - `milte` is tried before `aur`: when crop and place are certain (`pakka`), the recording is not heard again.
 - `taiyaari` loads the state's prices and the schemes (central file about 420 KB) while the person speaks, but not on 2G or with data saving on.
 - On 40 synthetic questions the old and new flow gave the same answers. About 25 of them, mostly not Hindi, still need Gemma (about 3 s), so other languages gain little.
-- Odia is unknown to Whisper. Nothing is stored. Rate limit: 20 requests a minute per address.
+- Sarvam first (the user chose this on 28 December 2026): with the Cloudflare secret `SARVAM_KEY` set, the worker sends the recording to Sarvam (`sarvam`, model saaras:v4, language found by itself) and returns `{"text":[…],"lc":"ta"}`. Without the key, at zero credit (402), on an error or after 1.5 s, Whisper answers as described above. Never put the key in the app, the repository or a chat.
+- Sarvam wrote 80 of 80 synthetic questions correctly in 12 languages, median 0.5 s. It costs about 4 paise a question from prepaid credit. The user set its data retention to 1 day; the note under the mic says so in every language (not checked by native speakers).
+- `lc` is the spoken language. `usiBhasha` in `app.js` cuts the endings (`JUDA`) and looks only at that language's crop names and at places in its states, so Gemma is rarely needed. Of 40 questions it had not been tuned on, the first try got 32 right, 2 wrong and left 6 to Gemma; those cases were then fixed. A missing name goes into `SUNI` (crops, `lang/khoj.js`) or the second list of `lang/ask.js` (places).
+- Odia is unknown to Whisper. The worker stores nothing. Rate limit: 20 requests a minute per address.
 - Tested with synthetic speech in 11 languages, not with real speakers.
 
 ### Loading sign and asking from any tab
