@@ -14,7 +14,7 @@ A village help app: government schemes and mandi prices, with voice. Plain HTML 
 
 ## What the user asked for
 
-- When a state is selected, its schemes appear in that state's official language. The app already switches language when the state changes (`STATES` in `app.js`).
+- The language changes only when the person changes it. Choosing a state, or naming one in a question, changes the state and never the language (28 December 2026; this replaced the older rule of switching to the state's language).
 - Whatever language is chosen, everything in all three tabs (my schemes, all schemes, mandi prices) and in search answers appears in that language automatically: schemes, crops, districts and mandis.
 - No separate hand-written translations. The user stopped that work, so do not write the remaining ones.
 - Asking for a scheme by voice must find it.
@@ -52,6 +52,13 @@ Pull request 7 combined pull requests 5 and 6 and branch `yojana-hindi-voice`.
 - `lc` is the spoken language. `usiBhasha` in `app.js` cuts the endings (`JUDA`) and looks only at that language's crop names and at places in its states, so Gemma is rarely needed. Of 40 questions it had not been tuned on, the first try got 32 right, 2 wrong and left 6 to Gemma; those cases were then fixed. A missing name goes into `SUNI` (crops, `lang/khoj.js`) or the second list of `lang/ask.js` (places).
 - Odia is unknown to Whisper. The worker stores nothing. Rate limit: 20 requests a minute per address.
 - Tested with synthetic speech in 11 languages, not with real speakers.
+
+### State named in a question
+
+- A state named by voice, in the ask box or in the scheme search box is selected by itself and its schemes come before the central ones. `rajyaMein` and `rajyaKa` in `app.js` find it in any script and with endings; a missing spelling goes into `RAJYALIPI`. In the search box the last word counts only after Enter ("goa" may become "goat").
+- A scheme named without its state ("लाडली बहना") is looked up in `data/naam.js` (names only, loaded on demand): one state is selected, several are offered as buttons (`kiskiYojana`, `kisRajya`). Run `python3 build-naam.py` after changing `data/<state>.js`.
+- `best` treats a scheme question with a state as complete, so it is not sent to Gemma, which used to lose it.
+- Known misses: "कन्याश्री" and "कृषक बंधु" stay in the selected state, and "मंईयां सम्मान" is not found.
 
 ### Loading sign and asking from any tab
 

@@ -257,7 +257,7 @@ if(STATES[store.get("state")])$("state").value=store.get("state");
 for(const k in LANGS)$("lang").append(new Option(LANGS[k],k));
 
 // ---------- हिंदी में नाम ----------
-const HISTATE={"Andhra Pradesh":"आंध्र प्रदेश","Arunachal Pradesh":"अरुणाचल प्रदेश","Assam":"असम","Dadra & Nagar Haveli and Daman & Diu":"दादरा नगर हवेली और दमन दीव","Gujarat":"गुजरात","Jammu and Kashmir":"जम्मू और कश्मीर","Karnataka":"कर्नाटक","Kerala":"केरल","Lakshadweep":"लक्षद्वीप","Manipur":"मणिपुर","Meghalaya":"मेघालय","Mizoram":"मिज़ोरम","Nagaland":"नागालैंड","Odisha":"ओडिशा","Puducherry":"पुडुचेरी","Punjab":"पंजाब","Tamil Nadu":"तमिलनाडु","Telangana":"तेलंगाना","Tripura":"त्रिपुरा","West Bengal":"पश्चिम बंगाल"};
+const HISTATE={"Goa":"गोवा","Maharashtra":"महाराष्ट्र","Sikkim":"सिक्किम","Andhra Pradesh":"आंध्र प्रदेश","Arunachal Pradesh":"अरुणाचल प्रदेश","Assam":"असम","Dadra & Nagar Haveli and Daman & Diu":"दादरा नगर हवेली और दमन दीव","Gujarat":"गुजरात","Jammu and Kashmir":"जम्मू और कश्मीर","Karnataka":"कर्नाटक","Kerala":"केरल","Lakshadweep":"लक्षद्वीप","Manipur":"मणिपुर","Meghalaya":"मेघालय","Mizoram":"मिज़ोरम","Nagaland":"नागालैंड","Odisha":"ओडिशा","Puducherry":"पुडुचेरी","Punjab":"पंजाब","Tamil Nadu":"तमिलनाडु","Telangana":"तेलंगाना","Tripura":"त्रिपुरा","West Bengal":"पश्चिम बंगाल"};
 const HILANG={en:"अंग्रेज़ी",as:"असमिया",bn:"बांग्ला",gu:"गुजराती",kn:"कन्नड़",ml:"मलयालम",mr:"मराठी",ne:"नेपाली",or:"ओड़िया",pa:"पंजाबी",ta:"तमिल",te:"तेलुगु",ur:"उर्दू"};
 const isHi=()=>$("lang").value==="hi";
 // राज्य का नाम चुनी हुई भाषा में
@@ -416,9 +416,9 @@ async function search(){
  hits=[];
  for(const k of need)for(const s of DATA[k]||[]){
   if(c&&!s.c.includes(c)||w&&!WHO[w](s))continue;
-  let score=0;
-  if(q.length){const x=hindiScheme(s)||["","",""],name=s.n+" "+x[0],all=name+" "+s.b+" "+s.e+" "+x[1]+" "+(x[2]||""),pin=k==="Central"?pins.indexOf(s.s):-1,mera=naam&&k===naam?200:0,yahi=mera&&spokenPins[0]===$("q").value&&spokenPins[2]?.includes(s.n),inName=q.map((r,i)=>r.test(name)||heard(name,said[i]));if(pin<0&&!yahi&&!q.every((r,i)=>inName[i]||r.test(all)))continue;score=inName.filter(Boolean).length+(pin<0?0:100-pin);if(yahi||mera&&score===q.length)score+=mera*(yahi?2:1)}
-  hits.push({s,central:k==="Central",score});
+  let score=0,sirf=false;// sirf: सिर्फ़ मशहूर नाम (popular) से मिली, सारे शब्द इसमें नहीं हैं
+  if(q.length){const x=hindiScheme(s)||["","",""],name=s.n+" "+x[0],all=name+" "+s.b+" "+s.e+" "+x[1]+" "+(x[2]||""),pin=k==="Central"?pins.indexOf(s.s):-1,mera=naam&&k===naam?200:0,yahi=mera&&spokenPins[0]===$("q").value&&spokenPins[2]?.includes(s.n),inName=q.map((r,i)=>r.test(name)||heard(name,said[i]));if(pin<0&&!yahi&&!q.every((r,i)=>inName[i]||r.test(all)))continue;score=inName.filter(Boolean).length+(pin<0?0:100-pin);score+=mera*(yahi?2:score?1:.7);sirf=pin>=0&&!q.every((r,i)=>inName[i]||r.test(all))}
+  hits.push({s,central:k==="Central",score,sirf});
  }
  // एक जैसे मेल में पहले वे जो पूरी हिंदी में हैं
  const ready=h=>+inHindi(hindiScheme(h.s));
@@ -710,8 +710,11 @@ $("fb").onsubmit=async e=>{
  $("fbsend").disabled=false;
 };
 
+let bhashaBaari=0;
 async function setLang(code){
+ const me=++bhashaBaari;
  if(!TEXT[code])try{await script("lang/"+code+".js",()=>TEXT[code])}catch{code="hi"}
+ if(me!==bhashaBaari)return;// इस बीच दूसरी भाषा चुन ली
  hush();
  L=TEXT[code];$("lang").value=code;store.set("lang",code);$("voice").hidden=true;
  document.documentElement.lang=code;document.documentElement.dir=code==="ur"?"rtl":"ltr";document.title=t("app");
@@ -762,8 +765,8 @@ let INDEX=null,ASKED=null;
 window.GS_INDEX=x=>{INDEX=x};
 window.GS_ASK=(...a)=>{ASKED=a.map(x=>x.normalize("NFC").trim().split("\n"))};
 // बाकी लिपियों की आम वर्तनी, जो आवाज़ के मिलान (rajyaKa) से नहीं पकड़ी जाती
-const RAJYALIPI={"Uttar Pradesh":"உத்தர பிரதேசம்,உத்தரப் பிரதேசம்,உத்தரபிரதேச,اتر پردیش,یوپی","Madhya Pradesh":"மத்திய பிரதேசம்,மத்தியப் பிரதேசம்,ମଧ୍ୟ ପ୍ରଦେଶ,ਮੱਧ ਪ੍ਰਦੇਸ਼,مدھیہ پردیش","Himachal Pradesh":"இமாச்சலப் பிரதேசம்,இமாச்சல பிரதேசம்,ஹிமாச்சல பிரதேசம்,ہماچل پردیش,ہماچل","Arunachal Pradesh":"اروناچل پردیش,اروناچل","Andhra Pradesh":"ஆந்திரப் பிரதேசம்,ஆந்திர பிரதேசம்,ஆந்திரா,آندھرا پردیش,آندھرا","Bihar":"பீகார்,بہار","Punjab":"پنجاب","Haryana":"ஹரியானா,ہریانہ","Rajasthan":"راجستھان","Gujarat":"گجرات","Maharashtra":"மகாராஷ்டிரா,மகாராஷ்டிர,مہاراشٹر,مہاراشٹرا","Delhi":"ഡൽഹി,دہلی,دلی","Goa":"گوا,கோவா,గోవా,ಗೋವಾ,ഗോവ,গোয়া,গোৱা,ଗୋଆ,ਗੋਆ,ગોવા","Kerala":"کیرالہ,کیرلا,கேரளா,కేరళ,ಕೇರಳ,কেরালা,কেৰালা","Karnataka":"کرناٹک","Tamil Nadu":"தமிழ்நாட்,தமிழக,ತಮಿಳುನಾಡು,തമിഴ്നാട്,তামিলনাড়ু,তামিলনাডু,تمل ناڈو,تامل ناڈو","Telangana":"তেলেঙ্গানা,ତେଲେଙ୍ଗାନା,తెలంగాణ,تلنگانہ","West Bengal":"ਪੱਛਮੀ ਬੰਗਾਲ,مغربی بنگال,بنگال,மேற்கு வங்காளம்,மேற்கு வங்கம்,పశ్చిమ బెంగాల్,ಪಶ್ಚಿಮ ಬಂಗಾಳ,പശ്ചിമ ബംഗാൾ,বাংলা","Odisha":"ਉੜੀਸਾ,ओड़िशा,اڑیسہ,اوڈیشہ,ஒடிசா,ఒడిశా,ఒరిస్సా,ಒಡಿಶಾ,ഒഡീഷ,ওড়িশা,উড়িষ্যা","Assam":"آسام,அசாம்,அஸ்ஸாம்,అస్సాం,ಅಸ್ಸಾಂ,അസം,ଆସାମ,ਅਸਾਮ,આસામ,আসাম","Jharkhand":"جھارکھنڈ","Chhattisgarh":"چھتیس گڑھ,छत्तीसगढ,சத்தீஸ்கர்,ఛత్తీస్గఢ్,ಛತ್ತೀಸ್ಗಢ,ഛത്തീസ്ഗഢ്,છત્તીસગઢ,ਛੱਤੀਸਗੜ੍ਹ,ଛତିଶଗଡ଼","Chandigarh":"چنڈی گڑھ,चंडीगढ,சண்டிகர்,చండీగఢ్,ಚಂಡೀಗಢ,ചണ്ഡീഗഢ്,ચંડીગઢ,ਚੰਡੀਗੜ੍ਹ,ଚଣ୍ଡିଗଡ଼","Uttarakhand":"اتراکھنڈ","Jammu and Kashmir":"جموں و کشمیر,جموں کشمیر,کشمیر","Ladakh":"لداخ","Lakshadweep":"لکشدیپ,ଲକ୍ଷଦ୍ୱୀପ","Puducherry":"پڈوچیری,புதுவை","Sikkim":"سکم","Manipur":"منی پور","Meghalaya":"میگھالیہ","Mizoram":"میزورم","Nagaland":"ناگالینڈ","Tripura":"تریپورہ","Dadra & Nagar Haveli and Daman & Diu":"दादरा नगर हवेली,दादरा और नगर हवेली,दमन दीव,दमन और दीव,दमन दीउ,दादरा,दमण,Dadra Nagar Haveli,Daman Diu,Dadra,Daman"};
-const STATESAY={"Uttar Pradesh":"यूपी,उप्र,UP,U.P.","Madhya Pradesh":"एमपी,MP","Himachal Pradesh":"हिमाचल,Himachal,HP","Andhra Pradesh":"आंध्र,Andhra","West Bengal":"बंगाल,Bengal,Bangal","Tamil Nadu":"Tamilnadu,तमिल नाडु","Odisha":"उड़ीसा,Orissa,ओडिसा","Jammu and Kashmir":"जम्मू कश्मीर,कश्मीर,Kashmir,Jammu Kashmir","Uttarakhand":"Uttaranchal,उत्तरांचल","Puducherry":"Pondicherry,पांडिचेरी","Arunachal Pradesh":"अरुणाचल,Arunachal","Chhattisgarh":"Chattisgarh","Andaman and Nicobar Islands":"अंडमान,Andaman","Delhi":"Dilli"};
+const RAJYALIPI={"Uttar Pradesh":"உத்தர பிரதேசம்,உத்தரப் பிரதேசம்,உத்தரபிரதேச,اتر پردیش,یوپی","Madhya Pradesh":"மத்திய பிரதேசம்,மத்தியப் பிரதேசம்,ମଧ୍ୟ ପ୍ରଦେଶ,ਮੱਧ ਪ੍ਰਦੇਸ਼,مدھیہ پردیش","Himachal Pradesh":"இமாச்சலப் பிரதேசம்,இமாச்சல பிரதேசம்,ஹிமாச்சல பிரதேசம்,ہماچل پردیش,ہماچل","Arunachal Pradesh":"اروناچل پردیش,اروناچل","Andhra Pradesh":"ஆந்திரப் பிரதேசம்,ஆந்திர பிரதேசம்,ஆந்திரா,آندھرا پردیش,آندھرا","Bihar":"பீகார்,بہار","Punjab":"پنجاب","Haryana":"ਹਰਿਆਣੇ,ஹரியானா,ہریانہ","Rajasthan":"راجستھان","Gujarat":"گجرات","Maharashtra":"மகாராஷ்டிரா,மகாராஷ்டிர,مہاراشٹر,مہاراشٹرا","Delhi":"ഡൽഹി,دہلی,دلی","Goa":"گوا,கோவா,గోవా,ಗೋವಾ,ഗോവ,গোয়া,গোৱা,ଗୋଆ,ਗੋਆ,ગોવા","Kerala":"کیرالہ,کیرلا,கேரளா,కేరళ,ಕೇರಳ,কেরালা,কেৰালা","Karnataka":"کرناٹک","Tamil Nadu":"ತಮಿಳುನಾಡ,தமிழ்நாட்,தமிழக,ತಮಿಳುನಾಡು,തമിഴ്നാട്,তামিলনাড়ু,তামিলনাডু,تمل ناڈو,تامل ناڈو","Telangana":"তেলেঙ্গানা,ତେଲେଙ୍ଗାନା,తెలంగాణ,تلنگانہ","West Bengal":"ਪੱਛਮੀ ਬੰਗਾਲ,مغربی بنگال,بنگال,மேற்கு வங்காளம்,மேற்கு வங்கம்,పశ్చిమ బెంగాల్,ಪಶ್ಚಿಮ ಬಂಗಾಳ,പശ്ചിമ ബംഗാൾ,বাংলা","Odisha":"ਉੜੀਸਾ,ओड़िशा,اڑیسہ,اوڈیشہ,ஒடிசா,ఒడిశా,ఒరిస్సా,ಒಡಿಶಾ,ഒഡീഷ,ওড়িশা,উড়িষ্যা","Assam":"آسام,அசாம்,அஸ்ஸாம்,అస్సాం,ಅಸ್ಸಾಂ,അസം,ଆସାମ,ਅਸਾਮ,આસામ,আসাম","Jharkhand":"جھارکھنڈ","Chhattisgarh":"چھتیس گڑھ,छत्तीसगढ,சத்தீஸ்கர்,ఛత్తీస్గఢ్,ಛತ್ತೀಸ್ಗಢ,ഛത്തീസ്ഗഢ്,છત્તીસગઢ,ਛੱਤੀਸਗੜ੍ਹ,ଛତିଶଗଡ଼","Chandigarh":"چنڈی گڑھ,चंडीगढ,சண்டிகர்,చండీగఢ్,ಚಂಡೀಗಢ,ചണ്ഡീഗഢ്,ચંડીગઢ,ਚੰਡੀਗੜ੍ਹ,ଚଣ୍ଡିଗଡ଼","Uttarakhand":"اتراکھنڈ","Jammu and Kashmir":"جموں و کشمیر,جموں کشمیر,کشمیر","Ladakh":"لداخ","Lakshadweep":"لکشدیپ,ଲକ୍ଷଦ୍ୱୀପ","Puducherry":"پڈوچیری,புதுவை","Sikkim":"سکم","Manipur":"منی پور","Meghalaya":"میگھالیہ","Mizoram":"میزورم","Nagaland":"ناگالینڈ","Tripura":"تریپورہ","Dadra & Nagar Haveli and Daman & Diu":"दादरा नगर हवेली,दादरा और नगर हवेली,दमन दीव,दमन और दीव,दमन दीउ,दादरा,दमण,Dadra Nagar Haveli,Daman Diu,Dadra,Daman"};
+const STATESAY={"Uttar Pradesh":"यूपी,उप्र,UP,U.P.","Madhya Pradesh":"एमपी,MP","Himachal Pradesh":"हिमाचल,Himachal,HP","Andhra Pradesh":"आंध्र,Andhra","West Bengal":"बंगाल,Bengal,Bangal","Tamil Nadu":"Tamilnadu,तमिल नाडु","Odisha":"उड़ीसा,Orissa,ओडिसा","Kerala":"Kerla","Gujarat":"Gujrat","Lakshadweep":"Lakshdweep,Lakshadeep","Jammu and Kashmir":"J&K,जम्मू कश्मीर,कश्मीर,Kashmir,Jammu Kashmir","Uttarakhand":"Uttrakhand,Uttarkhand,Uttaranchal,उत्तरांचल","Puducherry":"Pondicherry,पांडिचेरी","Arunachal Pradesh":"अरुणाचल,Arunachal","Chhattisgarh":"Chattisgarh","Andaman and Nicobar Islands":"अंडमान,Andaman","Delhi":"Dilli"};
 let book=null;const books={};
 // बन रही सूची दूसरी बार नहीं बनती
 const making={};
@@ -795,7 +798,7 @@ async function makeNames(lang){
 }
 
 const set=s=>new Set(s.normalize("NFC").split(/\s+/));
-const STOP=set("ਦੀਆਂ ਦੇ ਦੀ ਦਾ how much does cost किया किन्ना कतो सांगा सांग दस्सो इन ऑफ ऑफ़ द व्हाट वॉट इज इज़ टेल मी शो टुडे प्लीज किस्म किस्में किस्मों वैरायटी variety varieties kism का की के को में से पर है हैं हो था क्या कितना कितने कितनी बता बताओ बताइए बताएं बतादो दो दे दीजिए दिखाओ दिखाइए दिखा निकालो निकाल मुझे मुझको मेरा मेरे मेरी हम हमारे हमें आज कल अभी जो तो भी और या ये यह वो वह कौन कौनसी सी सा कहाँ कहां चाहिए लिए बारे वाला वाली वाले सब सबसे सारी सारे सभी चल रहा रही करो कर मिलेगी मिलेगा मिलती कृपया ज़रा जरा जिला ज़िला जिले ज़िले राज्य ka ki ke ko mein me mai se par hai hain ho kya kitna kitne kitni bata batao bataiye do de dijiye dikhao dikha nikalo mujhe mera mere meri aaj kal abhi jo toh to bhi aur ya ye yeh wo woh kaun kaunsi konsi si chahiye liye bare wala wali wale sab sabse sari sare sabhi chal raha rahi karo kar milegi milega zila jila district state rajya the of in for is what tell show please today a an and my i ஆகும் என்ன எவ்வளவு ఎంత ఏమిటి ఎలా ಎಷ್ಟು ಏನು എത്ര എന്ത് কত কি আজকের কতো કેટલો કેટલા શું છે ਕੀ ਕਿੰਨਾ ਦਾ ਦੀ ਦੇ ਵਿੱਚ ਹੈ काय किती आहे चा ची चे कति हो छ کا کی کے میں ہے کیا کتنا");
+const STOP=set("कैसे चलती चलाई are there which any schemes has બતાવો જણાવો કઈ છે માટે చెప్పండి ప్రభుత్వ ఏ ఉంది ఏమిటి அரசின் அரசு என்ன உள்ளது சொல்லுங்கள் بتاؤ بتائیں کون سی کے کی کا لیے ہے میں ਸਰਕਾਰ ਦੱਸੋ ਮੈਨੂੰ ਲਈ ਕਿਹੜੀ ਕਿਹੜੀਆਂ ਹੈ ਹਨ সরকারের জন্য কী আছে বলুন কোন दाखवा कोणती कोणत्या आहे आहेत ಹೇಳಿ ಯಾವ ಇದೆ എന്ത് ഏത് ਦੀਆਂ ਦੇ ਦੀ ਦਾ how much does cost किया किन्ना कतो सांगा सांग दस्सो इन ऑफ ऑफ़ द व्हाट वॉट इज इज़ टेल मी शो टुडे प्लीज किस्म किस्में किस्मों वैरायटी variety varieties kism का की के को में से पर है हैं हो था क्या कितना कितने कितनी बता बताओ बताइए बताएं बतादो दो दे दीजिए दिखाओ दिखाइए दिखा निकालो निकाल मुझे मुझको मेरा मेरे मेरी हम हमारे हमें आज कल अभी जो तो भी और या ये यह वो वह कौन कौनसी सी सा कहाँ कहां चाहिए लिए बारे वाला वाली वाले सब सबसे सारी सारे सभी चल रहा रही करो कर मिलेगी मिलेगा मिलती कृपया ज़रा जरा जिला ज़िला जिले ज़िले राज्य ka ki ke ko mein me mai se par hai hain ho kya kitna kitne kitni bata batao bataiye do de dijiye dikhao dikha nikalo mujhe mera mere meri aaj kal abhi jo toh to bhi aur ya ye yeh wo woh kaun kaunsi konsi si chahiye liye bare wala wali wale sab sabse sari sare sabhi chal raha rahi karo kar milegi milega zila jila district state rajya the of in for is what tell show please today a an and my i ஆகும் என்ன எவ்வளவு ఎంత ఏమిటి ఎలా ಎಷ್ಟು ಏನು എത്ര എന്ത് কত কি আজকের কতো કેટલો કેટલા શું છે ਕੀ ਕਿੰਨਾ ਦਾ ਦੀ ਦੇ ਵਿੱਚ ਹੈ काय किती आहे चा ची चे कति हो छ کا کی کے میں ہے کیا کتنا");
 const PRICE=set("प्राइस प्राइज प्राइज़ prize prise भाव भावों भाउ रेट दाम कीमत क़ीमत मूल्य दर मंडी मण्डी मंडियों मंडियाँ बाज़ार बाजार बाजारभाव किंमत bhav bhaav bhao bhaw bhau rate rates daam dam price prices kimat keemat qeemat mandi mandiyon market markets bazar bazaar दर");
 const PRICE2=/^(দাম|দর|মূল্য|বাজার|বজাৰ|ভাব|ભાવ(?!નગર)|બજાર|ਭਾਅ|ਭਾਵ|ਮੰਡੀ|ਰੇਟ|விலை|சந்தை|ధర|మార్కెట్|ಬೆಲೆ|ದರ|ಮಾರುಕಟ್ಟೆ|വില|ചന്ത|ଦର|ଦାମ|ବଜାର|بھاؤ|بھاو|دام|قیمت|منڈی|ریٹ)/;
 const PLAN=RegExp("योजना|yojana|yojna|yojnaa|scheme|स्कीम|পরিকল্পনা|প্রকল্প|আঁচনি|યોજના|ಯೋಜನೆ|പദ്ധതി|ଯୋଜନା|ਯੋਜਨਾ|ਸਕੀਮ|திட்ட|పథక|اسکیم|یوجنا".normalize("NFC"),"i");
@@ -810,15 +813,19 @@ function rajyaKa(w,b){
  const f=fold(w);if(b.states.has(f))return b.states.get(f);
  if(!/[^\x00-\x7f]/.test(w)||f.length<4||b.crops.has("="+w)||b.crops.has(f)||khoj(w)!==w||b.places.some(p=>p.f===f))return null;
  if(rajyaYaad.has(w))return rajyaYaad.get(w);
- b.rajya??=[...b.states].map(([x,k])=>[dhwani(x),k]).filter(([x])=>x.length>3).sort((x,y)=>y[0].length-x[0].length);
- const mool=[w];for(let i=0;i<2;i++)for(const x of [...mool])for(const j of [...Object.values(JUDA),/तील$|[\u0940\u093f\u0a40\u0ac0\u09c0]$/])mool.push(x.replace(j,""));// आख़िरी वाला: "पंजाबी" = पंजाब
+ const suchi=/[\u0900-\u097f]/.test(w)?"rajyaDev":"rajya",milao=suchi==="rajya"?dhwani:loose;
+ b[suchi]??=[...b.states].map(([x,k])=>[milao(x),k]).filter(([x])=>x.length>3).sort((x,y)=>y[0].length-x[0].length);
+ const mool=[w];for(let i=0;i<2;i++)for(const x of [...mool])for(const j of [...Object.values(JUDA),/तील$|യിലെ$|ിലെ$|ിന്റെ$|ಿನ$/])mool.push(x.replace(j,""));
+ if(/्या/.test(w))mool.push(w.replace(/्या(त|चा|ची|चे|च्या|ला|तील)?$/,"ा"));// "गोव्यातील" = गोवा
+ if(f.length>6)mool.push(w.replace(/[\u0940\u093f\u0a40\u0ac0\u09c0]$/,""));// "पंजाबी" = पंजाब; "लाडकी" लद्दाख नहीं
  // छोटे नाम (गोवा, बिहार) सिर्फ़ प्रत्यय हटाकर हूबहू; लंबे मिलती आवाज़ से भी
- const saf=mool.map(fold).find(x=>b.states.has(x)),ds=mool.map(x=>dhwani(fold(x))),d=ds[0];
- const k=saf?b.states.get(saf):(b.rajya.find(([x])=>ds.includes(x))||b.rajya.find(([x])=>x.length>4&&d.startsWith(x)&&d.length-x.length<6)||[])[1]||null;
+ const saf=mool.map(fold).find(x=>b.states.has(x)),ds=mool.map(x=>milao(fold(x))),d=ds[0];
+ const k=saf?b.states.get(saf):(b[suchi].find(([x])=>ds.includes(x))||b[suchi].find(([x])=>x.length>4&&d.startsWith(x)&&d.length-x.length<6)||[])[1]||null;
  rajyaYaad.set(w,k);return k;
 }
 // शब्दों की सूची में राज्य का नाम ("उत्तर प्रदेश" दो शब्द है): {k: राज्य, i: कहाँ से, n: कितने शब्द}
 function rajyaMein(ws,b){
+ ws=ws.map(x=>x.replace(/['’]s$/,""));
  // पहले हूबहू नाम, लंबे से छोटा; फिर मिलती आवाज़, छोटे से लंबा ("मध्य प्रदेश लाडली" में तीसरा शब्द राज्य का नहीं)
  for(const n of [3,2,1,-1,-2,-3])for(let i=0,m=Math.abs(n);i+m<=ws.length;i++){
   if(m===1&&ws[i]==="up"&&/^(start|stand|set|scale)$/.test(ws[i-1]))continue;
@@ -996,8 +1003,15 @@ function planWords(text){
  for(let x;x=rajyaMein(w,book);)w.splice(x.i,x.n);
  return w.filter(x=>!STOP.has(x)&&!FILLER.has(x)&&!FILLER.has(khoj(x))&&khoj(x)!=="लिए"&&!/^\d+$/.test(x)&&!PLAN.test(x));
 }
+// ks: [[राज्य, योजना के नाम]] (kiskiYojana)। एक राज्य हो तो वही, ज़्यादा हों तो पूछते हैं
+function kisRajya(ks,u,words,text){
+ const jao=([k,naam])=>planAnswer({...u,state:k,naam},text);
+ if(ks.length===1)return jao(ks[0]);
+ answer(words.join(" "),[t("which")],ks.map(x=>[stateName(x[0]),()=>jao(x)]));
+}
 async function planAnswer(u,text){
- const ks=[...new Set(u.spots.map(p=>p.k))],st=u.state||(ks.length===1?ks[0]:"");
+ // छोटी मंडी का नाम तभी जगह है जब आगे "में" हो: "मध्य वर्ग" गुजरात की मढी मंडी नहीं
+ const ks=[...new Set(u.spots.filter(p=>!p.m||/\s(में|mein|me)(\s|$)/.test(text)).map(p=>p.k))],st=u.state||(ks.length===1?ks[0]:"");
  if(st)toState(st);
  const naam=q=>{rajyaPucha=u.state?q:null;$("q").value=q;spokenPins=[q,pins,u.naam]};
  for(const id of ["cat","who","lvl"])$(id).value="";
@@ -1005,18 +1019,21 @@ async function planAnswer(u,text){
  const rest=new Set(u.rest),words=planWords(text).filter(w=>!u.spots.length||rest.has(w)||topic(w)),known=words.filter(topic);
  // पहले सारे शब्द साथ, फिर पहचाने हुए विषय; नाम में मिलने वाली योजना को पहले मानते हैं
  const pins=popular(text),tries=[words,known,...known.map(w=>[w]),...words.filter(w=>!topic(w)&&w.length>2).map(w=>[w])].filter((q,i)=>q.length||!i);let best=null;
- for(const q of tries){naam(q.join(" "));await show("all");if(hits.length&&(!q.length||hits[0].score)){best=q;break}if(hits.length&&!best)best=q}
+ if(u.state&&!u.naam&&words.length){const x=await kiskiYojana(words,u.state);if(x.length)u={...u,naam:x[0][1]}}
+ for(const q of tries){naam(q.join(" "));await show("all");if(hits.length&&(!q.length||hits[0].score)&&(!u.state||hits.some(h=>!h.central||!h.sirf))){best=q;break}if(hits.length&&!best)best=q}
+ // राज्य समझ आया पर बाकी शब्द उसकी किसी योजना में नहीं: उस राज्य की पूरी सूची, और जो शब्द नहीं मिला वह बताया जाता है
+ let chhuta="";
+ if(u.state&&words.length&&!known.length&&!pins.length&&(!best||best!==words&&!hits.some(h=>!h.central))){chhuta='"'+words.join(" ")+'": '+t("none");best=[]}
  if(best&&$("q").value!==best.join(" ")){naam(best.join(" "));await search()}
  // राज्य न बोला हो और यह नाम चुने हुए राज्य या केंद्र में न हो, पर किसी दूसरे राज्य की योजना का हो ("लाडली बहना"): वही राज्य
  if(!st&&!pins.length&&!(hits[0]?.score>=words.length&&best===words)){
   const ks=await kiskiYojana(words);
-  if(ks.length===1)return planAnswer({...u,state:ks[0][0],naam:ks[0][1]},text);
-  if(ks.length&&ks.length<9){answer(words.join(" "),[t("which")],ks.map(([k,naam])=>[stateName(k),()=>planAnswer({...u,state:k,naam},text)]));return}
+  if(ks.length&&ks.length<9)return kisRajya(ks,u,words,text);
  }
  const head=[stateName($("state").value),(best||words).join(" ")].filter(Boolean).join(" · ");
  if(!hits.length){missed=true;answer(head,[$("count").textContent]);return}
  const top=hits.slice(0,4).map(h=>{const x=hindiScheme(h.s);return{name:x?x[0]:h.s.n,ben:x?x[1]:"",slug:h.s.s}});
- answer(head,[$("count").textContent,...top.map(x=>x.name+(x.ben?": "+bolShort(x.ben):""))],[],bolPlans(hits.length,top));
+ answer(head,[chhuta,$("count").textContent,...top.map(x=>x.name+(x.ben?": "+bolShort(x.ben):""))],[],bolPlans(hits.length,top));
 }
 const FIELD={age:"age",sex:"sex",income:"income"};
 let puchha=false;// ऐप ने अभी उम्र, कमाई वगैरह पूछी है, तो अगली बात उसी का जवाब है
@@ -1039,13 +1056,14 @@ function langAsked(text){
 let arun=0;
 // data/naam.js (build-naam.py): हर राज्य की योजनाओं के सिर्फ़ नाम, तभी खुलती है जब योजना चुने हुए राज्य में न मिले
 let NAAM=null;window.GS_NAAM=x=>{NAAM=x};
-async function kiskiYojana(words){
- const w=words.filter(x=>x.length>2);if(!w.some(x=>!topic(x)&&fold(x).length>3))return[];
+const AAM=/^(कार्ड|पानी|बिजली|सड़क|वर्ग|पैसा|पैसे|नौकरी|गन्ना|बैंक|card|paani|pani|bijli|sadak|paisa|naukri|ganna|bank)$/;// इतने आम शब्द कि इनसे दूसरे राज्य पर नहीं जाते
+async function kiskiYojana(words,sirf){
+ const w=words.map(soft);if(w.some(x=>x.length<3)||!w.some(x=>!topic(x)&&!AAM.test(x)&&fold(x).length>3))return[];
  if(!NAAM)await script("data/naam.js",()=>NAAM).catch(()=>{});
  // तीन दर्जे: हूबहू नाम, मिलती आवाज़, और कई शब्द हों तो सिर्फ़ व्यंजन ("लाडली बहना" = "Ladli Behna", "लक्ष्मी" = "Lakshmir")
- const hal=x=>fold(x).replace(/(?!^)[aeiou]/g,""),lambi=w.length>1&&w.map(hal).join("").length>4;
+ const hal=x=>fold(x).replace(/(?!^)[aeiou]/g,""),lambi=w.length>1&&w.map(hal).join("").length>5;
  const milan=[(n,x)=>n.f.includes(fold(x)),(n,x)=>n.f.includes(fold(x))||heard(n.n,x)||!!topic(x)&&terms(x)[0].test(n.n),(n,x)=>lambi&&hal(x).length>1&&n.h.some(y=>y===hal(x)||y.length===hal(x).length+1&&y.startsWith(hal(x)))];
- const sab=Object.entries(NAAM||{}).map(([k,v])=>[k,v.split("\n").map(n=>{const f=n.split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);return{n,f:f.map(fold),h:f.map(hal)}})]);
+ const sab=Object.entries(NAAM||{}).filter(([k])=>!sirf||k===sirf).map(([k,v])=>[k,v.split("\n").map(n=>{const f=n.split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);return{n,f:f.map(fold),h:f.map(hal)}})]);
  for(const m of milan){const o=sab.map(([k,v])=>[k,v.filter(n=>w.every(x=>m(n,x))).map(n=>n.n)]).filter(x=>x[1].length);if(o.length)return o}
  return[];
 }
@@ -1066,7 +1084,8 @@ function khatam(n){if(n===kaam)document.body.classList.remove("ruko")}
 async function ask(text){
  text=text.trim();if(!text)return;
  const n=shuru();
- try{await reply(text)}finally{if(n===kaam){if($("micmsg").textContent===t("load"))$("micmsg").textContent=t("micnote");khatam(n);if(!$("ans").hidden)$("ans").scrollIntoView({block:"nearest"})}}
+ let mine;try{const p=reply(text);mine=arun;await p}finally{if(n===kaam&&mine!==arun)$("ans").hidden=true;// इस बीच राज्य बदल दिया
+  if(n===kaam){if($("micmsg").textContent===t("load"))$("micmsg").textContent=t("micnote");khatam(n);if(!$("ans").hidden)$("ans").scrollIntoView({block:"nearest"})}}
 }
 async function reply(text){
  // जवाब अपने आप नहीं बोला जाता, सिर्फ़ "सुनें" दबाने पर; नया सवाल पिछली आवाज़ रोकता है
@@ -1087,7 +1106,8 @@ async function reply(text){
  // "लाडली बहना", "লক্ষ্মীর ভাণ্ডার": सारे शब्द किसी योजना के नाम में हों और भाव न पूछा हो, तो वह योजना है, फ़सल या मंडी नहीं
  if(!plan&&!isTopic&&!u.price&&(u.crops.length||u.spots.length)&&await named(text,u.state)&&me===arun)return planAnswer({...u,spots:[],rest:planWords(text)},text);
  // "लक्ष्मी भंडार योजना": भंडारा ज़िला नहीं, बंगाल की योजना
- if(PLAN.test(text)&&!u.price&&!u.state&&!isTopic&&(u.crops.length||u.spots.length)){const w=planWords(text),ks=w.length>1?await kiskiYojana(w):[];if(me!==arun)return;if(ks.length===1)return planAnswer({...u,spots:[],rest:w,state:ks[0][0],naam:ks[0][1]},text)}
+ const kaccha=u.spots.length&&!u.crops.length&&!u.raw.some(w=>u.spots.some(p=>p.f===fold(w)));// जगह सिर्फ़ मिलती आवाज़ से ("राजश्री" = राजौरी)
+ if(!u.price&&!u.state&&(kaccha||PLAN.test(text)&&!isTopic&&(u.crops.length||u.spots.length))){const w=planWords(text),ks=w.length>1||kaccha?await kiskiYojana(w):[];if(me!==arun)return;if(ks.length&&(ks.length===1||kaccha&&ks.length<9))return kisRajya(ks,{...u,spots:[],rest:w},w,text)}
  const tag=u.raw.some(w=>/^(भाव|भाउ|रेट|दाम|कीमत|bhav|bhaav|rate|daam|price)$/.test(w));
  if(tag&&!PLAN.test(text)||!plan&&!(isTopic&&!u.price)&&(u.price||u.crops.length||u.spots.length))return priceAnswer(u);
  if(!plan&&u.state&&!u.rest.length){toState(u.state);const tab=document.querySelector("nav [aria-pressed=true]").dataset.tab;await show(tab);answer(stateName(u.state),[tab==="mandi"?$("mmsg").textContent:tab==="all"?$("count").textContent:t("tell")+": "+Object.keys(FIELD).map(k=>t(FIELD[k])).join(", ")]);return}
@@ -1426,7 +1446,7 @@ $("mic").onclick=()=>{if(rec)rec.tap();else if(SUNO&&!sunoOff&&navigator.onLine)
 
 $("lang").onchange=()=>setLang($("lang").value);
 // राज्य बदलने से भाषा नहीं बदलती: भाषा सिर्फ़ लोग खुद बदलते हैं
-$("state").onchange=()=>{hush();store.set("state",$("state").value);$("ans").hidden=true;return taaza()};
+$("state").onchange=()=>{hush();arun++;store.set("state",$("state").value);$("ans").hidden=true;return taaza()};
 // ---------- रंग ----------
 // रंग gaon-saathi.html की CSS में [data-theme] से आते हैं; यहाँ सिर्फ़ चुनना और याद रखना है
 function setTheme(name){
