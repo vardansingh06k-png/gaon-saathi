@@ -1,6 +1,6 @@
-// बोले गए सवाल को शब्दों में बदलता है, भाषा खुद पहचानकर (Cloudflare Workers AI, Whisper)। बाकी सब फ़ाइलें सीधे 'site' से जाती हैं।
+// बोले गए सवाल को शब्दों में बदलता है, भाषा खुद पहचानकर (पहले Sarvam, न चले तो Cloudflare Workers AI का Whisper)। बाकी सब फ़ाइलें सीधे 'site' से जाती हैं।
 // साफ़ समझ न आए तो (aur) बाकी भाषाएँ मानकर भी सुनी जाती है और (deep) एक भाषा मॉडल सुने हुए शब्दों से मतलब हिंदी की एक लाइन में देता है।
-// आवाज़ और शब्द कहीं रखे या लिखे नहीं जाते। मुफ़्त सीमा ख़त्म हो या गड़बड़ हो तो ऐप ब्राउज़र का माइक इस्तेमाल करता है।
+// यहाँ आवाज़ और शब्द कहीं रखे या लिखे नहीं जाते (Sarvam अपने पास 1 दिन तक रख सकता है)। मुफ़्त सीमा ख़त्म हो या गड़बड़ हो तो ऐप ब्राउज़र का माइक इस्तेमाल करता है।
 const MODEL="@cf/openai/whisper-large-v3-turbo",MAX=400000;
 const OURS=new Set("hi en as bn gu kn ml mr ne pa ta te ur sa".split(" "));// ओड़िया यह मॉडल नहीं जानता
 const SOCH="@cf/google/gemma-4-26b-a4b-it",DAKSHIN=["te","kn","ml","ta"],UTTAR=["mr","bn","gu","pa"];
@@ -38,6 +38,17 @@ const tez=(kaam,ms)=>new Promise((ok,fail)=>{
 });
 // ग़लत भाषा मानकर सुनने में Whisper 5-10 सेकंड अटकता है (सही भाषा में नहीं): RUKO तक जो आ गया वही लिया जाता है
 const RUKO=2500,within=(jobs,ms)=>Promise.all(jobs.map(j=>Promise.race([j.then(x=>(x?.text||"").trim(),()=>""),new Promise(ok=>setTimeout(ok,ms,""))])));
+// Sarvam (saaras:v4) 22 भारतीय भाषाएँ आधे सेकंड में साफ़ लिखता है और भाषा भी बताता है। key Cloudflare के Secret SARVAM_KEY में है।
+// key न हो, पैसे ख़त्म हों (402), गड़बड़ हो या 1.5 सेकंड में जवाब न आए तो null, और Whisper सुनता है
+async function sarvam(b,type,key){
+ try{
+  const f=new FormData(),t=type.split(";")[0]||"audio/webm";
+  f.append("file",new Blob([b],{type:t}),"a."+(t.split("/")[1]||"webm"));f.append("model","saaras:v4");f.append("language_code","unknown");
+  const r=await fetch("https://api.sarvam.ai/speech-to-text",{method:"POST",headers:{"api-subscription-key":key},body:f,signal:AbortSignal.timeout(1500)});
+  if(!r.ok)return null;
+  const x=await r.json();return{text:[(x.transcript||"").trim()].filter(Boolean),lc:(x.language_code||"").split("-")[0].replace(/^od$/,"or")};
+ }catch{return null}
+}
 const no=status=>new Response(null,{status});
 export default {
  async fetch(req,env,ctx){
@@ -49,8 +60,8 @@ export default {
   if(+req.headers.get("content-length")>MAX)return no(413);
   const b=new Uint8Array(await req.arrayBuffer());
   if(!b.length||b.length>MAX)return no(413);
-  let s="";for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));
-  const audio=btoa(s),run=language=>env.AI.run(MODEL,{audio,task:"transcribe",...(language&&{language,initial_prompt:SUCHI[language],condition_on_previous_text:false})});
+  let raw="";for(let i=0;i<b.length;i+=8192)raw+=String.fromCharCode(...b.subarray(i,i+8192));
+  const audio=btoa(raw),run=language=>env.AI.run(MODEL,{audio,task:"transcribe",...(language&&{language,initial_prompt:SUCHI[language],condition_on_previous_text:false})});
   const sab=async(langs,ms=RUKO,mila)=>(await within(langs.map(l=>{const j=ms>RUKO?tez(()=>run(l),1500):run(l);if(mila)j.then(x=>mila(saaf((x.text||"").trim(),l)),()=>{});return j}),ms)).map((x,i)=>saaf(x,langs[i]));
   const json=text=>Response.json({text},{headers:{"cache-control":"no-store"}}),deep=u.searchParams.get("deep");
   // ओड़िया Whisper नहीं जानता, बांग्ला सबसे पास है
@@ -80,6 +91,8 @@ export default {
    };
    if(!u.searchParams.has("dhara"))return json(await poora());// पहले से खुले पुराने पेज
    // dhara: हर अंदाज़ा आते ही एक लाइन {"ek":…} में जाता है, ताकि साफ़ मिले तो ऐप बाकी का इंतज़ार न करे; आख़िर में पूरी सूची {"text":[…]}
+   const s=env.SARVAM_KEY&&await sarvam(b,req.headers.get("content-type")||"",env.SARVAM_KEY);
+   if(s)return Response.json(s,{headers:{"cache-control":"no-store"}});
    const {readable,writable}=new TransformStream(),w=writable.getWriter(),enc=new TextEncoder(),line=o=>w.write(enc.encode(JSON.stringify(o)+"\n")).catch(()=>{});
    ctx.waitUntil(poora(x=>{if(x)line({ek:x})}).then(text=>line({text}),()=>line({fail:1})).then(()=>w.close()).catch(()=>{}));
    return new Response(readable,{headers:{"content-type":"application/x-ndjson","cache-control":"no-store"}});
