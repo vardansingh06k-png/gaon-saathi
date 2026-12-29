@@ -11,6 +11,8 @@ while ($l.IsListening) {
     if ($p -in '/', '/gaon-saathi.html') { $file = 'gaon-saathi.html'; $type = 'text/html; charset=utf-8' }
     elseif ($p -in '/app.js', '/scene.js', '/anuvaad.js', '/sw.js') { $file = $p.Substring(1); $type = 'text/javascript; charset=utf-8' }
     elseif ($p -match '^/(data|data/apply|data/kaise|lang|mandi)/([a-z-]+\.js)$') { $file = "$($Matches[1])\$($Matches[2])"; $type = 'text/javascript; charset=utf-8' }
+    elseif ($p -in '/download', '/download.html') { $file = 'download.html'; $type = 'text/html; charset=utf-8' }
+    elseif ($p -eq '/gaon-saathi.apk') { $file = 'gaon-saathi.apk'; $type = 'application/vnd.android.package-archive' }
     elseif ($p -eq '/manifest.webmanifest') { $file = $p.Substring(1); $type = 'application/manifest+json; charset=utf-8' }
     elseif ($p -in '/icon-192.png', '/icon-512.png') { $file = $p.Substring(1); $type = 'image/png' }
     try {
