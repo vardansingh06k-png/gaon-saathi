@@ -7,7 +7,7 @@ function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textCont
 const KEYS=`app sub state lang t1 t2 t3 h1 priv choose yes no age sex f m o income i1 i2 i3 i4 widow dis d0 d1 d2 d3 land l1 l2 preg gas toilet craft house girl work go found nomatch ok may papers listen site seeall novoice enhint search about all forwhom whose both onlyst onlyc more none loading fail center open b e d seesite credit m1 m2 foot
 c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 c13 c14 c15 women old_ dis_ sc lab
 photo aadhaar agep inc bank_ death discert bpl landp leasep jobc sow birth affi mcp ration family mobile
-vay.n vay.g old.n wid.n dis.n up.g wid.w1 dis.w1 old.g wid.g dis.g topup old.w wid.w dis.w kis.n kis.g kis.w awas.n awas.g awas.w kanya.n kanya.g kanya.w job.n job.g job.h kcc.n kcc.g kcc.w fas.n fas.g fas.w mat.n mat.g mat.h mat.w ujj.n ujj.g ujj.h ujj.w rat.n rat.g rat.h rat.w toi.n toi.g toi.w vis.n vis.g vis.w sym.n sym.g sym.w apy.n apy.g apy.w sur.n sur.g jee.n jee.g bank gp csc help mdist alld mcrop allc usual range perq asof msrc nomk nocr map ask askeg speak askgo hear micnote micno micdeny micfail noprice others which tell notgot items perkg unitno theme th1 th2 th3 th4 th5 visits today apply howap offl formpg noap aboutapp privnote source madad madadt madadb fbq fbpart fbother fbdist fbphone fbsend fbok fbfail vari allv kother stop load`.split(/\s+/);
+vay.n vay.g old.n wid.n dis.n up.g wid.w1 dis.w1 old.g wid.g dis.g topup old.w wid.w dis.w kis.n kis.g kis.w awas.n awas.g awas.w kanya.n kanya.g kanya.w job.n job.g job.h kcc.n kcc.g kcc.w fas.n fas.g fas.w mat.n mat.g mat.h mat.w ujj.n ujj.g ujj.h ujj.w rat.n rat.g rat.h rat.w toi.n toi.g toi.w vis.n vis.g vis.w sym.n sym.g sym.w apy.n apy.g apy.w sur.n sur.g jee.n jee.g bank gp csc help mdist alld mcrop allc usual range perq asof msrc nomk nocr map ask askeg speak askgo hear micnote micno micdeny micfail noprice others which tell notgot items perkg unitno theme th1 th2 th3 th4 th5 visits today apply howap offl formpg noap aboutapp privnote source madad madadt madadb fbq fbpart fbother fbdist fbphone fbsend fbok fbfail vari allv kother stop load mspt mspup mspeq mspmid mspdn mspno mspto mspfrom mspm mspl mspq mspnote gcom ga ghyb gmal gmed glong`.split(/\s+/);
 const LANGS={hi:"हिन्दी",en:"English",as:"অসমীয়া",bn:"বাংলা",gu:"ગુજરાતી",kn:"ಕನ್ನಡ",ml:"മലയാളം",mr:"मराठी",ne:"नेपाली",or:"ଓଡ଼ିଆ",pa:"ਪੰਜਾਬੀ",ta:"தமிழ்",te:"తెలుగు",ur:"اردو"};
 const TEXT={};
 window.GS_LANG=(code,text)=>{const a=text.trim().split("\n");if(a.length!==KEYS.length)throw Error(code+": "+a.length+" lines, expected "+KEYS.length);TEXT[code]=Object.fromEntries(KEYS.map((k,i)=>[k,a[i].trim()]))};
@@ -246,7 +246,25 @@ GS_LANG("hi",`गाँव साथी
 सभी किस्में
 अन्य किस्म
 सुनना बंद करें
-लोड हो रहा है, ज़रा रुकिए…`);
+लोड हो रहा है, ज़रा रुकिए…
+सरकारी दाम (एमएसपी)
+सरकारी दाम से ज़्यादा
+सरकारी दाम के बराबर या ज़्यादा
+दोनों सरकारी दामों के बीच
+सरकारी दाम से कम
+इनकी तुलना सरकारी दाम से नहीं हो सकती
+{d} तक
+{d} से {p}
+{p} ज़्यादा
+{p} कम
+बराबर
+यह दाम सरकारी खरीद में, तय गुणवत्ता की फ़सल पर मिलता है। व्यापारी का भाव अलग हो सकता है।
+सामान्य
+ग्रेड ए
+संकर
+मालदंडी
+मध्यम रेशा
+लंबा रेशा`);
 let L=TEXT.hi;
 const t=k=>L[k]??TEXT.hi[k];
 
@@ -544,6 +562,7 @@ async function showMandi(){
  $("mlist").replaceChildren();$("mmore").hidden=true;$("mmsg").textContent=t("loading");
  if(!CROPS.Wheat)await script("lang/crops.js",()=>CROPS.Wheat).catch(()=>{});
  if(!PLACES.Agra)await script("lang/places.js",()=>PLACES.Agra).catch(()=>{});
+ if(!MSP)await script("data/msp.js",()=>MSP).catch(()=>{});
  if(!MANDI[k])await script("mandi/"+k+".js",()=>MANDI[k]).catch(()=>{});
  if(me!==prun)return;
  const all=MANDI[k]||[],ms=MARKETS[k]||[];
@@ -564,6 +583,8 @@ async function showMandi(){
  const here=ms.filter(m=>m[0]===$("dist").value);
  $("mmsg").textContent=(here.length?t("items")+": "+here.length+" · ":"")+(prices.length?t("asof")+": "+newest(prices):"");
  queue=[];pshown=prices.length;
+ const daam=one&&sarkari(one);
+ if(daam&&prices.length){patti(daam);return}
  if(here.length)byMarket(here);
  else if(one)byMarket([...new Map(prices.map(r=>[r[0]+"|"+r[1],[r[0],r[1]]])).values()]);
  else{pshown=0;moreMandi()}
@@ -606,6 +627,67 @@ function oneEach(rows){
   if(!old||day(r[7])>day(old[7]))best.set(id,x);
  }
  return[...best.values()];
+}
+// सरकारी दाम (data/msp.js)। फ़सल का वही दाम जिसका साल अभी चल रहा है; साल निकल जाए और नया न हो तो कुछ नहीं दिखता।
+// फ़ोन की घड़ी पीछे हो तो सबसे नए भाव की तारीख मानी जाती है
+let MSP=null;
+window.GS_MSP=x=>MSP=x;
+const ulti=d=>d.split("-").reverse().join("/");
+function sarkari(c){
+ const x=(MSP||[]).find(m=>m.c.includes(c));if(!x)return null;
+ const d=new Date(),p=n=>String(n).padStart(2,"0"),phone=d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()),all=MANDI[slug($("state").value)]||[],data=all.length?newest(all).split("/").reverse().join("-"):"",aaj=phone>data?phone:data;
+ const now=x.s.find(s=>s[0]<=aaj&&aaj<=s[1]);
+ return now?{x,rates:now.slice(2),to:now[1],next:x.s.find(s=>s[0]>now[1])}:null;
+}
+const bhar=(k,o)=>t(k).replace(/\{(\w)\}/g,(_,c)=>o[c]);
+const naapo=(r,m)=>m.x.c.includes(r[2])&&!m.x.no?.test(r[3])&&sure(r[6],r[2]);
+const farak=(mid,rate)=>mid===rate?t("mspq"):bhar(mid>rate?"mspm":"mspl",{p:rs(Math.abs(mid-rate))});
+const daamNaam=(m,i)=>m.x.g?t(m.x.g[i])+": ":"";
+const agla=m=>m.next&&bhar("mspfrom",{d:ulti(m.next[0]),p:m.next.slice(2).map(rs).join(", ")});
+const daamLine=m=>t("mspt")+": "+m.rates.map((p,i)=>daamNaam(m,i)+rs(p)).join(", ")+" / "+t("perq")+" ("+bhar("mspto",{d:ulti(m.to)})+")";
+// एक भाव की पट्टी; छूने पर कम-ज़्यादा, किलो का भाव, सरकारी दाम से फ़र्क, सुनना और नक्शा खुलता है
+function tile(r,m,cls){
+ const [d,n,c,v,lo,hi,mid,date,raw]=r,e=el("details","","tile "+cls),s=el("summary"),a=el("span"),k=kind(v,c)||raw,b=el("button",t("listen")),w=el("div","","row"),small=el("small");
+ a.append(el("strong",market(n)));if(!$("dist").value)a.append(el("small",place(d)));
+ if(k)small.append(el("span",k),el("span"," · "));small.append(el("span",date));a.append(small);
+ s.append(a,el("strong",rs(mid),"bhav"));e.append(s);
+ if(cls!=="alag")for(const [i,p] of m.rates.entries())e.append(el("p",t("mspt")+(m.x.g?", "+t(m.x.g[i]):"")+" "+rs(p)+": "+farak(mid,p)));
+ if(lo!==hi)e.append(el("p",t("range")+": "+span(lo,hi,mid,c)));
+ e.append(el("p",sure(mid,c)?perKg(mid)+" ("+qkg()+")":t("unitno")));
+ b.type="button";b.onclick=()=>say(bolPrice(r));w.append(b,stopper(),mapLink(n,d));e.append(w);return e;
+}
+// भाव ऊपर से नीचे, बीच में सरकारी दाम की पट्टी। दो दाम वाली फ़सल में दोनों के बीच के भाव अलग दिखते हैं: किस्म का अंदाज़ा नहीं लगाते
+function patti(m){
+ const list=$("mlist"),ok=prices.filter(r=>naapo(r,m)).sort((a,b)=>b[6]-a[6]),low=Math.min(...m.rates),top=Math.max(...m.rates);
+ const up=ok.filter(r=>r[6]>=top),mid=ok.filter(r=>r[6]<top&&r[6]>=low),down=ok.filter(r=>r[6]<low),odd=prices.filter(r=>!naapo(r,m));
+ const group=(rows,title,cls)=>{
+  if(!rows.length)return;
+  const box=el("div"),b=el("button",t("more"),"go alt");let n=0;
+  // ऊपर बहुत भाव हों तो पहले पाँच, ताकि सरकारी दाम की पट्टी जल्दी दिखे
+  const add=()=>{const k=!n&&cls==="upar"&&rows.length>10?5:10;box.append(...rows.slice(n,n+k).map(r=>tile(r,m,cls)));n+=k;b.hidden=n>=rows.length};
+  b.type="button";b.onclick=add;add();list.append(el("h3",t(title)+" ("+rows.length+")","mspsir "+cls),box,b);
+ };
+ const band=ids=>{
+  const e=el("div","","mspband"),a=el("div"),p=el("div","","rate");
+  a.append(el("strong",t("mspt")),el("small",bhar("mspto",{d:ulti(m.to)})));
+  if(m.next)a.append(el("small",agla(m)));
+  for(const i of ids){const x=el("span");if(m.x.g)x.append(el("small",t(m.x.g[i])));x.append(el("strong",rs(m.rates[i])));p.append(x)}
+  e.append(a,p);list.append(e);
+ };
+ const order=m.rates.map((_,i)=>i).sort((a,b)=>m.rates[b]-m.rates[a]);
+ const h=el("h3");const hs=el("span");h.className="mspfasal";hs.append(el("span",crop($("crop").value)),el("small",qkg()));h.append(pic($("crop").value),hs);list.append(h);
+ group(up,up.some(r=>r[6]===top)?"mspeq":"mspup","upar");
+ if(mid.length){band(order.slice(0,1));group(mid,"mspmid","beech");band(order.slice(1))}else band(order);
+ group(down,"mspdn","neeche");
+ const r=el("div","","row"),b=el("button",t("listen"));b.type="button";b.onclick=()=>say(bolPatti(m,up,mid,down));r.append(b,stopper());
+ list.append(el("p",t("mspnote"),"hint"),r);
+ group(odd,"mspno","alag");
+ $("mmore").hidden=true;
+}
+function bolPatti(m,...groups){
+ const out=[bolName(crop($("crop").value))+", "+t("mspt")+": "+m.rates.map((p,i)=>daamNaam(m,i)+bolRs(p)).join(", ")+", "+bhar("mspto",{d:bolDate(ulti(m.to))})+"."];
+ groups.forEach((g,i)=>{if(g.length)out.push(t(i===0&&g.some(r=>r[6]===Math.max(...m.rates))?"mspeq":["mspup","mspmid","mspdn"][i])+": "+g.length+".",...g.slice(0,2).map(r=>bolRow(r)))});
+ return [...out,t("mspnote")].join(" ");
 }
 // हर फ़सल के आगे छोटा चित्र: पहला मेल जीतता है, न मिले तो पौधा
 const PICS=[
@@ -799,8 +881,8 @@ async function makeNames(lang){
 
 const set=s=>new Set(s.normalize("NFC").split(/\s+/));
 const STOP=set("कैसे चलती चलाई are there which any schemes has બતાવો જણાવો કઈ છે માટે చెప్పండి ప్రభుత్వ ఏ ఉంది ఏమిటి அரசின் அரசு என்ன உள்ளது சொல்லுங்கள் بتاؤ بتائیں کون سی کے کی کا لیے ہے میں ਸਰਕਾਰ ਦੱਸੋ ਮੈਨੂੰ ਲਈ ਕਿਹੜੀ ਕਿਹੜੀਆਂ ਹੈ ਹਨ সরকারের জন্য কী আছে বলুন কোন दाखवा कोणती कोणत्या आहे आहेत ಹೇಳಿ ಯಾವ ಇದೆ എന്ത് ഏത് ਦੀਆਂ ਦੇ ਦੀ ਦਾ how much does cost किया किन्ना कतो सांगा सांग दस्सो इन ऑफ ऑफ़ द व्हाट वॉट इज इज़ टेल मी शो टुडे प्लीज किस्म किस्में किस्मों वैरायटी variety varieties kism का की के को में से पर है हैं हो था क्या कितना कितने कितनी बता बताओ बताइए बताएं बतादो दो दे दीजिए दिखाओ दिखाइए दिखा निकालो निकाल मुझे मुझको मेरा मेरे मेरी हम हमारे हमें आज कल अभी जो तो भी और या ये यह वो वह कौन कौनसी सी सा कहाँ कहां चाहिए लिए बारे वाला वाली वाले सब सबसे सारी सारे सभी चल रहा रही करो कर मिलेगी मिलेगा मिलती कृपया ज़रा जरा जिला ज़िला जिले ज़िले राज्य ka ki ke ko mein me mai se par hai hain ho kya kitna kitne kitni bata batao bataiye do de dijiye dikhao dikha nikalo mujhe mera mere meri aaj kal abhi jo toh to bhi aur ya ye yeh wo woh kaun kaunsi konsi si chahiye liye bare wala wali wale sab sabse sari sare sabhi chal raha rahi karo kar milegi milega zila jila district state rajya the of in for is what tell show please today a an and my i ஆகும் என்ன எவ்வளவு ఎంత ఏమిటి ఎలా ಎಷ್ಟು ಏನು എത്ര എന്ത് কত কি আজকের কতো કેટલો કેટલા શું છે ਕੀ ਕਿੰਨਾ ਦਾ ਦੀ ਦੇ ਵਿੱਚ ਹੈ काय किती आहे चा ची चे कति हो छ کا کی کے میں ہے کیا کتنا");
-const PRICE=set("प्राइस प्राइज प्राइज़ prize prise भाव भावों भाउ रेट दाम कीमत क़ीमत मूल्य दर मंडी मण्डी मंडियों मंडियाँ बाज़ार बाजार बाजारभाव किंमत bhav bhaav bhao bhaw bhau rate rates daam dam price prices kimat keemat qeemat mandi mandiyon market markets bazar bazaar दर");
-const PRICE2=/^(দাম|দর|মূল্য|বাজার|বজাৰ|ভাব|ભાવ(?!નગર)|બજાર|ਭਾਅ|ਭਾਵ|ਮੰਡੀ|ਰੇਟ|விலை|சந்தை|ధర|మార్కెట్|ಬೆಲೆ|ದರ|ಮಾರುಕಟ್ಟೆ|വില|ചന്ത|ଦର|ଦାମ|ବଜାର|بھاؤ|بھاو|دام|قیمت|منڈی|ریٹ)/;
+const PRICE=set("msp एमएसपी समर्थन प्राइस प्राइज प्राइज़ prize prise भाव भावों भाउ रेट दाम कीमत क़ीमत मूल्य दर मंडी मण्डी मंडियों मंडियाँ बाज़ार बाजार बाजारभाव किंमत bhav bhaav bhao bhaw bhau rate rates daam dam price prices kimat keemat qeemat mandi mandiyon market markets bazar bazaar दर");
+const PRICE2=/^(এমএসপি|এমএছপি|એમએસપી|ਐਮਐਸਪੀ|எம்எஸ்பி|ఎంఎస్|ಎಂಎಸ್|എംഎസ്പി|ଏମଏସପି|দাম|দর|মূল্য|বাজার|বজাৰ|ভাব|ભાવ(?!નગર)|બજાર|ਭਾਅ|ਭਾਵ|ਮੰਡੀ|ਰੇਟ|விலை|சந்தை|ధర|మార్కెట్|ಬೆಲೆ|ದರ|ಮಾರುಕಟ್ಟೆ|വില|ചന്ത|ଦର|ଦାମ|ବଜାର|بھاؤ|بھاو|دام|قیمت|منڈی|ریٹ)/;
 const PLAN=RegExp("योजना|yojana|yojna|yojnaa|scheme|स्कीम|পরিকল্পনা|প্রকল্প|আঁচনি|યોજના|ಯೋಜನೆ|പദ്ധതി|ଯୋଜନା|ਯੋਜਨਾ|ਸਕੀਮ|திட்ட|పథక|اسکیم|یوجنا".normalize("NFC"),"i");
 const HELP=RegExp("पालन|(^|\\s)palan|पेंशन|पेन्शन|pension|छात्रवृत्ति|वज़ीफ़ा|वजीफा|scholarship|लोन|loan|कर्ज|karz|karj|ऋण|सब्सिडी|subsidy|अनुदान|बीमा|bima|insurance|राशन|ration|आवास|awas|शौचालय|toilet|शादी|shaadi|shadi|विवाह|इलाज|ilaj|पेंशन|সাহায্য|পেনশন|পেন্সন|પેન્શન|ಪಿಂಚಣಿ|പെൻഷൻ|ପେନସନ|ਪੈਨਸ਼ਨ|ஓய்வூதிய|పెన్షన్|پنشن".normalize("NFC"),"i");
 // आम बोलचाल के शब्द जो जगह के नाम भी हैं: तभी जगह मानें जब आगे "में", "का" जैसा शब्द हो या वाक्य इन्हीं से शुरू हो
@@ -990,9 +1072,10 @@ async function priceAnswer(u){
  const got=high(oneEach(at.filter(fresh)));
  // फ़सल समझ आई पर जगह नहीं: दूसरी जगह के भाव बिना बताए नहीं दिखाने
  const kahan=!p&&!ask&&u.rest.filter(w=>w.length>2&&!/^(the|what|what's|for|per|please|tell|today|today's|show|give|much|how|are|and|does|cost|market)$/.test(w)&&BOLI[w]!=="").join(" "),chhuta=kahan&&'"'+kahan+'": '+t("notgot");
- if(got.length){answer(head,[chhuta,...got.slice(0,6).map(r=>line(r,!p)),got.length>1&&t("range")+": "+span(got.at(-1)[6],got[0][6],got.at(-1)[6],got[0][2]),unsure(got.slice(0,6))],[],bolAnswer(got.slice(0,6),!p));return}
+ const daam=u.crops.map(sarkari).find(Boolean),daamBol=daam?" "+t("mspt")+": "+daam.rates.map((p,i)=>daamNaam(daam,i)+bolRs(p)).join(", ")+".":"";
+ if(got.length){answer(head,[chhuta,daam&&daamLine(daam),...got.slice(0,6).map(r=>line(r,!p)),got.length>1&&t("range")+": "+span(got.at(-1)[6],got[0][6],got.at(-1)[6],got[0][2]),unsure(got.slice(0,6))],[],bolAnswer(got.slice(0,6),!p)+daamBol);return}
  const rest=high(oneEach(all.filter(fresh))).slice(0,5);
- answer(head,[chhuta||t("noprice"),rest.length&&t("others")+":",...rest.map(r=>line(r,true)),unsure(rest)],[],rest.length&&isHi()?t("noprice")+" लेकिन इसी राज्य की दूसरी मंडियों के भाव बता देते हैं। "+bolAnswer(rest,true):"");
+ answer(head,[chhuta||t("noprice"),daam&&daamLine(daam),rest.length&&t("others")+":",...rest.map(r=>line(r,true)),unsure(rest)],[],rest.length&&isHi()?t("noprice")+" लेकिन इसी राज्य की दूसरी मंडियों के भाव बता देते हैं। "+bolAnswer(rest,true):"");
 }
 // योजना के सवाल में ये शब्द खोज के काम के नहीं
 const FILLER=set("साल वर्ष उम्र saal umar भाव पैसा पैसे रुपये paisa मैं हूँ हूं लोग लोगों लोगो आदमी व्यक्ति व्यक्तियों इंसान कोई कुछ उनके उनका उनको उसके उसका इनके इसके अपने अपना अपनी वालों जन मदद सहायता फायदा फ़ायदा लाभ जानकारी बोलो बोल सुनाओ समझाओ देखो ढूंढो ढूँढो खोजो सर्च मिले मिलता मिलते सकता सकती सकते सरकारी सरकार नाम पापा पिता मम्मी माता भाई बहन पति पत्नी main mai hun hoon log logon logo aadmi koi kuch unke uske apne madad sahayata fayda labh jankari sarkari sarkar government naam milta milti search");
