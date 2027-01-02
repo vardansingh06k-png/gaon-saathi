@@ -7,7 +7,7 @@ function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textCont
 const KEYS=`app sub state lang t1 t2 t3 h1 priv choose yes no age sex f m o income i1 i2 i3 i4 widow dis d0 d1 d2 d3 land l1 l2 preg gas toilet craft house girl work go found nomatch ok may papers listen site seeall novoice enhint search about all forwhom whose both onlyst onlyc more none loading fail center open b e d seesite credit m1 m2 foot
 c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 c13 c14 c15 women old_ dis_ sc lab
 photo aadhaar agep inc bank_ death discert bpl landp leasep jobc sow birth affi mcp ration family mobile
-vay.n vay.g old.n wid.n dis.n up.g wid.w1 dis.w1 old.g wid.g dis.g topup old.w wid.w dis.w kis.n kis.g kis.w awas.n awas.g awas.w kanya.n kanya.g kanya.w job.n job.g job.h kcc.n kcc.g kcc.w fas.n fas.g fas.w mat.n mat.g mat.h mat.w ujj.n ujj.g ujj.h ujj.w rat.n rat.g rat.h rat.w toi.n toi.g toi.w vis.n vis.g vis.w sym.n sym.g sym.w apy.n apy.g apy.w sur.n sur.g jee.n jee.g bank gp csc help mdist alld mcrop allc usual range perq asof msrc nomk nocr map ask askeg speak askgo hear micnote micno micdeny micfail noprice others which tell notgot items perkg unitno theme th1 th2 th3 th4 th5 visits today apply howap offl formpg noap aboutapp privnote source madad madadt madadb fbq fbpart fbother fbdist fbphone fbsend fbok fbfail vari allv kother stop load mspt mspup mspeq mspmid mspdn mspno mspto mspfrom mspm mspl mspq mspnote gcom ga ghyb gmal gmed glong`.split(/\s+/);
+vay.n vay.g old.n wid.n dis.n up.g wid.w1 dis.w1 old.g wid.g dis.g topup old.w wid.w dis.w kis.n kis.g kis.w awas.n awas.g awas.w kanya.n kanya.g kanya.w job.n job.g job.h kcc.n kcc.g kcc.w fas.n fas.g fas.w mat.n mat.g mat.h mat.w ujj.n ujj.g ujj.h ujj.w rat.n rat.g rat.h rat.w toi.n toi.g toi.w vis.n vis.g vis.w sym.n sym.g sym.w apy.n apy.g apy.w sur.n sur.g jee.n jee.g bank gp csc help mdist alld mcrop allc usual range perq asof msrc nomk nocr map ask askeg speak askgo hear micnote micno micdeny micfail noprice others which tell notgot items perkg unitno theme th1 th2 th3 th4 th5 visits today apply howap offl formpg noap aboutapp privnote source madad madadt madadb fbq fbpart fbother fbdist fbphone fbsend fbok fbfail vari allv kother stop load mspt mspup mspeq mspmid mspdn mspno mspto mspfrom mspm mspl mspq mspnote gcom ga ghyb gmal gmed glong mausam yoj wdist`.split(/\s+/);
 const LANGS={hi:"हिन्दी",en:"English",as:"অসমীয়া",bn:"বাংলা",gu:"ગુજરાતી",kn:"ಕನ್ನಡ",ml:"മലയാളം",mr:"मराठी",ne:"नेपाली",or:"ଓଡ଼ିଆ",pa:"ਪੰਜਾਬੀ",ta:"தமிழ்",te:"తెలుగు",ur:"اردو"};
 const TEXT={};
 window.GS_LANG=(code,text)=>{const a=text.trim().split("\n");if(a.length!==KEYS.length)throw Error(code+": "+a.length+" lines, expected "+KEYS.length);TEXT[code]=Object.fromEntries(KEYS.map((k,i)=>[k,a[i].trim()]))};
@@ -264,7 +264,10 @@ GS_LANG("hi",`गाँव साथी
 संकर
 मालदंडी
 मध्यम रेशा
-लंबा रेशा`);
+लंबा रेशा
+मौसम
+योजनाएँ
+अपना ज़िला चुनें`);
 let L=TEXT.hi;
 const t=k=>L[k]??TEXT.hi[k];
 
@@ -349,7 +352,7 @@ function results(){
   if(s.url){const a=site(typeof s.url==="function"?s.url(p):s.url);a.textContent=t("apply");a.className="apply";r.prepend(a)}
   c.append(r);out.append(c);
  }
- const m=el("button",t("seeall"),"go alt");m.type="button";m.onclick=()=>{show("all");scrollTo(0,0)};out.append(m);
+ const m=el("button",t("seeall"),"go alt");m.type="button";m.onclick=()=>{show("all");front($("all"))};out.append(m);
  return h;
 }
 $("form").onsubmit=e=>{
@@ -760,16 +763,20 @@ function show(tab){
  hush();
  $("voice").hidden=true;
  if(window.gsScene)gsScene.tab(tab);
- document.querySelectorAll("nav button").forEach(x=>{const on=x.dataset.tab===tab;x.setAttribute("aria-pressed",on);$(x.dataset.tab).hidden=!on});
+ // "yojana" (मेरी योजना) और "all" (सभी योजनाएँ) एक ही पन्ने पर हैं; "yojana" माँगने पर उसका फ़ॉर्म खुल जाता है
+ const page=tab==="yojana"?"all":tab;if(tab==="yojana")$("mere").open=true;
+ document.querySelectorAll("nav button").forEach(x=>{const on=x.dataset.tab===page;x.setAttribute("aria-pressed",on);$(x.dataset.tab).hidden=!on});
+ $("yojana").hidden=page!=="all";$("wform").hidden=$("wupar").hidden=tab!=="mausam";
  if(tab!=="mandi")$("mform").hidden=$("varibox").hidden=true;
- $("sform").hidden=tab!=="all";examples();
- return tab==="all"?search():tab==="mandi"?showMandi():Promise.resolve();
+ $("sform").hidden=page!=="all";examples();
+ if(tab==="yojana"){search();return Promise.resolve()}
+ return tab==="all"?search():tab==="mandi"?showMandi():showMausam();
 }
 const front=e=>e.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
 // बटन सबसे ऊपर हैं और उनका पन्ना नीचे, इसलिए दबाने पर पन्ना सामने लाते हैं
 document.querySelectorAll("nav button").forEach(b=>b.onclick=async()=>{
  khatam(kaam);$("ans").hidden=true;const tab=b.dataset.tab,done=show(tab);
- if(tab!=="mandi"){front($(tab==="all"?"sform":tab));return}
+ if(tab!=="mandi"){front($(tab==="all"?"yojana":"wupar"));return}
  await done;
  if(!$("mandi").hidden)front($($("mform").hidden?"mandi":"mform"));
 });
@@ -807,7 +814,7 @@ async function setLang(code){
  fill("who",[["","all"],...Object.keys(WHO).map(k=>[k,k])]);
  await taaza();
 }
-async function taaza(){results();if(!$("all").hidden)await search();if(!$("mandi").hidden)await showMandi()}
+async function taaza(){results();if(!$("all").hidden)await search();if(!$("mandi").hidden)await showMandi();if(!$("mausam").hidden)await showMausam();else navMausam()}
 // ---------- बोलकर या लिखकर पूछना ----------
 // शब्दों को एक जैसे रोमन रूप में बदलते हैं, ताकि "शामली", "Shamli" और दूसरी लिपियाँ मिल सकें।
 const CONS="k kh g gh n ch ch j jh n t th d dh n t th d dh n n p ph b bh m y r r l l l v sh sh s h".split(" ");
@@ -1180,6 +1187,7 @@ async function reply(text){
  // जगह के नाम में जुड़ा प्रत्यय ("शामलीमध्ये"): बोली वाले तरीके से दोबारा
  if(u.price&&!u.spots.length&&u.rest.length){const v=understand(suno(text,b),b);if(v.spots.length&&(v.crops.length||!u.crops.length))u=v}
  if(l&&!u.price&&!u.crops.length&&!PLAN.test(text)){await setLang(l);$("ask").value="";return}
+ if(mausamKaSawal(text)&&!u.price)return mausamAnswer(text,u);
  const {o,self}=about(text),plan=PLAN.test(text)||HELP.test(text),mine=!$("yojana").hidden&&(puchha||!!(o.age||o.income));
  puchha=false;
  if(Object.keys(o).length&&!u.price&&(self||mine&&!plan)&&!(plan&&!(o.age&&o.sex&&o.income)&&u.rest.some(w=>/disab/.test((topic(w)||[])[1])))){if(u.state)toState(u.state);return selfAnswer(o)}
@@ -1193,7 +1201,7 @@ async function reply(text){
  if(!u.price&&!u.state&&(kaccha||PLAN.test(text)&&!isTopic&&(u.crops.length||u.spots.length))){const w=planWords(text),ks=w.length>1||kaccha?await kiskiYojana(w):[];if(me!==arun)return;if(ks.length&&(ks.length===1||kaccha&&ks.length<9))return kisRajya(ks,{...u,spots:[],rest:w},w,text)}
  const tag=u.raw.some(w=>/^(भाव|भाउ|रेट|दाम|कीमत|bhav|bhaav|rate|daam|price)$/.test(w));
  if(tag&&!PLAN.test(text)||!plan&&!(isTopic&&!u.price)&&(u.price||u.crops.length||u.spots.length))return priceAnswer(u);
- if(!plan&&u.state&&!u.rest.length){toState(u.state);const tab=document.querySelector("nav [aria-pressed=true]").dataset.tab;await show(tab);answer(stateName(u.state),[tab==="mandi"?$("mmsg").textContent:tab==="all"?$("count").textContent:t("tell")+": "+Object.keys(FIELD).map(k=>t(FIELD[k])).join(", ")]);return}
+ if(!plan&&u.state&&!u.rest.length){toState(u.state);const tab=document.querySelector("nav [aria-pressed=true]").dataset.tab;await show(tab);answer(stateName(u.state),[tab==="mandi"?$("mmsg").textContent:tab==="all"?$("count").textContent:tab==="mausam"?t("wdist"):t("tell")+": "+Object.keys(FIELD).map(k=>t(FIELD[k])).join(", ")]);return}
  if(plan||isTopic||!$("all").hidden||u.rest.some(w=>w.length>3))return planAnswer(u,text);
  missed=true;answer('"'+text+'"',[t("notgot")]);
 }
@@ -1367,6 +1375,7 @@ async function best(said,alts){
  let b;try{b=await names()}catch{return{q:said,saaf:false}}
  const mark=(q,sure)=>{
   const u=understand(q,b),odd=u.rest.filter(w=>(u.crops.length||u.spots.length)&&!PLAN.test(q)&&!popular(q).length||!topic(w)).length,plan=!u.price&&(popular(q).length||u.rest.some(topic));
+  if(mausamKaSawal(q)&&!u.price)return{q,poora:u.spots.length>0||!!u.state,n:3+(u.spots.length||u.state?2:0),saaf:sure};
   // "पंजाब की योजना", "पंजाब की आशीर्वाद योजना": राज्य समझ में आ गया, तो बात पूरी है
   if(u.state&&!u.price&&(PLAN.test(q)||!u.rest.length&&!u.crops.length&&!u.spots.length))return{q,poora:true,n:3+(plan?2:0)-odd*.3,saaf:sure};
   return{q,poora:u.crops.length>0&&u.spots.length>0||plan&&PLAN.test(q),n:(u.crops.length?2:0)+(u.spots.length?2:0)+(u.price?1:0)+(plan?2:0)-odd*.3,saaf:sure&&!(new Set(u.spots.map(x=>x.k)).size>1&&!u.state)&&!(plan&&!PLAN.test(q)&&(u.crops.length||q.split(/\s+/).some(x=>PRICE2.test(x))))&&(Object.keys(about(q).o).length>0||!!langAsked(q)||/(^|\s)(मेरी|मुझे|meri|mujhe|my)(\s|$)/i.test(q)&&!u.price&&!plan&&PLAN.test(q)||(plan?planWords(q).every(topic):!odd&&u.crops.length+u.spots.length>0))};

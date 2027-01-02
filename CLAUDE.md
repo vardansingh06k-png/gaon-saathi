@@ -15,7 +15,7 @@ A village help app: government schemes and mandi prices, with voice. Plain HTML 
 ## What the user asked for
 
 - The language changes only when the person changes it. Choosing a state, or naming one in a question, changes the state and never the language (28 December 2026; this replaced the older rule of switching to the state's language).
-- Whatever language is chosen, everything in all three tabs (my schemes, all schemes, mandi prices) and in search answers appears in that language automatically: schemes, crops, districts and mandis.
+- Whatever language is chosen, everything in all three tabs (weather, mandi prices, schemes) and in search answers appears in that language automatically: schemes, crops, districts and mandis.
 - No separate hand-written translations. The user stopped that work, so do not write the remaining ones.
 - Asking for a scheme by voice must find it.
 
@@ -85,6 +85,15 @@ Pull request 7 combined pull requests 5 and 6 and branch `yojana-hindi-voice`.
 - `data/aur.js` holds schemes added or corrected by hand from official pages. It wins over `data/<state>.js` when the slug is the same.
 - The Translate widget notices new text only at the next page change, so `applyTo` adds an empty span after opening the steps.
 
+### Weather (`mausam.js`, `data/zile.js`)
+
+- Three tabs: weather (opens first), mandi prices, schemes. The user asked for this order and for one schemes tab: the form "which scheme is for you" is the closed box `#mere` above the search. In code "yojana" still means that form and "all" the list; both are on the page "all".
+- The phone asks Open-Meteo directly (free without a key for apps with no ads, limit per IP address). 16 daily days from `api.open-meteo.com`; if that fails, the same days from the EC46 average on `seasonal-api.open-meteo.com`. That average smears rain, so a rainy day there needs 2.5 mm. Not seen working yet with the first address: it refused our test machine's shared IP, so its answer was tested with a made-up reply.
+- Nobody can give daily weather a month ahead. After day 16 only "warmer or colder, more or less rain than usual" per week is shown, marked as an estimate. Do not turn this into daily weather.
+- Crop effects (`FASAL`, `asar`): limits from the IMD Kanpur unit's Crop Weather Calendar 2025, CPRI (potato blight), TNAU (wheat heat) and IMD bulletins. Months and states per crop are rough and the sowing date is unknown. Crops without `sahi` only get rain, cold and heat warnings. No agriculture expert has checked this.
+- Text is in Hindi and English (`B`); the Google widget translates the English for other languages. Weekday names are our own (`VAAR`), because the widget turned "Sun" into the sun.
+- 778 districts with Hindi names and positions, partly from GeoNames, the rest by hand, not checked one by one. A weather question with an unknown place says so and does not show another district.
+
 ### Offline, install and slow phones
 
 - `sw.js` keeps every opened file on the phone: network first, saved copy if that fails. No version number to bump. `manifest.webmanifest` and the icons allow installing. A new root file must be added to `build-site.sh` and `serve.ps1`.
@@ -94,7 +103,7 @@ Pull request 7 combined pull requests 5 and 6 and branch `yojana-hindi-voice`.
 
 ### Layout and scheme details
 
-- The three main buttons (`nav`) come first in `main`. Tapping one scrolls to its page. District and crop (`#mform`) sit under state and language and show only on the mandi tab.
+- The three main buttons (`nav`) come first in `main`. Tapping one scrolls to its page. Today's weather (`#wupar`) sits right below them on the weather tab. District and crop (`#mform`) sit under state and language and show only on the mandi tab.
 - The 3D backdrop (`#hawa`) is CSS only. `scene.js` pauses it (class `soya` on the header) and turns it off on slow phones (`dheema`).
 - Chrome hides closed `<details>` with `content-visibility` and then keeps telling the Translate widget that the opened text is not visible, so it stayed English. The CSS hides it with `display` instead: keep that rule.
 - The app title has its own coloured row (`#naam`) above the picture.

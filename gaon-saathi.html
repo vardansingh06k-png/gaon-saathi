@@ -140,7 +140,7 @@ h3 .pic,h4 .pic{display:inline-grid;margin-right:12px;vertical-align:middle}
 .solid{background:var(--fill);color:#fff}
 #ans p{margin:6px 0}
 /* बोलते समय और जवाब आने तक (app.js: shuru): बड़ा निशान, और नीचे की योजनाएँ, भाव, पुराना जवाब छिपे */
-.ruko #sform,.ruko #varibox,.ruko #ans,.ruko #voice,.ruko #egs,.ruko section{display:none}
+.ruko #wupar,.ruko #sform,.ruko #varibox,.ruko #ans,.ruko #voice,.ruko #egs,.ruko section{display:none}
 .ruko #micmsg{display:flex;align-items:center;gap:14px;margin:14px 0;padding:20px 16px;border:2px solid var(--main);border-radius:12px;background:var(--card);color:var(--ink);font-size:1.15rem;font-weight:700}
 .ruko #micmsg::before{content:"";flex:none;width:34px;height:34px;box-sizing:border-box;border:5px solid var(--line);border-top-color:var(--main);border-radius:50%;animation:ghoom .9s linear infinite}
 @keyframes ghoom{to{transform:rotate(360deg)}}
@@ -169,6 +169,27 @@ h3 .pic,h4 .pic{display:inline-grid;margin-right:12px;vertical-align:middle}
 footer,.credit{color:var(--soft);font-size:16px;margin-top:28px}
 .credit a{color:inherit}
 html:lang(hi) .nothi,html:not(:lang(hi)) .inhi{display:none}
+/* मौसम (mausam.js)। हरा और नारंगी वही रंग जो मंडी भाव की पट्टियों में हैं (.upar, .neeche) */
+nav span b{font-weight:inherit}nav small{display:block;font-size:15px;font-weight:700}nav span{flex-direction:column}
+#mausam{margin-top:16px}.wi{display:inline-grid;place-items:center;flex:none}.wi svg{display:block}
+.wkhabar{font-weight:600;margin:18px 0}
+.asman{position:relative;overflow:hidden;border-radius:20px;padding:16px 18px 58px;background:linear-gradient(#cfe0ea,#f8ecd0);color:#17261d}
+.asman>*{position:relative}.asman .pahar{position:absolute;left:0;bottom:-1px;width:100%;height:54px}.asman p{margin:0}
+.wbada{display:flex;justify-content:space-between;align-items:center;gap:8px}.wzila{font-size:1.45rem;line-height:1.3}
+.wdeg{font-size:70px;font-weight:800;line-height:1.1}.wek{display:block;font-size:1.25rem;margin-top:6px}
+.wsir{margin:26px 0 10px}
+.teen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.teen>div{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;padding:12px 5px;border-radius:16px;background:var(--tb);color:var(--ink);font-size:16px;line-height:1.3;overflow-wrap:anywhere}.teen strong{color:var(--tc);font-size:17px}
+.wpatti{display:flex;align-items:center;gap:12px;background:#17261d;color:#fff;border:1px solid #ffd76a;border-radius:16px;padding:12px 14px;margin-top:12px}.wpatti strong{color:#ffd76a;font-size:1.15rem}.wpatti p{margin:2px 0 0}
+.wfasal{background:var(--tb);color:var(--ink);border-radius:16px;padding:14px;margin-top:10px}.wf{display:flex;gap:12px;align-items:center}.wf strong{font-size:1.25rem;color:var(--tc)}.wf p{margin:0}.wf small{font-size:15px}.wemo{font-size:36px;line-height:1;flex:none}
+.karo{background:var(--card);border-radius:11px;padding:9px 12px;margin:10px 0 0}.wkuch{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0}
+#mausam .mspsir{margin-top:26px;font-size:1.2rem}
+.wdin{display:grid;grid-template-columns:minmax(66px,max-content) 36px 82px 1fr;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.wpani{font-weight:800;color:#1862ab}[data-theme=kaala] .wpani{color:#8cc4ff}.wsukha{color:var(--soft)}
+.wbar{display:grid;grid-template-columns:32px 1fr 32px;gap:6px;align-items:center;font-weight:700}.wbar i{position:relative;height:9px;border-radius:9px;background:var(--line)}.wbar i::after{content:"";position:absolute;inset:0 var(--z) 0 var(--a);border-radius:9px;background:linear-gradient(90deg,#4a9be0,#f6a81c)}
+.wcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}.wcal small{font-size:14px;color:var(--soft)}.wcal div{display:flex;flex-direction:column;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:4px 0;font-size:16px;font-weight:700;line-height:1.3}.wcal .geela{background:#dcebfa;border-color:#8dbdec;color:#17261d}.wcal .aaj{outline:3px solid var(--main)}
+.wandaz{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-top:8px;border:2px dashed var(--soft);border-radius:14px}.wandaz p{margin:0}.wnote p{margin:4px 0}
+.wpani,.wsukha{white-space:nowrap}
+#all{margin-top:22px}.wkuch span:not(:last-child)::after,.asman p span:first-child::after{content:",\00a0";white-space:normal}.wkuch span{display:inline-block}
+#wupar{margin-bottom:18px}#yojana{margin-top:16px}#mere{border:2px solid var(--main);padding:8px 16px;animation:none}#mere>summary{font-size:1.15rem}
 </style>
 </head>
 <body>
@@ -213,10 +234,12 @@ html:lang(hi) .nothi,html:not(:lang(hi)) .inhi{display:none}
 <div id="hawa" aria-hidden="true"><svg width="0" height="0" style="position:absolute"><defs><symbol id="patta" viewBox="0 0 32 32"><path d="M2 14Q10 0 30 4Q26 22 2 14z" fill="#4c9a4f"/><path d="M2 14Q14 9 28 5" stroke="#2c6b38" stroke-width="1.5" fill="none"/></symbol><symbol id="phool" viewBox="0 0 32 32"><g fill="#f08a12"><circle cx="16" cy="6" r="6"/><circle cx="25" cy="13" r="6"/><circle cx="22" cy="24" r="6"/><circle cx="10" cy="24" r="6"/><circle cx="7" cy="13" r="6"/></g><circle cx="16" cy="16" r="6" fill="#ffc02e"/></symbol><symbol id="bali" viewBox="0 0 32 32"><path d="M4 30L22 8" stroke="#b98a1e" stroke-width="2"/><g fill="#e0ad2c"><ellipse cx="14" cy="14" rx="3" ry="6" transform="rotate(20 14 14)"/><ellipse cx="20" cy="19" rx="3" ry="6" transform="rotate(65 20 19)"/><ellipse cx="19" cy="8" rx="3" ry="6" transform="rotate(20 19 8)"/><ellipse cx="25" cy="13" rx="3" ry="6" transform="rotate(65 25 13)"/><ellipse cx="26" cy="5" rx="3" ry="6" transform="rotate(42 26 5)"/></g></symbol><symbol id="fasal" viewBox="0 0 32 64"><path d="M16 64Q15 40 17 20M16 50Q8 44 6 34M16 46Q24 40 27 31" stroke="#6f9a3a" stroke-width="2" fill="none"/><g fill="#e0ad2c"><ellipse cx="17" cy="6" rx="3" ry="6"/><ellipse cx="13" cy="13" rx="3" ry="6" transform="rotate(-24 13 13)"/><ellipse cx="21" cy="13" rx="3" ry="6" transform="rotate(24 21 13)"/><ellipse cx="13" cy="21" rx="3" ry="6" transform="rotate(-24 13 21)"/><ellipse cx="21" cy="21" rx="3" ry="6" transform="rotate(24 21 21)"/></g></symbol><pattern id="kyari" width="88" height="110" patternUnits="userSpaceOnUse"><use href="#fasal" x="-6" y="6" width="50" height="100"/><use href="#fasal" x="16" y="14" width="50" height="100"/><use href="#fasal" x="38" y="4" width="50" height="100"/><use href="#fasal" x="58" y="12" width="50" height="100"/></pattern></defs></svg><i style="left:4%;--z:0px;animation-duration:18s;animation-delay:-3s"><svg><use href="#patta"/></svg></i><i style="left:13%;--z:90px;animation-duration:26s;animation-delay:-15s"><svg><use href="#phool"/></svg></i><i style="left:24%;--z:-260px;animation-duration:17s;animation-delay:-2s"><svg><use href="#bali"/></svg></i><i style="left:35%;--z:90px;animation-duration:15s;animation-delay:-9s"><svg><use href="#patta"/></svg></i><i style="left:46%;--z:-120px;animation-duration:15s;animation-delay:-11s"><svg><use href="#phool"/></svg></i><i style="left:57%;--z:-120px;animation-duration:19s;animation-delay:-3s"><svg><use href="#bali"/></svg></i><i style="left:68%;--z:-120px;animation-duration:19s;animation-delay:-0s"><svg><use href="#patta"/></svg></i><i style="left:78%;--z:0px;animation-duration:25s;animation-delay:-25s"><svg><use href="#phool"/></svg></i><i style="left:88%;--z:-120px;animation-duration:19s;animation-delay:-5s"><svg><use href="#bali"/></svg></i><i style="left:95%;--z:0px;animation-duration:19s;animation-delay:-11s"><svg><use href="#patta"/></svg></i><svg class="khet"><rect width="100%" height="110" fill="url(#kyari)"/></svg><svg class="khet aage"><rect width="100%" height="110" fill="url(#kyari)"/></svg></div>
 <!-- app ke teen mukhya vikalp: sabse upar -->
 <nav>
-<button type="button" data-tab="yojana" aria-pressed="true"><svg viewBox="0 0 120 72" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 0h120v72H0z" fill="#ffe2a8"/><circle cx="98" cy="17" r="9" fill="#ffb000"/><path d="M0 58q30-9 60-5t60-3v22H0z" fill="#7cb05a"/><path d="M18 72q0-23 20-23t20 23z" fill="#fff"/><path d="M33 49l5 8 5-8z" fill="#e8c39c"/><circle cx="38" cy="38" r="11" fill="#a56a42"/><path d="M25 35q-1-15 13-15t14 14q-13-7-27 1z" fill="#e2572b"/><path d="M27 29q11-6 23-1" stroke="#ffb000" stroke-width="3" fill="none"/><path d="M33 43q5 3 10 0" stroke="#4a2a18" stroke-width="2.4" fill="none" stroke-linecap="round"/><g transform="rotate(5 84 44)"><rect x="67" y="24" width="33" height="41" rx="3" fill="#fff" stroke="#1c5a86" stroke-width="2.5"/><path d="M80 34h14M80 44h14M80 54h14" stroke="#8fa9bb" stroke-width="3"/><path d="M71 34l2 2 4-5M71 44l2 2 4-5M71 54l2 2 4-5" stroke="#1e8a4c" stroke-width="2.4" fill="none"/></g></svg><span data-t="t1"></span></button>
-<button type="button" data-tab="all" aria-pressed="false"><svg viewBox="0 0 120 72" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 0h120v72H0z" fill="#bfe3f5"/><path d="M0 40q30-12 60-4t60-4v40H0z" fill="#86b862"/><path d="M52 38h14l24 34H28z" fill="#e3bd84"/><path d="M58 40h3l1 6h-5zM56 52h7l1 9h-9z" fill="#f3d9ac"/><path d="M4 34h34v26H4z" fill="#d98b52"/><path d="M0 36l21-17 21 17z" fill="#8a4a26"/><path d="M15 44h11v16H15z" fill="#5a3018"/><path d="M80 36h34v26H80z" fill="#f2dcb3"/><path d="M75 38l22-17 22 17z" fill="#c4502c"/><path d="M92 46h11v16H92z" fill="#2f6f9f"/><path d="M59 40V22" stroke="#6b4526" stroke-width="4"/><circle cx="59" cy="17" r="11" fill="#2f7d46"/><circle cx="50" cy="22" r="7" fill="#3d9455"/><circle cx="68" cy="22" r="7" fill="#3d9455"/></svg><span data-t="t2"></span></button>
+<button type="button" data-tab="mausam" aria-pressed="true"><svg viewBox="0 0 120 72" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 0h120v72H0z" fill="#8fc7ee"/><circle cx="42" cy="28" r="15" fill="#ffc22e"/><g stroke="#ffc22e" stroke-width="4" stroke-linecap="round"><path d="M42 5v3M19 28h3M26 12l2 2M58 12l-2 2M26 44l2-2"/></g><path d="M48 52a11 11 0 0 1 2-22 16 16 0 0 1 30 3 10 10 0 0 1-1 19z" fill="#fff"/><g stroke="#1f6fc0" stroke-width="3.5" stroke-linecap="round"><path d="M54 57l-3 8M66 57l-3 8M78 57l-3 8"/></g></svg><span><b data-t="mausam"></b><small id="navtemp"></small></span></button>
 <button type="button" data-tab="mandi" aria-pressed="false"><svg viewBox="0 0 120 72" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 0h120v72H0z" fill="#ffd3b0"/><path d="M0 60h120v12H0z" fill="#c79a63"/><path d="M14 24v40M106 24v40" stroke="#7a4b28" stroke-width="4"/><path d="M8 10h104l6 18H2z" fill="#fff"/><path d="M8 10h15l-3 18H2zM38 10h15v18H37zM68 10h15l2 18H68zM98 10h14l6 18h-16z" fill="#d43f2f"/><path d="M2 28q8 8 17 0q9 8 18 0q8 8 16 0q8 8 15 0q9 8 17 0q9 8 17 0q8 8 16 0z" fill="#b5321f"/><path d="M10 52h100v14H10z" fill="#9a6236"/><path d="M14 52q3-12 15-12t15 12z" fill="#e2a72e"/><g fill="#d8382c"><circle cx="54" cy="47" r="5"/><circle cx="64" cy="47" r="5"/><circle cx="59" cy="41" r="5"/></g><g fill="#3f9a4a"><circle cx="78" cy="46" r="6"/><circle cx="90" cy="46" r="6"/><circle cx="101" cy="47" r="5"/><circle cx="84" cy="39" r="6"/></g><path d="M10 58h100" stroke="#7a4b28" stroke-width="2"/></svg><span data-t="t3"></span></button>
+<button type="button" data-tab="all" aria-pressed="false"><svg viewBox="0 0 120 72" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 0h120v72H0z" fill="#bfe3f5"/><path d="M0 40q30-12 60-4t60-4v40H0z" fill="#86b862"/><path d="M52 38h14l24 34H28z" fill="#e3bd84"/><path d="M58 40h3l1 6h-5zM56 52h7l1 9h-9z" fill="#f3d9ac"/><path d="M4 34h34v26H4z" fill="#d98b52"/><path d="M0 36l21-17 21 17z" fill="#8a4a26"/><path d="M15 44h11v16H15z" fill="#5a3018"/><path d="M80 36h34v26H80z" fill="#f2dcb3"/><path d="M75 38l22-17 22 17z" fill="#c4502c"/><path d="M92 46h11v16H92z" fill="#2f6f9f"/><path d="M59 40V22" stroke="#6b4526" stroke-width="4"/><circle cx="59" cy="17" r="11" fill="#2f7d46"/><circle cx="50" cy="22" r="7" fill="#3d9455"/><circle cx="68" cy="22" r="7" fill="#3d9455"/></svg><span data-t="yoj"></span></button>
 </nav>
+<!-- आज का मौसम, सबसे ऊपर (mausam.js) -->
+<div id="wupar" aria-live="polite"></div>
 <div id="themes" class="card" role="group" aria-labelledby="themeh" hidden><strong id="themeh" data-t="theme"></strong>
 <div><button type="button" data-v="hara"><i data-theme="hara"></i><span data-t="th1"></span></button><button type="button" data-v="neela"><i data-theme="neela"></i><span data-t="th2"></span></button><button type="button" data-v="kesari"><i data-theme="kesari"></i><span data-t="th3"></span></button><button type="button" data-v="gulabi"><i data-theme="gulabi"></i><span data-t="th4"></span></button><button type="button" data-v="kaala"><i data-theme="kaala"></i><span data-t="th5"></span></button></div>
 </div>
@@ -229,29 +252,17 @@ html:lang(hi) .nothi,html:not(:lang(hi)) .inhi{display:none}
 <div><label for="dist" data-t="mdist"></label><select id="dist"></select></div>
 <div><label for="crop" data-t="mcrop"></label><select id="crop"></select></div>
 </div>
+<!-- मौसम का ज़िला (mausam.js) -->
+<div id="wform"><label for="wdist" data-t="wdist"></label><select id="wdist"></select></div>
 <form id="askf">
 <label for="ask" data-t="ask"></label>
 <div class="askrow"><input id="ask" type="search" enterkeyhint="search" autocomplete="off"><button type="button" id="mic" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span data-t="speak"></span></button><button class="solid" data-t="askgo"></button></div>
 <p class="hint small" id="micmsg" role="status" data-t="micnote"></p>
 <div id="egs" lang="hi" hidden><p class="small"><strong>ऐसे पूछिए:</strong> राज्य का नाम, किसके लिए, और "योजना" बोलिए। भाव के लिए जगह और फ़सल का नाम बोलिए।</p>
-<div class="row"><button type="button">उत्तर प्रदेश में विकलांग के लिए योजना</button><button type="button">बेटी की शादी के लिए योजना</button><button type="button">विधवा पेंशन</button><button type="button">शामली में गुड़ का भाव</button></div></div>
+<div class="row"><button type="button">उत्तर प्रदेश में विकलांग के लिए योजना</button><button type="button">बेटी की शादी के लिए योजना</button><button type="button">विधवा पेंशन</button><button type="button">शामली में गुड़ का भाव</button><button type="button">शामली का मौसम</button></div></div>
 </form>
-<!-- खोजने के खाने सवाल के ठीक नीचे, जवाब और नतीजे इनके बाद (app.js: show) -->
-<div id="sform" hidden>
-<label for="q" data-t="search"></label><input id="q" type="search" placeholder="पेंशन, pension, shaadi" autocomplete="off">
-<div class="two">
-<div><label for="cat" data-t="about"></label><select id="cat"></select></div>
-<div><label for="who" data-t="forwhom"></label><select id="who"></select></div>
-</div>
-<label for="lvl" data-t="whose"></label><select id="lvl"><option value="" data-t="both"></option><option value="state" data-t="onlyst"></option><option value="central" data-t="onlyc"></option></select>
-</div>
-<!-- किस्म: फ़सल चुनने पर (app.js: showMandi) -->
-<div id="varibox" hidden><label for="vari" data-t="vari"></label><select id="vari"></select></div>
-<div id="ans" class="card" aria-live="polite" tabindex="-1" hidden></div>
-<p id="voice" class="note" role="status" hidden></p>
-
-<section id="yojana">
-<h2 data-t="h1"></h2>
+<!-- योजनाएँ: ऊपर "आपके लिए कौन सी योजना है?" (बंद खाना), नीचे सारी योजनाएँ। दोनों एक ही बटन पर -->
+<section id="yojana" hidden><details id="mere" class="card"><summary data-t="h1"></summary>
 <p class="hint" data-t="priv"></p>
 <form id="form">
 <label for="age" data-t="age"></label><input id="age" type="number" min="0" max="120" inputmode="numeric" required>
@@ -270,7 +281,24 @@ html:lang(hi) .nothi,html:not(:lang(hi)) .inhi{display:none}
 <button class="go" data-t="go"></button>
 </form>
 <div id="out" aria-live="polite"></div>
-</section>
+</details></section>
+<!-- खोजने के खाने सवाल के ठीक नीचे, जवाब और नतीजे इनके बाद (app.js: show) -->
+<div id="sform" hidden>
+<label for="q" data-t="search"></label><input id="q" type="search" placeholder="पेंशन, pension, shaadi" autocomplete="off">
+<div class="two">
+<div><label for="cat" data-t="about"></label><select id="cat"></select></div>
+<div><label for="who" data-t="forwhom"></label><select id="who"></select></div>
+</div>
+<label for="lvl" data-t="whose"></label><select id="lvl"><option value="" data-t="both"></option><option value="state" data-t="onlyst"></option><option value="central" data-t="onlyc"></option></select>
+</div>
+<!-- किस्म: फ़सल चुनने पर (app.js: showMandi) -->
+<div id="varibox" hidden><label for="vari" data-t="vari"></label><select id="vari"></select></div>
+<div id="ans" class="card" aria-live="polite" tabindex="-1" hidden></div>
+<p id="voice" class="note" role="status" hidden></p>
+
+<section id="mausam"></section>
+
+
 
 <section id="all" hidden>
 <h2 data-t="t2"></h2>
@@ -302,12 +330,13 @@ html:lang(hi) .nothi,html:not(:lang(hi)) .inhi{display:none}
 <button id="fbsend" class="go" data-t="fbsend"></button><p id="fbout" role="status"></p>
 </form>
 <a id="madadlink" class="go alt" target="_blank" rel="noopener" data-t="madadb"></a></details>
-<footer><span data-t="foot"></span><details><summary data-t="aboutapp"></summary><p data-t="privnote"></p><p><span data-t="source"></span> <span class="notranslate" translate="no"><a href="https://www.myscheme.gov.in/" target="_blank" rel="noopener">myscheme.gov.in</a>, <a href="https://huggingface.co/datasets/siva0072/indian-government-schemes-2025" target="_blank" rel="noopener">siva0072/indian-government-schemes-2025</a> (CC BY 4.0), <a href="https://www.data.gov.in/" target="_blank" rel="noopener">data.gov.in</a></span></p></details><p id="visits" hidden><span data-t="visits"></span>: <strong id="vall"></strong> · <span data-t="today"></span>: <strong id="vday"></strong></p><div id="anuvaad" class="notranslate"></div></footer>
+<footer><span data-t="foot"></span><details><summary data-t="aboutapp"></summary><p data-t="privnote"></p><p id="wpriv"></p><p><span data-t="source"></span> <span class="notranslate" translate="no"><a href="https://www.myscheme.gov.in/" target="_blank" rel="noopener">myscheme.gov.in</a>, <a href="https://huggingface.co/datasets/siva0072/indian-government-schemes-2025" target="_blank" rel="noopener">siva0072/indian-government-schemes-2025</a> (CC BY 4.0), <a href="https://www.data.gov.in/" target="_blank" rel="noopener">data.gov.in</a></span></p></details><p id="visits" hidden><span data-t="visits"></span>: <strong id="vall"></strong> · <span data-t="today"></span>: <strong id="vday"></strong></p><div id="anuvaad" class="notranslate"></div></footer>
 </main>
 <script src="lang/bol.js"></script>
 <script src="lang/lipi.js"></script>
 <script src="lang/khoj.js"></script>
 <script src="data/aur.js"></script>
+<script src="mausam.js"></script>
 <script src="app.js"></script>
 <script src="anuvaad.js"></script>
 <script>
