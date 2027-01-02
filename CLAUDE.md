@@ -113,6 +113,15 @@ Pull request 7 combined pull requests 5 and 6 and branch `yojana-hindi-voice`.
 - In `answer()`, text between `PART` marks becomes its own element, so the widget translates only that and leaves mandi names alone.
 - The "किस्म चुनें", "सभी किस्में" and "अन्य किस्म" labels in 13 languages and the Hindi variety names were not checked by native speakers.
 
+### Government price (MSP) between the mandi prices
+
+- The user chose this design on 2 January 2027: with a crop chosen, prices above MSP are green, those below are orange, and a dark MSP band sits between them (`patti`, `tile` in `app.js`). Crops without MSP keep the old cards. A tile opens to the difference, range, listen and map.
+- `data/msp.js` holds the prices with start and end dates: kharif 1 October to 30 September, rabi 1 April to 31 March. New prices are announced months early, so never replace the current line: add the next one. When a period ends and there is no next one, the band disappears (`sarkari`) instead of showing an old price. The rabi line changes by itself on 1 April 2027; kharif needs new prices by 1 October 2027.
+- Add a price only after checking two official places (PIB release and the ministry's notification or statement), and ask the user before it goes live.
+- Paddy, jowar and cotton have two MSPs. The data rarely says which applies, so prices between the two get their own group. Varieties the MSP does not cover, or not surely (basmati, split pulses, kabuli, seed, ginned cotton), are in `no` and listed apart.
+- Left out: copra and jute (season dates and grades not confirmed), sugarcane (no MSP), state bonuses.
+- The labels in 13 languages were not checked by native speakers.
+
 ### Daily price update (`update-mandi.ps1`, `mandi-bhav.yml`)
 
 - Runs three times a day: about 00:40, 6:07 and 16:37 IST (GitHub often starts late). The log line "Tareekh ke hisaab se" shows how many rows of each date came, to tune the times.

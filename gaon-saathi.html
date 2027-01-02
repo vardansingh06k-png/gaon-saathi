@@ -145,6 +145,24 @@ h3 .pic,h4 .pic{display:inline-grid;margin-right:12px;vertical-align:middle}
 .ruko #micmsg::before{content:"";flex:none;width:34px;height:34px;box-sizing:border-box;border:5px solid var(--line);border-top-color:var(--main);border-radius:50%;animation:ghoom .9s linear infinite}
 @keyframes ghoom{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.ruko #micmsg::before{animation-duration:3s}}
+/* मंडी भाव के बीच सरकारी दाम की पट्टी (app.js: patti)। हरा और नारंगी हर रंग-थीम में वही रहते हैं */
+.upar{--tb:#d3eedd;--tc:#17613f}.neeche{--tb:#ffe3bd;--tc:#8a4b00}.beech,.alag{--tb:var(--card);--tc:var(--ink)}
+[data-theme=kaala] .upar{--tb:#143a29;--tc:#86d9ae}[data-theme=kaala] .neeche{--tb:#3a2a12;--tc:#ffc97a}
+#mlist>.hint{margin:16px 0 4px}
+.mspfasal{display:flex;align-items:center;gap:10px}.mspfasal small{display:block;font-size:15px;font-weight:400}
+.mspsir{color:var(--tc);margin:18px 0 8px;font-size:1.05rem}.mspsir.upar::before{content:"▲ "}.mspsir.neeche::before{content:"▼ "}
+[data-theme] .mspsir.upar,.mspsir.upar{--tc:var(--main)}.mspsir.neeche{--tc:var(--maybe)}
+.tile{background:var(--tb);color:var(--ink);border:1px solid #0000;border-radius:16px;margin-top:10px;overflow-wrap:anywhere}
+.tile.beech,.tile.alag{border-color:var(--line)}
+.tile summary{color:inherit;gap:10px;padding:10px 14px;min-height:60px;box-sizing:border-box;justify-content:space-between}
+.tile summary::before,.tile[open] summary::before{content:none}
+.tile summary::after{content:"+";flex:none;font-size:22px;width:16px;text-align:center}.tile[open] summary::after{content:"–"}
+.tile summary>span{flex:1;min-width:0}.tile summary strong{font-size:1.05rem}.tile small{display:block;font-size:15px;font-weight:400}
+.tile .bhav{flex:none;font-size:1.45rem;color:var(--tc)}
+.tile>p{margin:6px 14px}.tile>.row{margin:10px 14px 16px}
+.tile>.row button,.tile>.row a{background:var(--card)}
+.mspband{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#17261d;color:#fff;border:1px solid #ffd76a;border-radius:16px;padding:14px 16px;margin:18px -6px}
+.mspband small{display:block;font-size:15px;color:#dfe8e2}.mspband .rate{flex:none;text-align:end}.mspband .rate span{display:block}.mspband .rate strong{font-size:1.7rem;line-height:1.25;color:#ffd76a}
 .small{font-size:16px;margin:6px 0 0}
 .price{font-size:28px;color:var(--main)}
 .note{background:var(--maybebg);border-radius:10px;padding:12px 14px;margin-top:16px}

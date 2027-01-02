@@ -233,4 +233,22 @@ Choose variety
 All varieties
 Other variety
 Stop listening
-Loading, please wait…`);
+Loading, please wait…
+Government price (MSP)
+Above the government price
+At or above the government price
+Between the two government prices
+Below the government price
+Cannot be compared with the government price
+until {d}
+from {d}: {p}
+{p} more
+{p} less
+equal
+You get this price in government buying, for crop of the set quality. A trader's price can differ.
+Common
+Grade A
+Hybrid
+Maldandi
+Medium staple
+Long staple`);
