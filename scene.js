@@ -491,7 +491,7 @@ const stop = () => { cancelAnimationFrame(raf); raf = 0; head.classList.add("soy
 const stir = (ms = 1200) => { used = performance.now(); wake = used + ms; start(); };
 
 api.state = state; api.busy = false;
-api.tab = name => { const i = {yojana: 0, all: 1, mandi: 2}[name] ?? 0; if (i === state.zone) return; const e = ease(state.fly); state.from = mix(state.from, state.x, e); state.zone = i; state.x = ZX[i]; state.fly = 0; stir(); };
+api.tab = name => { const i = {mausam: 0, yojana: 1, all: 1, mandi: 2}[name] ?? 0; if (i === state.zone) return; const e = ease(state.fly); state.from = mix(state.from, state.x, e); state.zone = i; state.x = ZX[i]; state.fly = 0; stir(); };
 api.load = on => { api.busy = on; if (on && state.load === null && !calm.matches) state.load = 0; };
 api.season = i => { season = i; build(); stir(); }; // जाँच के लिए: 0 सरसों, 1 गेहूँ, 2 धान
 api.still = (scroll, vis, time) => { Object.assign(state, {scroll, fly: 1, intro: 0, time: time ?? state.time}); const f = head.getBoundingClientRect().height, d = min(devicePixelRatio || 1, 2); cv.width = Math.round(cv.clientWidth * d); cv.height = Math.round(f * d); paint(vis || f, f, d); };

@@ -9,7 +9,7 @@ while ($l.IsListening) {
     $p = $c.Request.Url.AbsolutePath
     $file = $null
     if ($p -in '/', '/gaon-saathi.html') { $file = 'gaon-saathi.html'; $type = 'text/html; charset=utf-8' }
-    elseif ($p -in '/app.js', '/scene.js', '/anuvaad.js', '/sw.js') { $file = $p.Substring(1); $type = 'text/javascript; charset=utf-8' }
+    elseif ($p -in '/app.js', '/mausam.js', '/scene.js', '/anuvaad.js', '/sw.js') { $file = $p.Substring(1); $type = 'text/javascript; charset=utf-8' }
     elseif ($p -match '^/(data|data/apply|data/kaise|lang|mandi)/([a-z-]+\.js)$') { $file = "$($Matches[1])\$($Matches[2])"; $type = 'text/javascript; charset=utf-8' }
     elseif ($p -eq '/manifest.webmanifest') { $file = $p.Substring(1); $type = 'application/manifest+json; charset=utf-8' }
     elseif ($p -in '/icon-192.png', '/icon-512.png') { $file = $p.Substring(1); $type = 'image/png' }

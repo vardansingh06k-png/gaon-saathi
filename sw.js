@@ -1,6 +1,6 @@
 // बिना इंटरनेट भी चलाने के लिए: पहले इंटरनेट से, न मिले तो फ़ोन में रखी पिछली कॉपी।
 // इसलिए नया बदलाव तुरंत दिखता है और कोई संस्करण संख्या बदलनी नहीं पड़ती।
-const BOX="gaon-saathi",CORE=["./","gaon-saathi.html","app.js","anuvaad.js","scene.js","lang/bol.js","lang/lipi.js","lang/khoj.js","data/aur.js","data/msp.js"];
+const BOX="gaon-saathi",CORE=["./","gaon-saathi.html","app.js","mausam.js","data/zile.js","anuvaad.js","scene.js","lang/bol.js","lang/lipi.js","lang/khoj.js","data/aur.js","data/msp.js"];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(BOX).then(c=>Promise.allSettled(CORE.map(u=>c.add(u)))))});
 self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch",e=>{

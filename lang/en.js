@@ -251,4 +251,7 @@ Grade A
 Hybrid
 Maldandi
 Medium staple
-Long staple`);
+Long staple
+Weather
+Schemes
+Choose your district`);
