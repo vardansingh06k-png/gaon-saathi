@@ -218,16 +218,48 @@ function banao(box,k,z,m){
 // ---------- बोलकर या लिखकर पूछना ----------
 const MAUSAM=RegExp("मौसम|मौसमाचा|हवामान|बारिश|बरसात|वर्षा|पाऊस|पावसा|तापमान|कोहरा|कोहरे|पाला |झड़ी|(^|\\s)(mausam|mosam|weather|barish|baarish|barsat|rain|temperature|tapman|kohra|fog)(\\s|$|\\?)|আবহাওয়া|বৃষ্টি|বতৰ|বৰষুণ|હવામાન|વરસાદ|ಹವಾಮಾನ|ಮಳೆ|കാലാവസ്ഥ|മഴ|ପାଣିପାଗ|ବର୍ଷା|ਮੌਸਮ|ਮੀਂਹ|ਬਾਰਿਸ਼|வானிலை|மழை|వాతావరణ|వర్షం|వాన|موسم|بارش".normalize("NFC"),"i");
 const mausamKaSawal=q=>MAUSAM.test(q.normalize("NFC"))&&!PLAN.test(q)&&!HELP.test(q);
+// "पुण्यात", "மதுரையில்", "বর্ধমানে": ज़िले के नाम में प्रत्यय जुड़ा है। उसे हटाकर उसी भाषा के राज्यों के ज़िलों में सबसे पास वाला नाम
+const LIPI=[[/[\u0980-\u09ff]/,"bn"],[/[\u0a00-\u0a7f]/,"pa"],[/[\u0a80-\u0aff]/,"gu"],[/[\u0b00-\u0b7f]/,"or"],[/[\u0b80-\u0bff]/,"ta"],[/[\u0c00-\u0c7f]/,"te"],[/[\u0c80-\u0cff]/,"kn"],[/[\u0d00-\u0d7f]/,"ml"]];
+function zilaMool(ws,rajya,now){
+ // "বর্ধমানে আজ" को मशीन "বর্তমানে" (अभी) लिख देती है; साथ में आज/कल हो तो शहर ही है
+ if(ws.some(w=>/^(আজ|আজকে|কাল|কালকে|আগামীকাল)$/.test(w)))ws=ws.map(w=>w==="বর্তমানে"?"বর্ধমানে":w);
+ else ws=ws.filter(w=>w!=="বর্তমানে");
+ const q=ws.join(" ");let l=(LIPI.find(([r])=>r.test(q))||[])[1];
+ if(l==="bn"&&/[ৰৱ]/.test(q))l="as";
+ if(!l)l=/हवामान|पाऊस|पावसा|आहे|उद्या|पडेल/.test(q)?"mr":/(^| )(छ|कस्तो|पर्छ|हुन्छ|भोलि)( |$)/.test(q)?"ne":"";
+ if(!l)return null;
+ const dhwani=f=>l==="ta"?f.replace(/g/g,"k").replace(/d/g,"t").replace(/b/g,"p"):f,tukde=new Set();
+ for(let i=0;i<ws.length;i++)for(let n=1;n<4&&i+n<=ws.length;n++){
+  if(ws.slice(i,i+n).some(w=>MAUSAM.test(w)||STOP.has(w)||w==="पानी"))continue;
+  const x=ws.slice(i,i+n).join("");
+  for(const y of[x,x.replace(JUDA[l],""),x.replace(/த்தில்$/,"ம்").replace(/ത്ത(ിൽ|്)$/,"ം"),...l==="mr"?["े","ा"].map(y=>x.replace(/्या(त|चा|ची|चे|ला)?$/,y)):[]]){const f=dhwani(fold(y).replace(/[^a-z]/g,""));if(f.length>2)tukde.add(f)}
+ }
+ let hit=null,kam=.13;
+ for(const k of rajya?[rajya]:Object.keys(STATES))for(const z of ZILE[slug(k)]||[])for(const v of[z.en,z.hi,...z.en==="Purba Bardhaman"?["Bardhaman"]:[]].flatMap(variants)){
+  const n=dhwani(fold(v).replace(/[^a-z]/g,""));if(n.length<3)continue;
+  for(const f of tukde){if(Math.abs(f.length-n.length)>3)continue;const d=doori(ank(n),ank(f),.13)+Math.abs(f.length-n.length)*.01+(STATES[k][1]===l||(PADOS[l]||[]).includes(k)?0:.05);const e=d-(k===now?.01:0)-n.length*.002;if(d<.13&&e<kam){kam=e;hit=[k,z,d]}}
+ }
+ return hit;
+}
 async function mausamAnswer(text,u){
  try{await zileLao()}catch{answer("",[t("fail")]);return}
  const ws=text.normalize("NFC").split(/[\s,.?!।;:"“”]+/).filter(Boolean),bits=[];
- for(let n=3;n;n--)for(let i=0;i+n<=ws.length;i++){const w=ws.slice(i,i+n).join("");if(n>1||!MAUSAM.test(w)&&!STOP.has(w.toLowerCase()))bits.push(fold(w))}
+ for(let n=4;n;n--)for(let i=0;i+n<=ws.length;i++){if(!ws.slice(i,i+n).some(w=>MAUSAM.test(w)||n<2&&STOP.has(w.toLowerCase())))bits.push(fold(ws.slice(i,i+n).join("")))}
+ let mool=zilaMool(ws,u.state,u.state||$("state").value);
+ // राज्य का नाम सिर्फ़ मिलती आवाज़ से पकड़ा गया हो और ज़िला हूबहू मिले तो ज़िला सही ("આણંદ" अंडमान नहीं)
+ if(u.state&&!(mool&&mool[2]<.045)){const x=zilaMool(ws,null,$("state").value);if(x&&x[2]<.045){mool=x;u={...u,state:null}}}
  const now=u.state||$("state").value,sl=k=>slug(k),khojo=(k,test)=>(ZILE[sl(k)]||[]).find(z=>[z.en,z.hi].some(x=>variants(x).some(v=>fold(v).length>2&&test(fold(v)))));
- let hit=null;
- // पहले पहचानी हुई जगह (मंडी का नाम भी ज़िला बता देता है), फिर ज़िलों की पूरी सूची
- for(const p of u.spots){const z=(!u.state||p.k===u.state)&&khojo(p.k,f=>f===fold(p.d)||f===fold(p.d.replace(/\(.*/,"")));if(z&&(!hit||p.k===now))hit=[p.k,z]}
+ // मौसम वाला शब्द किसी जगह जैसा न लगे ("ପାଣିପାଗ" पानीपत नहीं)
+ {const saf=ws.filter(w=>!MAUSAM.test(w));if(saf.length<ws.length)try{const v=understand(saf.join(" "),await names());u={...u,spots:v.spots,rest:v.rest}}catch{}}
+ let hit=mool&&mool[2]<.045?mool:null;// उसी भाषा के राज्य में लगभग हूबहू मिला ज़िला सबसे पहले
+ // ज़िले का पूरा नाम हूबहू बोला गया हो तो वही, उसी नाम का कस्बा या पुराना ज़िला नहीं ("सुल्तानपुर" अमेठी नहीं)
  const order=u.state?[u.state]:[now,...Object.keys(STATES).filter(k=>k!==now)];
- if(!hit)for(const test of[b=>f=>f===b,b=>f=>f.length>4&&loose(f)===loose(b)])for(const b of bits){if(hit||b.length<3)continue;for(const k of order){const z=khojo(k,test(b));if(z){hit=[k,z];break}}}
+ const dhundo=test=>{for(const b of bits){if(hit||b.length<3)continue;for(const k of order){const z=khojo(k,test(b));if(z){hit=[k,z];break}}}};
+ if(!hit)dhundo(b=>f=>f===b);
+ // पहले पहचानी हुई जगह (मंडी का नाम भी ज़िला बता देता है), फिर ज़िलों की पूरी सूची
+ if(!hit)for(const p of u.spots){const z=(!u.state||p.k===u.state)&&khojo(p.k,f=>f===fold(p.d)||f===fold(p.d.replace(/\(.*/,"")));if(z&&(!hit||p.k===now))hit=[p.k,z]}
+ if(!hit)dhundo(b=>f=>f.length>4&&loose(f)===loose(b));
+ if(!hit)hit=mool;
  // दूसरी लिपि में स्वर बदल जाते हैं ("কলকাতা"): वही व्यंजन वाले नामों में सबसे मिलता-जुलता
  if(!hit){let kam=1.3;for(const b of bits){const h=hal(b);if(h.length<4)continue;for(const k of order)khojo(k,f=>{if(hal(f)!==h)return false;const x=doori(ank(b),ank(f),2);if(x<kam){kam=x;hit=[k,(ZILE[sl(k)]||[]).find(z=>[z.en,z.hi].some(y=>variants(y).some(v=>fold(v)===f)))]}return false})}}
  // जगह समझ में न आए तो वह शब्द बताते हैं, चुपचाप दूसरे ज़िले का मौसम नहीं

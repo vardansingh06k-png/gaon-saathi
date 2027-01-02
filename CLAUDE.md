@@ -93,6 +93,7 @@ Pull request 7 combined pull requests 5 and 6 and branch `yojana-hindi-voice`.
 - Crop effects (`FASAL`, `asar`): limits from the IMD Kanpur unit's Crop Weather Calendar 2025, CPRI (potato blight), TNAU (wheat heat) and IMD bulletins. Months and states per crop are rough and the sowing date is unknown. Crops without `sahi` only get rain, cold and heat warnings. No agriculture expert has checked this.
 - Text is in Hindi and English (`B`); the Google widget translates the English for other languages. Weekday names are our own (`VAAR`), because the widget turned "Sun" into the sun.
 - 778 districts with Hindi names and positions, partly from GeoNames, the rest by hand, not checked one by one. A weather question with an unknown place says so and does not show another district.
+- District in a weather question (`zilaMool`, `mausamAnswer`): a nearly exact district of the spoken language's states wins, then an exact full district name, then the mandi or town list (which would turn Sultanpur into Amethi). Endings come from `JUDA`. Weather words are removed first, because Odia "ପାଣିପାଗ" sounded like Panipat. Voice test on 2 January 2027 before this change: 11 of 14 computer-voice questions right.
 
 ### Offline, install and slow phones
 
